@@ -1,0 +1,35 @@
+import { cn } from "@/lib/utils.ts";
+import { STATUS } from "@/lib/constants.ts";
+
+interface StatusDotProps {
+  status: STATUS;
+}
+
+function StatusDot({ status }: StatusDotProps) {
+  return (
+    <div className="relative flex size-2.5">
+      <div
+        className={cn(
+          "absolute inline-flex h-full w-full rounded-full opacity-75",
+          {
+            [STATUS.ONLINE]: "animate-ping bg-emerald-400",
+            [STATUS.OFFLINE]: "bg-neutral-400",
+            [STATUS.ERROR]: "bg-rose-400",
+          }[status],
+        )}
+      ></div>
+      <div
+        className={cn(
+          "relative inline-flex size-2.5 rounded-full",
+          {
+            online: "bg-emerald-500",
+            offline: "bg-neutral-500",
+            error: "bg-rose-500",
+          }[status],
+        )}
+      ></div>
+    </div>
+  );
+}
+
+export { StatusDot };
