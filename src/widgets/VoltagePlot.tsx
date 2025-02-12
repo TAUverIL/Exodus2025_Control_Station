@@ -53,7 +53,7 @@ const VoltagePlot = () => {
         </section>
         <span className={"font-mono text-sm"}>{voltage.toFixed(2)}V</span>
       </header>
-      <div className={"h-32 w-full font-mono"}>
+      <div className={"h-full w-full overflow-hidden font-mono"}>
         <Plot
           data={voltageData}
           pause={voltagePause}

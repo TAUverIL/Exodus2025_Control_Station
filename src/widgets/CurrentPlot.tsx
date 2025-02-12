@@ -52,7 +52,7 @@ const CurrentPlot = () => {
         </section>
         <span className={"font-mono text-sm"}>{current.toFixed(2)}A</span>
       </header>
-      <div className={"h-32 w-full font-mono"}>
+      <div className={"h-full w-full overflow-hidden font-mono"}>
         <Plot
           data={currentData}
           pause={currentPause}

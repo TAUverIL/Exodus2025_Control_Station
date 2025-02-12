@@ -9,7 +9,7 @@ const Dashboard = () => {
     <section className={"flex h-full w-full flex-row gap-2 overflow-hidden"}>
       <section
         className={
-          "flex w-1/4 flex-col gap-2 overflow-hidden p-3 text-neutral-700"
+          "flex w-1/5 flex-col gap-2 overflow-hidden p-3 text-neutral-700"
         }
       >
         <Battery />
@@ -25,7 +25,7 @@ const Dashboard = () => {
       ></section>
       <section
         className={
-          "flex w-1/4 flex-col gap-3 overflow-hidden p-3 text-neutral-700"
+          "flex w-1/5 flex-col gap-3 overflow-hidden p-3 text-neutral-700"
         }
       ></section>
     </section>

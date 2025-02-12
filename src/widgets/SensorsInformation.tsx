@@ -26,8 +26,8 @@ const SensorsInformation = () => {
             Accelerometer
           </h2>
           <div className={"flex flex-row gap-1 text-xs"}>
-            <span>X: {sensorsData.accelerometer.x.toFixed(2)}</span>|
-            <span>Y: {sensorsData.accelerometer.y.toFixed(2)}</span>|
+            <span>X: {sensorsData.accelerometer.x.toFixed(2)}</span>
+            <span>Y: {sensorsData.accelerometer.y.toFixed(2)}</span>
             <span>Z: {sensorsData.accelerometer.z.toFixed(2)}</span>
           </div>
         </section>
