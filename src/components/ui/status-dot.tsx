@@ -22,7 +22,7 @@ function StatusDot({ status }: StatusDotProps) {
         className={cn(
           "relative inline-flex size-2.5 rounded-full",
           {
-            online: "bg-emerald-500",
+            online: "border border-emerald-200/80 bg-emerald-500",
             offline: "bg-neutral-500",
             error: "bg-rose-500",
           }[status],

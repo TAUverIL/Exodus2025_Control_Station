@@ -1,0 +1,69 @@
+import { Button } from "@/components/ui/button.tsx";
+import { LucidePause, LucidePlay, LucideZap } from "lucide-react";
+import Plot from "@/components/ui/plot.tsx";
+import DashboardCard from "@/components/ui/dashboard-card.tsx";
+import { useSensorsData } from "@/lib/store.ts";
+import { useState } from "react";
+
+const VoltagePlot = () => {
+  const {
+    sensorsData: { voltage },
+    setVoltage,
+  } = useSensorsData();
+
+  const handleVoltageRefresh = () => {
+    const now = Date.now();
+    const newData = {
+      x: now,
+      y: Math.random() * 5,
+    };
+
+    if (!voltagePause) {
+      setVoltage(newData.y);
+      setVoltageData((prev) => {
+        return [...prev, newData];
+      });
+    }
+  };
+  const [voltagePause, setVoltagePause] = useState(false);
+  const [voltageData, setVoltageData] = useState<{ x: number; y: number }[]>(
+    [],
+  );
+
+  return (
+    <DashboardCard className={"group relative h-full overflow-hidden"}>
+      <Button
+        onClick={() => {
+          setVoltagePause(!voltagePause);
+        }}
+        className={
+          "absolute bottom-2 left-2 size-8 scale-95 opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100"
+        }
+        size={"icon"}
+      >
+        {!voltagePause ? <LucidePause size={16} /> : <LucidePlay size={16} />}
+      </Button>
+
+      <header
+        className={"flex w-full flex-row items-center justify-between gap-2"}
+      >
+        <section className={"flex w-full flex-row items-center gap-2"}>
+          <LucideZap size={18} className={"text-amber-500"} />
+          <h1>Voltage</h1>
+        </section>
+        <span className={"font-mono text-sm"}>{voltage.toFixed(2)}V</span>
+      </header>
+      <div className={"h-32 w-full font-mono"}>
+        <Plot
+          data={voltageData}
+          pause={voltagePause}
+          onRefresh={handleVoltageRefresh}
+          borderColor={"rgb(245 158 11)"}
+          backgroundColor={"rgba(245 158 11 / 50%)"}
+        />
+      </div>
+    </DashboardCard>
+  );
+};
+
+export default VoltagePlot;

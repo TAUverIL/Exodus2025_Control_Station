@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LucideClock } from "lucide-react";
 
 const Time = () => {
   const [time, setTime] = useState({
@@ -27,10 +28,15 @@ const Time = () => {
   };
 
   return (
-    <div className="text-sm">
-      <span>{convertToTwoDigit(time.hours)}:</span>
-      <span>{convertToTwoDigit(time.minutes)}:</span>
-      <span>{convertToTwoDigit(time.seconds)}</span>
+    <div
+      className={"flex flex-row items-center justify-center gap-2 select-none"}
+    >
+      <div className="text-sm">
+        <span>{convertToTwoDigit(time.hours)}:</span>
+        <span>{convertToTwoDigit(time.minutes)}:</span>
+        <span>{convertToTwoDigit(time.seconds)}</span>
+      </div>
+      <LucideClock className={"text-neutral-500"} size={15} />
     </div>
   );
 };

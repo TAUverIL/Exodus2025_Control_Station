@@ -4,7 +4,7 @@ export enum STATUS {
   OFFLINE = "offline",
 }
 export const statusMessages = {
-  [STATUS.ONLINE]: "Online",
-  [STATUS.ERROR]: "Error",
-  [STATUS.OFFLINE]: "Offline",
+  [STATUS.ONLINE]: "All Systems Operational",
+  [STATUS.ERROR]: "An Error Occurred",
+  [STATUS.OFFLINE]: "Rover is Offline",
 };

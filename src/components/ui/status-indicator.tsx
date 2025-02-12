@@ -16,7 +16,7 @@ const StatusIndicator = ({ status }: StatusIndicatorProps) => {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger>
-          <span className={"flex w-fit items-center gap-2 text-sm"}>
+          <span className={"flex w-fit items-center gap-3 text-sm"}>
             <StatusDot status={status} /> {statusMessages[status]}
           </span>
         </TooltipTrigger>

@@ -1,7 +1,11 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, Vector3 } from "@react-three/fiber";
 import * as THREE from "three";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useSpring, a } from "@react-spring/three";
+import { OrbitControls, Sky } from "@react-three/drei";
+import { Button } from "@/components/ui/button.tsx";
+import { LucideDice6, LucidePause, LucidePlay } from "lucide-react";
+import { useSensorsData } from "@/lib/store.ts";
 
 type SphereProps = {
   pitch: number;
@@ -141,7 +145,7 @@ function Ground() {
 
 function Grid() {
   return (
-    <gridHelper args={[50, 50, "black", "gray"]} position={[0, -1.49, 0]} />
+    <gridHelper args={[50, 50, "gray", "gray"]} position={[0, -1.49, 0]} />
   );
 }
 
@@ -150,13 +154,62 @@ export default function GyroScene({
   yaw = 0,
   roll = 0,
 }: SceneProps) {
+  const SUN_POSITION: Vector3 = [-4, 10, -4];
+  const [autoRotate, setAutoRotate] = useState(false);
+  const { setOrientation } = useSensorsData();
+
+  const handleRandomizeOrientation = () => {
+    setOrientation({
+      pitch: Math.random() * 360,
+      roll: Math.random() * 360,
+      yaw: Math.random() * 360,
+    });
+  };
+
   return (
-    <div className={"h-52 w-full overflow-hidden rounded-sm border"}>
-      <Canvas shadows camera={{ position: [0, 2, 5] }}>
+    <div
+      className={
+        "group relative h-52 w-full cursor-move overflow-hidden rounded-sm border"
+      }
+    >
+      <Button
+        className={
+          "absolute right-1 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
+        }
+        size={"icon"}
+        onClick={() => {
+          setAutoRotate(!autoRotate);
+        }}
+      >
+        {!autoRotate ? <LucidePlay /> : <LucidePause />}
+      </Button>
+      <Button
+        className={
+          "absolute right-10 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
+        }
+        size={"icon"}
+        onClick={handleRandomizeOrientation}
+      >
+        <LucideDice6 />
+      </Button>
+      <Canvas
+        shadows
+        camera={{
+          position: [0, 1.5, -5],
+          fov: 70,
+        }}
+      >
+        <Sky
+          distance={450000}
+          sunPosition={SUN_POSITION}
+          inclination={0}
+          azimuth={0.25}
+        />
+        <OrbitControls autoRotate={autoRotate} maxDistance={5} />
         <ambientLight intensity={1} />
         <directionalLight
           castShadow={true}
-          position={[5, 5, 5]}
+          position={SUN_POSITION}
           intensity={10}
         />
         <RotatingBox pitch={pitch} yaw={yaw} roll={roll} />
