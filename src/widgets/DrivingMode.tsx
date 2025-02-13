@@ -1,7 +1,9 @@
 import { useRoverStatus } from "@/lib/store.ts";
 import { Button } from "@/components/ui/button.tsx";
-import { LucideGamepad, LucideBot } from "lucide-react";
+import { LucideBot, LucideGamepad, LucideLoaderCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { toast } from "sonner";
+import { useState } from "react";
 
 const DrivingMode = () => {
   const {
@@ -9,10 +11,39 @@ const DrivingMode = () => {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
+  const [isSwitching, setIsSwitching] = useState(false);
+
+  const handleSwitchDriveMode = () => {
+    setIsSwitching(true);
+
+    const promise = () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          setIsSwitching(false);
+          switchDriveMode();
+          resolve({ name: "Switch Drive Mode" });
+        }, 1000),
+      );
+
+    toast.promise(promise, {
+      loading: "Switching drive mode...",
+      success:
+        "Drive mode switched to " +
+        (driveMode === "manual" ? "autonomous" : "manual") +
+        "!",
+      error: "Failed to switch drive mode!",
+      duration: 2000,
+    });
+  };
+
   return (
     <motion.div layout>
       <AnimatePresence mode={"popLayout"}>
-        <Button className={"overflow-hidden"} onClick={switchDriveMode}>
+        <Button
+          disabled={isSwitching}
+          className={"overflow-hidden"}
+          onClick={handleSwitchDriveMode}
+        >
           <motion.div
             className={"flex flex-row items-center gap-2"}
             layout
@@ -24,14 +55,20 @@ const DrivingMode = () => {
             initial={{ y: 2, opacity: 0, filter: "blur(2px)" }}
             animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
             exit={{ y: 2, opacity: 0, filter: "blur(2px)" }}
-            key={driveMode}
+            key={isSwitching ? "loading" : driveMode}
           >
-            {driveMode === "autonomous" ? (
+            {isSwitching ? (
+              <LucideLoaderCircle className={"animate-spin"} size={18} />
+            ) : driveMode === "autonomous" ? (
               <LucideGamepad size={18} />
             ) : (
               <LucideBot size={18} />
             )}
-            {driveMode === "manual" ? "Switch to Auto" : "Switch to Manual"}
+            {isSwitching
+              ? "Switching..."
+              : driveMode === "manual"
+                ? "Switch to Auto"
+                : "Switch to Manual"}
           </motion.div>
         </Button>
       </AnimatePresence>

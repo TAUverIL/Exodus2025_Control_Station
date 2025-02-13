@@ -1,23 +1,78 @@
 import { Canvas, useFrame, Vector3 } from "@react-three/fiber";
+import { Physics, useBox, usePlane } from "@react-three/cannon";
 import * as THREE from "three";
-import { useRef, useState } from "react";
-import { useSpring, a } from "@react-spring/three";
-import { OrbitControls, Sky } from "@react-three/drei";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSpring } from "@react-spring/three";
+import {
+  Gltf,
+  Grid,
+  Html,
+  OrbitControls,
+  OrthographicCamera,
+  PerspectiveCamera,
+  Sky,
+  Stars,
+  useProgress,
+} from "@react-three/drei";
 import { Button } from "@/components/ui/button.tsx";
-import { LucideDice6, LucidePause, LucidePlay } from "lucide-react";
+import {
+  LucideDice6,
+  LucideLightbulb,
+  LucidePause,
+  LucidePlay,
+} from "lucide-react";
 import { useSensorsData } from "@/lib/store.ts";
+import MarsTerrain from "../../public/MarsTerrain.tsx";
+//@ts-ignore
+import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
+import { cn } from "@/lib/utils.ts";
 
-type SphereProps = {
+function Loader() {
+  const { progress, loaded, total } = useProgress();
+  return (
+    <Html
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        flexDirection: "column",
+      }}
+    >
+      <span>Loading...</span>
+      <span
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "row",
+          gap: "0.25rem",
+          fontWeight: "bold",
+        }}
+      >
+        <span>{progress.toFixed(2)}%</span>
+        <span>
+          ({loaded}/{total})
+        </span>
+      </span>
+    </Html>
+  );
+}
+
+type RoverProps = {
   pitch: number;
   yaw: number;
   roll: number;
+  mapView: boolean;
 };
-function RotatingBox({ pitch, yaw, roll }: SphereProps) {
-  const boxRef = useRef<THREE.Mesh>(null);
+function RoverModel({ pitch, yaw, roll, mapView }: RoverProps) {
+  const boxRef = useRef<GLTFReferenceType>(null);
   const edgesRef = useRef<THREE.LineSegments>(null);
   const arrowXRef = useRef<THREE.ArrowHelper>(null);
   const arrowYRef = useRef<THREE.ArrowHelper>(null);
   const arrowZRef = useRef<THREE.ArrowHelper>(null);
+  const [ref] = useBox(() => ({ mass: 1, position: [0, 1.3, 0] }));
 
   const { springPitch, springYaw, springRoll } = useSpring({
     springPitch: pitch,
@@ -63,39 +118,40 @@ function RotatingBox({ pitch, yaw, roll }: SphereProps) {
   });
 
   return (
-    <>
-      <a.mesh castShadow receiveShadow ref={boxRef}>
-        <boxGeometry args={[2, 1, 3]} />
-        <meshStandardMaterial color="white" />
-      </a.mesh>
-
-      {/* Black Edges */}
-      <lineSegments ref={edgesRef}>
-        <edgesGeometry args={[new THREE.BoxGeometry(2, 1, 3)]} />
-        <lineBasicMaterial color="gray" />
-      </lineSegments>
-
-      <ArrowHelper
-        direction={new THREE.Vector3(1, 0, 0)}
-        color="#f43f5e"
-        position={[0, 0, 0]}
-        length={2.5}
-        ref={arrowXRef}
+    <group ref={ref}>
+      <Gltf
+        ref={boxRef}
+        castShadow
+        receiveShadow
+        position={[0, -0.45, 0]}
+        scale={[1.3, 1.3, 1.3]}
+        src="Rover-transformed.glb"
       />
-      <ArrowHelper
-        direction={new THREE.Vector3(0, 1, 0)}
-        color="#047857"
-        position={[0, 0, 0]}
-        length={2}
-        ref={arrowYRef}
-      />
-      <ArrowHelper
-        direction={new THREE.Vector3(0, 0, 1)}
-        color="#1d4ed8"
-        position={[0, 0, 0]}
-        ref={arrowZRef}
-      />
-    </>
+      {!mapView && (
+        <group>
+          <ArrowHelper
+            direction={new THREE.Vector3(1, 0, 0)}
+            color="#f43f5e"
+            position={[0, 0.7, 0]}
+            length={2.5}
+            ref={arrowXRef}
+          />
+          <ArrowHelper
+            direction={new THREE.Vector3(0, 1, 0)}
+            color="#047857"
+            position={[0, 0.7, 0]}
+            length={2}
+            ref={arrowYRef}
+          />
+          <ArrowHelper
+            direction={new THREE.Vector3(0, 0, 1)}
+            color="#1d4ed8"
+            position={[0, 0.7, 0]}
+            ref={arrowZRef}
+          />
+        </group>
+      )}
+    </group>
   );
 }
 
@@ -130,47 +186,59 @@ function ArrowHelper({
   return <primitive object={arrowHelperObject} ref={ref} />;
 }
 
-function Ground() {
-  return (
-    <mesh
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={[0, -1.5, 0]}
-      receiveShadow={true}
-    >
-      <planeGeometry args={[50, 50]} />
-      <meshStandardMaterial color="gray" />
-    </mesh>
-  );
-}
+const Ground = () => {
+  const [ref] = usePlane(() => ({
+    rotation: [-Math.PI / 2, 0, 0],
+    position: [-15, -1, 55],
+  }));
+  return <MarsTerrain ref={ref} />;
+};
 
-function Grid() {
-  return (
-    <gridHelper args={[50, 50, "gray", "gray"]} position={[0, -1.49, 0]} />
-  );
-}
+// const Grid = () => {
+//   return (
+//     <group position={[0, -2, 0]}>
+//
+//     </group>
+//   );
+// };
 
 export default function GyroScene({
   pitch = 0,
   yaw = 0,
   roll = 0,
-}: SceneProps) {
-  const SUN_POSITION: Vector3 = [-4, 10, -4];
+  mapView = false,
+}: SceneProps & { mapView?: boolean }) {
+  const SUN_POSITION: Vector3 = [-14, 10, -10];
   const [autoRotate, setAutoRotate] = useState(false);
+  const [simulateMarsLight, setSimulateMarsLight] = useState(false);
   const { setOrientation } = useSensorsData();
+
+  useEffect(() => {
+    // randomize orientation every 5 seconds
+    if (mapView) return;
+    const interval = setInterval(() => {
+      if (!autoRotate) {
+        handleRandomizeOrientation();
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleRandomizeOrientation = () => {
     setOrientation({
-      pitch: Math.random() * 360,
-      roll: Math.random() * 360,
-      yaw: Math.random() * 360,
+      pitch: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
+      roll: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
+      yaw: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
     });
   };
 
   return (
     <div
-      className={
-        "group relative h-52 w-full cursor-move overflow-hidden rounded-sm border"
-      }
+      className={cn(
+        "group relative h-52 w-full cursor-move overflow-hidden rounded-sm border",
+        mapView ? "h-full" : "",
+      )}
     >
       <Button
         className={
@@ -192,29 +260,99 @@ export default function GyroScene({
       >
         <LucideDice6 />
       </Button>
-      <Canvas
-        shadows
-        camera={{
-          position: [0, 1.5, -5],
-          fov: 70,
+      <Button
+        className={
+          "absolute right-19 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
+        }
+        size={"icon"}
+        onClick={() => {
+          setSimulateMarsLight(!simulateMarsLight);
         }}
       >
-        <Sky
-          distance={450000}
-          sunPosition={SUN_POSITION}
-          inclination={0}
-          azimuth={0.25}
+        <LucideLightbulb />
+      </Button>
+      <Canvas shadows>
+        <OrbitControls
+          makeDefault
+          minPolarAngle={mapView ? 0 : Math.PI / 6}
+          maxPolarAngle={mapView ? Math.PI / 2.25 : Math.PI / 1.9}
+          minDistance={mapView ? 1000 : 4}
+          maxDistance={mapView ? 1000 : 5.5}
+          autoRotate={autoRotate}
+          maxZoom={mapView ? 50 : undefined}
+          minZoom={mapView ? 4 : undefined}
         />
-        <OrbitControls autoRotate={autoRotate} maxDistance={5} />
-        <ambientLight intensity={1} />
-        <directionalLight
-          castShadow={true}
-          position={SUN_POSITION}
-          intensity={10}
-        />
-        <RotatingBox pitch={pitch} yaw={yaw} roll={roll} />
-        <Ground />
-        <Grid />
+        <Suspense fallback={<Loader />}>
+          {mapView ? (
+            <OrthographicCamera
+              makeDefault
+              position={[0, 0, 0]}
+              zoom={7}
+              args={[]}
+            />
+          ) : (
+            <PerspectiveCamera
+              makeDefault
+              position={[0, 3.5, -7]}
+              fov={70}
+              args={[]}
+            />
+          )}
+          <Sky
+            distance={450000}
+            sunPosition={simulateMarsLight ? undefined : SUN_POSITION}
+            inclination={0}
+            azimuth={0.25}
+            rayleigh={simulateMarsLight ? -1 : undefined}
+          />
+          {simulateMarsLight && (
+            <Stars
+              radius={100}
+              depth={50}
+              count={500}
+              factor={4}
+              saturation={0}
+              fade
+              speed={1}
+            />
+          )}
+
+          <ambientLight
+            color={simulateMarsLight ? "#cb3806" : "#f0f0f0"}
+            intensity={1.5}
+          />
+          <directionalLight
+            color={"#fff5e6"}
+            castShadow={true}
+            position={SUN_POSITION}
+            intensity={simulateMarsLight ? 2 : 1}
+          />
+          <Physics>
+            {
+              <RoverModel
+                pitch={pitch}
+                yaw={yaw}
+                roll={roll}
+                mapView={mapView}
+              />
+            }
+            <Ground />
+          </Physics>
+          {mapView && (
+            <Grid
+              infiniteGrid
+              sectionColor={simulateMarsLight ? "#666" : "#555"}
+              sectionSize={20}
+              cellSize={4}
+              fadeDistance={1200}
+              position={[0, -2.5, 0]}
+            />
+          )}
+        </Suspense>
+        {/*<GizmoHelper alignment="bottom-left"*/}
+        {/*             margin={[60, 60]}>*/}
+        {/*  <GizmoViewport axisColors={['#9d4b4b', '#2f7f4f', '#3b5b9d']} labelColor="white" />*/}
+        {/*</GizmoHelper>*/}
       </Canvas>
     </div>
   );

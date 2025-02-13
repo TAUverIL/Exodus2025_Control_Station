@@ -15,7 +15,7 @@ const CurrentPlot = () => {
     const now = Date.now();
     const newData = {
       x: now,
-      y: Math.random() * 5,
+      y: 40 + Math.random() * 9,
     };
 
     if (!currentPause) {
@@ -31,7 +31,22 @@ const CurrentPlot = () => {
   );
 
   return (
-    <DashboardCard className={"group relative h-full overflow-hidden"}>
+    <DashboardCard
+      className={"group relative h-49 overflow-hidden"}
+      header={
+        <header
+          className={"flex w-full flex-row items-center justify-between gap-2"}
+        >
+          <section
+            className={"flex w-full flex-row items-center gap-2 select-none"}
+          >
+            <LucidePlugZap size={18} className={"text-indigo-600"} />
+            <h1>Current</h1>
+          </section>
+          <span className={"font-mono text-sm"}>{current.toFixed(2)}mA</span>
+        </header>
+      }
+    >
       <Button
         onClick={() => {
           setCurrentPause(!currentPause);
@@ -43,15 +58,6 @@ const CurrentPlot = () => {
       >
         {!currentPause ? <LucidePause size={16} /> : <LucidePlay size={16} />}
       </Button>
-      <header
-        className={"flex w-full flex-row items-center justify-between gap-2"}
-      >
-        <section className={"flex w-full flex-row items-center gap-2"}>
-          <LucidePlugZap size={18} className={"text-indigo-600"} />
-          <h1>Current</h1>
-        </section>
-        <span className={"font-mono text-sm"}>{current.toFixed(2)}A</span>
-      </header>
       <div className={"h-full w-full overflow-hidden font-mono"}>
         <Plot
           data={currentData}

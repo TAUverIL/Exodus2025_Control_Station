@@ -29,11 +29,11 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
       yaw: 0,
     },
     accelerometer: {
-      x: 0,
-      y: 0,
-      z: 0,
+      x: 0.12,
+      y: 1.41,
+      z: 0.04,
     },
-    temperature: 0,
+    temperature: 14.34,
     current: 0,
     voltage: 0,
   },
@@ -63,7 +63,7 @@ interface SRoverStatusStore {
 
 export const useRoverStatus = create<SRoverStatusStore>((set) => ({
   roverStatus: {
-    batteryLevel: 100,
+    batteryLevel: 87,
     isCharging: false,
     driveMode: "manual",
   },
@@ -79,4 +79,183 @@ export const useRoverStatus = create<SRoverStatusStore>((set) => ({
           state.roverStatus.driveMode === "manual" ? "autonomous" : "manual",
       },
     })),
+}));
+
+interface SRelayBoardStore {
+  switches: {
+    title: string;
+    state: boolean;
+    color?: string;
+  }[];
+  toggleSwitch: (index: number) => void;
+}
+
+export const useRelayBoard = create<SRelayBoardStore>((set) => ({
+  switches: [
+    { title: "Switch 1", state: false, color: "red-500" },
+    { title: "Switch 2", state: false, color: "blue-500" },
+    { title: "Switch 3", state: false, color: "green-500" },
+    { title: "Switch 4", state: false, color: "yellow-500" },
+  ],
+
+  toggleSwitch: (index) =>
+    set((state) => {
+      const switches = state.switches.map((relayBoardSwitch, i) => {
+        if (i === index) {
+          return { ...relayBoardSwitch, state: !relayBoardSwitch.state };
+        }
+        return relayBoardSwitch;
+      });
+      return { switches };
+    }),
+}));
+
+interface SCameraFeedStore {
+  cameras: {
+    status: boolean;
+    label: string;
+    bitrate: number;
+    url?: string;
+  }[];
+  setCameraStatus: (index: number, status: boolean) => void;
+}
+
+export const useCameraFeed = create<SCameraFeedStore>((set) => ({
+  cameras: [
+    {
+      status: false,
+      label: "Science Camera",
+      bitrate: 232,
+      url: "https://kan11w.media.kan.org.il/hls/live/2105694/2105694/master.m3u8",
+    },
+    {
+      status: false,
+      label: "ZED 2i 3D Camera 1",
+      bitrate: 120,
+      url: "https://kan23.media.kan.org.il/hls/live/2024691/2024691/master.m3u8",
+    },
+    {
+      status: false,
+      label: "ZED 2i 3D Camera 2",
+      bitrate: 120,
+      url: "https://makan.media.kan.org.il/hls/live/2024680/2024680/master.m3u8",
+    },
+    {
+      status: false,
+      label: "ZED 2i 3D Camera 3",
+      bitrate: 120,
+      url: "https://bcovlive-a.akamaihd.net/ecf224f43f3b43e69471a7b626481af0/eu-central-1/5377161796001/playlist.m3u8",
+    },
+    { status: false, label: "Reverse Camera", bitrate: 232 },
+    { status: false, label: "Arm Control", bitrate: 120 },
+  ],
+  setCameraStatus: (index, status) =>
+    set((state) => {
+      const cameras = state.cameras.map((camera, i) => {
+        if (i === index) {
+          return { ...camera, status };
+        }
+        return camera;
+      });
+      return { cameras };
+    }),
+}));
+
+export type Task = {
+  title: string;
+  allocatedTime: number;
+  elapsedTime: number;
+  subTasks: SubTask[];
+};
+
+export type SubTask = {
+  title: string;
+  progress: number;
+  isMultiStage: boolean;
+  numberOfStages?: number;
+  maxProgress?: number;
+};
+
+interface SMissionProgressStore {
+  tasks: Task[];
+  currentTaskIndex: number;
+  setCurrentTaskIndex: (index: number) => void;
+  displayedTaskIndex: number;
+  setDisplayedTaskIndex: (index: number) => void;
+}
+
+export const useMissionProgress = create<SMissionProgressStore>((set) => ({
+  tasks: [
+    {
+      title: "Science Task",
+      allocatedTime: 1000,
+      elapsedTime: 0,
+      subTasks: [
+        {
+          title: "Exploration",
+          progress: 0,
+          isMultiStage: false,
+          maxProgress: 100,
+        },
+        {
+          title: "Surface Sampling",
+          progress: 0,
+          isMultiStage: false,
+          numberOfStages: 100,
+        },
+        {
+          title: "Deep Sampling",
+          progress: 0,
+          isMultiStage: false,
+          maxProgress: 100,
+        },
+        {
+          title: "Astrobiology",
+          progress: 0,
+          isMultiStage: false,
+          maxProgress: 100,
+        },
+      ],
+    },
+    {
+      title: "Probing Task",
+      allocatedTime: 1000,
+      elapsedTime: 0,
+      subTasks: [
+        {
+          title: "Locate first probe",
+          progress: 1,
+          isMultiStage: false,
+          maxProgress: 1,
+        },
+        {
+          title: "Collect 3 probes",
+          progress: 2,
+          isMultiStage: true,
+          numberOfStages: 3,
+        },
+        {
+          title: "Deliver probes",
+          progress: 0,
+          isMultiStage: false,
+          maxProgress: 1,
+        },
+      ],
+    },
+  ],
+  currentTaskIndex: 1,
+  setCurrentTaskIndex: (index) => set({ currentTaskIndex: index }),
+  displayedTaskIndex: 1,
+  setDisplayedTaskIndex: (index) => set({ displayedTaskIndex: index }),
+}));
+
+interface SPanelsStore {
+  camerasPanelMaximized: boolean;
+  toggleCamerasPanel: () => void;
+}
+
+export const usePanels = create<SPanelsStore>((set) => ({
+  camerasPanelMaximized: false,
+  toggleCamerasPanel: () =>
+    set((state) => ({ camerasPanelMaximized: !state.camerasPanelMaximized })),
 }));

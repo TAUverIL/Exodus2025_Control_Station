@@ -5,16 +5,20 @@ import { LucideGaugeCircle, LucideInfo, LucideThermometer } from "lucide-react";
 const SensorsInformation = () => {
   const { sensorsData } = useSensorsData();
   return (
-    <DashboardCard>
-      <header
-        className={"flex w-full flex-row items-center justify-between gap-2"}
-      >
-        <section className={"flex w-full flex-row items-center gap-2"}>
-          <LucideInfo size={16} className={"text-purple-700"} />
-          <h1>Sensors Data</h1>
-        </section>
-      </header>
-
+    <DashboardCard
+      header={
+        <header
+          className={
+            "flex w-full flex-row items-center justify-between gap-2 select-none"
+          }
+        >
+          <section className={"flex w-full flex-row items-center gap-2"}>
+            <LucideInfo size={16} className={"text-purple-700"} />
+            <h1>Sensors Data</h1>
+          </section>
+        </header>
+      }
+    >
       <div className={"flex w-full flex-col gap-2"}>
         <section
           className={

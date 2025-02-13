@@ -2,18 +2,29 @@ import { LucideCheck, LucideLoaderCircle, LucideSignal } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { toast } from "sonner";
 
 const TestConnectionButton = () => {
   const [isTesting, setIsTesting] = useState(false);
   const [successful, setSuccessful] = useState(false);
   const handleTestConnection = () => {
     setIsTesting(true);
-    console.log("Testing connection...");
-    setTimeout(() => {
-      setIsTesting(false);
-      setSuccessful(true);
-      console.log("Connection test complete");
-    }, 2000);
+
+    const promise = () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          setIsTesting(false);
+          setSuccessful(true);
+          resolve({ name: "Test Connection" });
+        }, 1000),
+      );
+
+    toast.promise(promise, {
+      loading: "Testing connection...",
+      success: "Connection successful!",
+      error: "Connection failed!",
+      duration: 2000,
+    });
   };
 
   useEffect(() => {

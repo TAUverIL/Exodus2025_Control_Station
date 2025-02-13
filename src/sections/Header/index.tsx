@@ -5,6 +5,7 @@ import StopOperations from "@/widgets/StopOperations.tsx";
 import { AnimatePresence, LayoutGroup } from "motion/react";
 import ArmControls from "@/widgets/ArmControls.tsx";
 import DrivingMode from "@/widgets/DrivingMode.tsx";
+import RelayBoard from "@/widgets/RelayBoard.tsx";
 
 const Header = () => {
   return (
@@ -31,6 +32,7 @@ const Header = () => {
             <TestConnectionButton />
             <DrivingMode />
             <ArmControls />
+            <RelayBoard />
           </LayoutGroup>
         </AnimatePresence>
       </section>

@@ -15,7 +15,7 @@ const VoltagePlot = () => {
     const now = Date.now();
     const newData = {
       x: now,
-      y: Math.random() * 5,
+      y: 4 + Math.random(),
     };
 
     if (!voltagePause) {
@@ -31,7 +31,22 @@ const VoltagePlot = () => {
   );
 
   return (
-    <DashboardCard className={"group relative h-full overflow-hidden"}>
+    <DashboardCard
+      className={"group relative h-49 overflow-hidden"}
+      header={
+        <header
+          className={"flex w-full flex-row items-center justify-between gap-2"}
+        >
+          <section
+            className={"flex w-full flex-row items-center gap-2 select-none"}
+          >
+            <LucideZap size={18} className={"text-amber-500"} />
+            <h1>Voltage</h1>
+          </section>
+          <span className={"font-mono text-sm"}>{voltage.toFixed(2)}V</span>
+        </header>
+      }
+    >
       <Button
         onClick={() => {
           setVoltagePause(!voltagePause);
@@ -43,16 +58,6 @@ const VoltagePlot = () => {
       >
         {!voltagePause ? <LucidePause size={16} /> : <LucidePlay size={16} />}
       </Button>
-
-      <header
-        className={"flex w-full flex-row items-center justify-between gap-2"}
-      >
-        <section className={"flex w-full flex-row items-center gap-2"}>
-          <LucideZap size={18} className={"text-amber-500"} />
-          <h1>Voltage</h1>
-        </section>
-        <span className={"font-mono text-sm"}>{voltage.toFixed(2)}V</span>
-      </header>
       <div className={"h-full w-full overflow-hidden font-mono"}>
         <Plot
           data={voltageData}

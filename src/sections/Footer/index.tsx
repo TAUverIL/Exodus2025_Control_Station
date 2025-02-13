@@ -1,12 +1,14 @@
 import StatusIndicator from "@/components/ui/status-indicator.tsx";
 import { STATUS } from "@/lib/constants.ts";
 import Time from "@/components/ui/time.tsx";
-import { useRoverStatus } from "@/lib/store.ts";
+import { useMissionProgress, useRoverStatus } from "@/lib/store.ts";
 
 const Footer = () => {
   const {
     roverStatus: { driveMode },
   } = useRoverStatus();
+
+  const {} = useMissionProgress();
 
   return (
     <footer

@@ -2,6 +2,7 @@ import { LucideCheck, LucideLoaderCircle, LucidePower } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { toast } from "sonner";
 
 const StopOperationsButton = () => {
   const [isShuttingDown, setIsShuttingDown] = useState(false);
@@ -9,12 +10,22 @@ const StopOperationsButton = () => {
 
   const attemptShutdown = () => {
     setIsShuttingDown(true);
-    console.log("Shutting down...");
-    setTimeout(() => {
-      setIsShuttingDown(false);
-      setSuccessful(true);
-      console.log("Shutting down complete");
-    }, 2000);
+
+    const promise = () =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          setIsShuttingDown(false);
+          setSuccessful(true);
+          resolve({ name: "Shutdown" });
+        }, 1000),
+      );
+
+    toast.promise(promise, {
+      loading: "Shutting down...",
+      success: "Successfully shut down the rover!",
+      error: "Failed to shut down the rover!",
+      duration: 2000,
+    });
   };
 
   useEffect(() => {
