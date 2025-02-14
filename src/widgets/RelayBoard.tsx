@@ -42,7 +42,7 @@ const RelayBoard = () => {
               >
                 <BooleanStatusDot
                   status={s.state}
-                  colorOn={s.color ?? "emerald-500"}
+                  colorOn={s.color ?? "#10b981"}
                 />
                 {s.title}
               </label>

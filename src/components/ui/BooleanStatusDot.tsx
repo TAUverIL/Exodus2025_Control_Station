@@ -11,23 +11,26 @@ interface StatusDotProps {
 function BooleanStatusDot({
   status,
   colorOn,
-  colorOff = "neutral-400",
+  colorOff = "#a3a3a3",
   className,
 }: StatusDotProps) {
   return (
     <div className={cn("relative flex size-2.5", className)}>
       {status && (
         <div
+          style={{ backgroundColor: colorOn }}
           className={cn(
             "absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 transition-all",
-            `bg-${colorOn}`,
           )}
         ></div>
       )}
       <div
+        style={{
+          backgroundColor: status ? colorOn : colorOff,
+          borderColor: status ? "#CC" + colorOn.slice(0) : undefined,
+        }}
         className={cn(
           "relative inline-flex size-2.5 rounded-full border transition-all",
-          status ? `border-${colorOn}/80 bg-${colorOn}` : `bg-${colorOff}`,
         )}
       ></div>
     </div>

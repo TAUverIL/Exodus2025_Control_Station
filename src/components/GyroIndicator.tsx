@@ -64,9 +64,10 @@ type RoverProps = {
   pitch: number;
   yaw: number;
   roll: number;
+  position: THREE.Vector3;
   mapView: boolean;
 };
-function RoverModel({ pitch, yaw, roll, mapView }: RoverProps) {
+function RoverModel({ pitch, yaw, roll, position, mapView }: RoverProps) {
   const boxRef = useRef<GLTFReferenceType>(null);
   const edgesRef = useRef<THREE.LineSegments>(null);
   const arrowXRef = useRef<THREE.ArrowHelper>(null);
@@ -123,7 +124,7 @@ function RoverModel({ pitch, yaw, roll, mapView }: RoverProps) {
         ref={boxRef}
         castShadow
         receiveShadow
-        position={[0, -0.45, 0]}
+        position={position.setY(-0.45)}
         scale={[1.3, 1.3, 1.3]}
         src="Rover-transformed.glb"
       />
@@ -155,11 +156,19 @@ function RoverModel({ pitch, yaw, roll, mapView }: RoverProps) {
   );
 }
 
-type SceneProps = {
-  pitch?: number;
-  yaw?: number;
-  roll?: number;
+type Orientation = {
+  pitch: number;
+  yaw: number;
+  roll: number;
 };
+
+type Position = THREE.Vector3;
+
+interface SceneProps {
+  mapView?: boolean;
+  orientation?: Orientation;
+  position?: Position;
+}
 
 function ArrowHelper({
   direction,
@@ -203,11 +212,10 @@ const Ground = () => {
 // };
 
 export default function GyroScene({
-  pitch = 0,
-  yaw = 0,
-  roll = 0,
+  orientation = { pitch: 0, yaw: 0, roll: 0 },
+  position = new THREE.Vector3(0, 0, 0),
   mapView = false,
-}: SceneProps & { mapView?: boolean }) {
+}: SceneProps) {
   const SUN_POSITION: Vector3 = [-14, 10, -10];
   const [autoRotate, setAutoRotate] = useState(false);
   const [simulateMarsLight, setSimulateMarsLight] = useState(false);
@@ -330,9 +338,8 @@ export default function GyroScene({
           <Physics>
             {
               <RoverModel
-                pitch={pitch}
-                yaw={yaw}
-                roll={roll}
+                position={position}
+                {...orientation}
                 mapView={mapView}
               />
             }

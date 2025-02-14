@@ -47,7 +47,7 @@ const Orientation = () => {
         </section>
       }
     >
-      <GyroIndicator {...orientation} />
+      <GyroIndicator orientation={orientation} />
     </DashboardCard>
   );
 };

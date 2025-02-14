@@ -92,10 +92,10 @@ interface SRelayBoardStore {
 
 export const useRelayBoard = create<SRelayBoardStore>((set) => ({
   switches: [
-    { title: "Switch 1", state: false, color: "red-500" },
-    { title: "Switch 2", state: false, color: "blue-500" },
-    { title: "Switch 3", state: false, color: "green-500" },
-    { title: "Switch 4", state: false, color: "yellow-500" },
+    { title: "Switch 1", state: false, color: "#ef4444" },
+    { title: "Switch 2", state: false, color: "#3b82f6" },
+    { title: "Switch 3", state: false, color: "#22c55e" },
+    { title: "Switch 4", state: false, color: "#eab308" },
   ],
 
   toggleSwitch: (index) =>

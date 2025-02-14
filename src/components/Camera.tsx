@@ -32,8 +32,8 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
         >
           <Switch
             withDot
-            dotoffcolor={"neutral-200"}
-            dotoncolor={"rose-600"}
+            dotOffColor={"#e5e5e5"}
+            dotOnColor={"#e11d48"}
             className={"-ml-0.5 scale-80"}
             checked={status}
             onCheckedChange={() => setCameraStatus(index, !status)}
