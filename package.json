@@ -30,6 +30,7 @@
     "chartjs-plugin-zoom": "^2.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "leva": "^0.10.0",
     "lucide-react": "^0.475.0",
     "luxon": "^3.5.0",
     "motion": "^12.4.2",

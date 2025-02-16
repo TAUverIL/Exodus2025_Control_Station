@@ -1,14 +1,21 @@
 import StatusIndicator from "@/components/ui/status-indicator.tsx";
 import { STATUS } from "@/lib/constants.ts";
 import Time from "@/components/ui/time.tsx";
-import { useMissionProgress, useRoverStatus } from "@/lib/store.ts";
+import { usePanels, useRoverStatus } from "@/lib/store.ts";
+import { Button } from "@/components/ui/button.tsx";
+import { cn } from "@/lib/utils.ts";
 
 const Footer = () => {
   const {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
-  const {} = useMissionProgress();
+  const {
+    toggleCamerasPanel,
+    toggleSensorsPanel,
+    camerasPanelMaximized,
+    sensorsPanelMaximized,
+  } = usePanels();
 
   return (
     <footer
@@ -26,7 +33,21 @@ const Footer = () => {
           </span>
         </span>
       </section>
-      <section>
+      <section className={"flex flex-row gap-2"}>
+        <Button
+          className={cn("px-1", sensorsPanelMaximized && "underline")}
+          variant={"link"}
+          onClick={toggleSensorsPanel}
+        >
+          Sensors
+        </Button>
+        <Button
+          className={cn("px-1", camerasPanelMaximized && "underline")}
+          variant={"link"}
+          onClick={toggleCamerasPanel}
+        >
+          Cameras
+        </Button>
         <Time />
       </section>
     </footer>

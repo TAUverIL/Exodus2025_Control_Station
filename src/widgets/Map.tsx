@@ -1,10 +1,14 @@
-import GyroScene from "@/components/GyroIndicator.tsx";
-import * as THREE from "three";
+import GyroScene from "@/features/Map";
+import { useSensorsData } from "@/lib/store.ts";
 
 const Map = () => {
+  const {
+    sensorsData: { gps },
+  } = useSensorsData();
+
   return (
     <div className={"h-full w-full"}>
-      <GyroScene mapView={true} position={new THREE.Vector3(3, 3, 3)} />
+      <GyroScene mapView={true} position={gps} />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { Triplet } from "@react-three/cannon";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -12,6 +13,7 @@ interface SSensorsDataStore {
       y: number;
       z: number;
     };
+    gps: Triplet;
     temperature: number;
     current: number;
     voltage: number;
@@ -19,6 +21,12 @@ interface SSensorsDataStore {
   setOrientation: (data: { pitch: number; roll: number; yaw: number }) => void;
   setVoltage: (voltage: number) => void;
   setCurrent: (current: number) => void;
+  setGps: (gps: Triplet) => void;
+  setAccelerometer: (accelerometer: {
+    x: number;
+    y: number;
+    z: number;
+  }) => void;
 }
 
 export const useSensorsData = create<SSensorsDataStore>((set) => ({
@@ -33,6 +41,7 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
       y: 1.41,
       z: 0.04,
     },
+    gps: [0, 6, 0],
     temperature: 14.34,
     current: 0,
     voltage: 0,
@@ -48,6 +57,14 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
   setCurrent: (current) =>
     set((state) => ({
       sensorsData: { ...state.sensorsData, current: current },
+    })),
+  setGps: (gps) =>
+    set((state) => ({
+      sensorsData: { ...state.sensorsData, gps: gps },
+    })),
+  setAccelerometer: (accelerometer) =>
+    set((state) => ({
+      sensorsData: { ...state.sensorsData, accelerometer },
     })),
 }));
 
@@ -251,11 +268,16 @@ export const useMissionProgress = create<SMissionProgressStore>((set) => ({
 
 interface SPanelsStore {
   camerasPanelMaximized: boolean;
+  sensorsPanelMaximized: boolean;
   toggleCamerasPanel: () => void;
+  toggleSensorsPanel: () => void;
 }
 
 export const usePanels = create<SPanelsStore>((set) => ({
-  camerasPanelMaximized: false,
+  camerasPanelMaximized: true,
+  sensorsPanelMaximized: true,
+  toggleSensorsPanel: () =>
+    set((state) => ({ sensorsPanelMaximized: !state.sensorsPanelMaximized })),
   toggleCamerasPanel: () =>
     set((state) => ({ camerasPanelMaximized: !state.camerasPanelMaximized })),
 }));

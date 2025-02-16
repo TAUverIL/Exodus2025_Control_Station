@@ -7,20 +7,36 @@ import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideMap, LucideVideo } from "lucide-react";
 import CamerasFeed from "@/widgets/CamerasFeed.tsx";
 import MissionProgress from "@/widgets/MissionProgress.tsx";
-import { useCameraFeed } from "@/lib/store.ts";
+import { useCameraFeed, usePanels } from "@/lib/store.ts";
 import { AnimatePresence } from "motion/react";
 import Map from "@/widgets/Map.tsx";
+import { cn } from "@/lib/utils.ts";
+// import { button, useControls } from "leva";
 
 const Dashboard = () => {
   const { cameras } = useCameraFeed();
+  const { camerasPanelMaximized, sensorsPanelMaximized } = usePanels();
+  // const { setGps } = useSensorsData();
+
+  // useControls({
+  //   position: {
+  //     value: [0, 5, 0],
+  //     step: 0.1,
+  //   },
+  //   UpdatePosition: button((get) => {
+  //     setGps(get("position"));
+  //   }),
+  // });
+
   return (
     <section
       className={"flex h-full w-full flex-row gap-2 overflow-hidden p-3"}
     >
       <section
-        className={
-          "flex w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700"
-        }
+        className={cn(
+          "w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700",
+          sensorsPanelMaximized ? "flex" : "hidden",
+        )}
       >
         <Battery />
         <Orientation />
@@ -52,9 +68,10 @@ const Dashboard = () => {
         </AnimatePresence>
       </section>
       <section
-        className={
-          "flex w-[22.5%] flex-col gap-3 overflow-hidden text-neutral-700"
-        }
+        className={cn(
+          "w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700",
+          camerasPanelMaximized ? "flex" : "hidden",
+        )}
       >
         <DashboardCard
           className={"max-h-full"}

@@ -4,13 +4,13 @@ import {
   LucideRotate3d,
   LucideRotateCw,
 } from "lucide-react";
-import GyroIndicator from "@/components/GyroIndicator.tsx";
+import GyroIndicator from "@/features/Map";
 import { useSensorsData } from "@/lib/store.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 
 const Orientation = () => {
   const {
-    sensorsData: { orientation },
+    sensorsData: { orientation, gps },
   } = useSensorsData();
   return (
     <DashboardCard
@@ -47,7 +47,7 @@ const Orientation = () => {
         </section>
       }
     >
-      <GyroIndicator orientation={orientation} />
+      <GyroIndicator orientation={orientation} position={gps} />
     </DashboardCard>
   );
 };

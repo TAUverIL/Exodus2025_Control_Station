@@ -30,7 +30,13 @@ const DashboardCard = ({
         >
           {header}
         </div>
-        {showChildren && children}
+        <div
+          className={cn(
+            showChildren ? "flex h-full max-h-full w-full" : "hidden",
+          )}
+        >
+          {children}
+        </div>
       </motion.div>
     </LayoutGroup>
   );
