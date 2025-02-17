@@ -1,15 +1,14 @@
 import Battery from "@/widgets/Battery.tsx";
-import Orientation from "@/widgets/Orientation.tsx";
+// import Orientation from "@/widgets/Orientation.tsx";
 import SensorsInformation from "@/widgets/SensorsInformation.tsx";
 import VoltagePlot from "@/widgets/VoltagePlot.tsx";
 import CurrentPlot from "@/widgets/CurrentPlot.tsx";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
-import { LucideMap, LucideVideo } from "lucide-react";
+import { LucideVideo } from "lucide-react";
 import CamerasFeed from "@/widgets/CamerasFeed.tsx";
-import MissionProgress from "@/widgets/MissionProgress.tsx";
+import MissionProgress from "@/features/MissionProgress";
 import { useCameraFeed, usePanels } from "@/lib/store.ts";
 import { AnimatePresence } from "motion/react";
-import Map from "@/widgets/Map.tsx";
 import { cn } from "@/lib/utils.ts";
 // import { button, useControls } from "leva";
 
@@ -39,7 +38,7 @@ const Dashboard = () => {
         )}
       >
         <Battery />
-        <Orientation />
+        {/*<Orientation />*/}
         <SensorsInformation />
         <VoltagePlot />
         <CurrentPlot />
@@ -49,22 +48,7 @@ const Dashboard = () => {
       >
         <AnimatePresence mode={"popLayout"}>
           <MissionProgress key={"mission-progress"} />
-          <DashboardCard
-            key={"navigation"}
-            className={"grow justify-start"}
-            header={
-              <header
-                className={
-                  "flex w-full flex-row items-center gap-2 select-none"
-                }
-              >
-                <LucideMap className={"text-teal-700"} size={18} />
-                Navigation
-              </header>
-            }
-          >
-            <Map />
-          </DashboardCard>
+          {/*<Map />*/}
         </AnimatePresence>
       </section>
       <section

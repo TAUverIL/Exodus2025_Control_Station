@@ -1,22 +1,13 @@
 import {
-  LucideArrowLeft,
-  LucideArrowRight,
-  LucideCheck,
-  LucideLoader2,
-  LucideRocket,
-} from "lucide-react";
-import { Progress } from "@/components/ui/progress.tsx";
-import DashboardCard from "@/components/ui/dashboard-card.tsx";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip.tsx";
-import { type Task, useMissionProgress } from "@/lib/store.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { LucideCheck, LucideLoader2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress.tsx";
+import { motion } from "motion/react";
+import { type Task } from "@/lib/store.ts";
 
 const TaskProgress = ({
   title,
@@ -37,7 +28,7 @@ const TaskProgress = ({
         <div className={"flex w-full flex-col items-start justify-start gap-1"}>
           <span
             className={
-              "flex w-full flex-row items-center justify-between text-sm"
+              "flex w-full flex-row items-center justify-between gap-2 text-sm"
             }
           >
             <h2 className={"flex flex-row items-center gap-1.5 px-0.5"}>
@@ -49,7 +40,7 @@ const TaskProgress = ({
               ) : isFinished ? (
                 <LucideCheck className={"text-emerald-600"} size={14} />
               ) : null}
-              {title}
+              <span className={"truncate"}>{title}</span>
             </h2>
             <span className={"pr-1 font-mono text-xs opacity-60"}>
               {isFinished ? "Complete" : `${progress}/${max}`}
@@ -163,13 +154,12 @@ const VARIANTS = {
   }),
 };
 
-const Task = ({
-  task,
-  direction,
-}: {
+interface TaskProps {
   task: Task;
   direction: number | null;
-}) => {
+}
+
+const Task = ({ task, direction }: TaskProps) => {
   return (
     <motion.section
       custom={direction}
@@ -208,116 +198,4 @@ const Task = ({
   );
 };
 
-const MissionProgress = () => {
-  const { tasks, setDisplayedTaskIndex, displayedTaskIndex } =
-    useMissionProgress();
-  const [direction, setDirection] = useState<number | null>(null);
-
-  const handleNextTask = () => {
-    if (displayedTaskIndex + 1 < tasks.length) {
-      setDirection(1);
-      setDisplayedTaskIndex(displayedTaskIndex + 1);
-    }
-  };
-
-  const handlePrevTask = () => {
-    if (displayedTaskIndex - 1 >= 0) {
-      setDirection(-1);
-      setDisplayedTaskIndex(displayedTaskIndex - 1);
-    }
-  };
-
-  return (
-    <DashboardCard
-      header={
-        <AnimatePresence mode={"popLayout"}>
-          <header
-            className={
-              "flex w-full flex-row items-center justify-between gap-2 select-none"
-            }
-          >
-            <h1 className={"flex grow flex-row items-center gap-2"}>
-              <LucideRocket className={"text-red-500"} size={18} />
-              Mission Progress
-            </h1>
-            <motion.section
-              onClick={(e) => e.stopPropagation()}
-              className={"flex w-fit cursor-auto flex-row items-center gap-2"}
-            >
-              <motion.div
-                className={
-                  "flex h-fit w-fit flex-row items-center justify-center"
-                }
-                layout
-              >
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        className={"h-5 w-4 active:scale-90"}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handlePrevTask();
-                        }}
-                        size={"icon"}
-                        variant={"link"}
-                        disabled={displayedTaskIndex === 0}
-                      >
-                        <LucideArrowLeft />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side={"left"}>
-                      {tasks[displayedTaskIndex - 1]?.title ?? "No mission"}
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </motion.div>
-              <motion.span
-                layout
-                className={
-                  "flex min-w-fit flex-row items-center justify-center gap-1 text-sm"
-                }
-              >
-                {tasks[displayedTaskIndex]?.title ?? "No mission"}
-              </motion.span>
-              <motion.div
-                className={
-                  "flex h-fit w-fit flex-row items-center justify-center"
-                }
-                layout
-              >
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        className={"h-5 w-4 active:scale-90"}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleNextTask();
-                        }}
-                        size={"icon"}
-                        variant={"link"}
-                        disabled={displayedTaskIndex === tasks.length - 1}
-                      >
-                        <LucideArrowRight />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side={"right"}>
-                      {tasks[displayedTaskIndex + 1]?.title ?? "No mission"}
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </motion.div>
-            </motion.section>
-          </header>
-        </AnimatePresence>
-      }
-    >
-      <AnimatePresence mode={"popLayout"}>
-        <Task direction={direction} task={tasks[displayedTaskIndex]} />
-      </AnimatePresence>
-    </DashboardCard>
-  );
-};
-
-export default MissionProgress;
+export default Task;

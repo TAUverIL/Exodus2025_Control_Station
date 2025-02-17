@@ -65,7 +65,7 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
       >
         <ReactPlayer
           ref={playerRef}
-          playing={true}
+          playing={status}
           volume={0}
           // controls={true}
           width={"100%"}

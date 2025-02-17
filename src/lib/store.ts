@@ -210,25 +210,25 @@ export const useMissionProgress = create<SMissionProgressStore>((set) => ({
       subTasks: [
         {
           title: "Exploration",
-          progress: 0,
+          progress: 100,
           isMultiStage: false,
           maxProgress: 100,
         },
         {
           title: "Surface Sampling",
-          progress: 0,
+          progress: 100,
           isMultiStage: false,
           numberOfStages: 100,
         },
         {
           title: "Deep Sampling",
-          progress: 0,
+          progress: 100,
           isMultiStage: false,
           maxProgress: 100,
         },
         {
           title: "Astrobiology",
-          progress: 0,
+          progress: 100,
           isMultiStage: false,
           maxProgress: 100,
         },

@@ -33,21 +33,30 @@ const Footer = () => {
           </span>
         </span>
       </section>
-      <section className={"flex flex-row gap-2"}>
-        <Button
-          className={cn("px-1", sensorsPanelMaximized && "underline")}
-          variant={"link"}
-          onClick={toggleSensorsPanel}
-        >
-          Sensors
-        </Button>
-        <Button
-          className={cn("px-1", camerasPanelMaximized && "underline")}
-          variant={"link"}
-          onClick={toggleCamerasPanel}
-        >
-          Cameras
-        </Button>
+      <section className={"flex flex-row items-center gap-2"}>
+        <section className={"flex flex-row items-center gap-2"}>
+          <Button
+            className={cn(
+              "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline",
+              sensorsPanelMaximized && "underline",
+            )}
+            variant={"link"}
+            onClick={toggleSensorsPanel}
+          >
+            SENSORS
+          </Button>
+          <Button
+            className={cn(
+              "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline",
+              camerasPanelMaximized && "underline",
+            )}
+            variant={"link"}
+            onClick={toggleCamerasPanel}
+          >
+            CAMERAS
+          </Button>
+        </section>
+        <span className={"text-xs text-zinc-500 select-none"}>|</span>
         <Time />
       </section>
     </footer>
