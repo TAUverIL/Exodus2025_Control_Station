@@ -10,6 +10,8 @@ import MissionProgress from "@/features/MissionProgress";
 import { useCameraFeed, usePanels } from "@/lib/store.ts";
 import { AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils.ts";
+import Map from "@/features/Map";
+import Orientation from "@/widgets/Orientation.tsx";
 // import { button, useControls } from "leva";
 
 const Dashboard = () => {
@@ -38,7 +40,7 @@ const Dashboard = () => {
         )}
       >
         <Battery />
-        {/*<Orientation />*/}
+        <Orientation />
         <SensorsInformation />
         <VoltagePlot />
         <CurrentPlot />
@@ -48,7 +50,7 @@ const Dashboard = () => {
       >
         <AnimatePresence mode={"popLayout"}>
           <MissionProgress key={"mission-progress"} />
-          {/*<Map />*/}
+          <Map />
         </AnimatePresence>
       </section>
       <section
