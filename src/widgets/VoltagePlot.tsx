@@ -3,7 +3,7 @@ import { LucidePause, LucidePlay, LucideZap } from "lucide-react";
 import Plot from "@/components/ui/plot.tsx";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { useSensorsData } from "@/lib/store.ts";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const VoltagePlot = () => {
   const {
@@ -11,24 +11,30 @@ const VoltagePlot = () => {
     setVoltage,
   } = useSensorsData();
 
-  const handleVoltageRefresh = () => {
-    const now = Date.now();
+  const [voltagePause, setVoltagePause] = useState(false);
+  const [voltageData, setVoltageData] = useState<
+    { x: Date; y: number | null }[]
+  >([]);
+
+  const handleVoltageRefresh = useCallback(() => {
+    const now = new Date();
     const newData = {
       x: now,
-      y: 4 + Math.random(),
+      y: !voltagePause ? 4 + Math.random() : null,
     };
 
-    if (!voltagePause) {
-      setVoltage(newData.y);
-      setVoltageData((prev) => {
-        return [...prev, newData];
-      });
-    }
-  };
-  const [voltagePause, setVoltagePause] = useState(false);
-  const [voltageData, setVoltageData] = useState<{ x: number; y: number }[]>(
-    [],
-  );
+    setVoltage(newData.y ?? 0);
+    setVoltageData((prev) => {
+      return [...prev.slice(prev.length > 10 ? 1 : 0), newData];
+    });
+  }, [setVoltage, voltagePause]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      handleVoltageRefresh();
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [handleVoltageRefresh]);
 
   return (
     <DashboardCard
@@ -43,7 +49,9 @@ const VoltagePlot = () => {
             <LucideZap size={18} className={"text-amber-500"} />
             <h1>Voltage</h1>
           </section>
-          <span className={"font-mono text-sm"}>{voltage.toFixed(2)}V</span>
+          <span className={"font-mono text-sm"}>
+            {(voltage == null ? 0 : voltage).toFixed(2)}V
+          </span>
         </header>
       }
     >
@@ -52,7 +60,7 @@ const VoltagePlot = () => {
           setVoltagePause(!voltagePause);
         }}
         className={
-          "absolute bottom-2 left-2 size-8 scale-95 opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100"
+          "absolute bottom-2 left-2 z-50 size-8 scale-95 opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100"
         }
         size={"icon"}
       >
@@ -61,10 +69,9 @@ const VoltagePlot = () => {
       <div className={"h-full w-full overflow-hidden font-mono"}>
         <Plot
           data={voltageData}
-          pause={voltagePause}
-          onRefresh={handleVoltageRefresh}
           borderColor={"rgb(245 158 11)"}
           backgroundColor={"rgba(245 158 11 / 50%)"}
+          unit={"V"}
         />
       </div>
     </DashboardCard>

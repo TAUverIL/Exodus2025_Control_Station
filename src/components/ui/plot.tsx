@@ -1,97 +1,101 @@
-import {
-  CategoryScale,
-  Chart as ChartJS,
-  LinearScale,
-  LineElement,
-  PointElement,
-  Title,
-  Tooltip,
-} from "chart.js";
-import StreamingPlugin from "@robloche/chartjs-plugin-streaming";
-import ZoomPlugin from "chartjs-plugin-zoom";
-import "chartjs-adapter-luxon";
-import { Line } from "react-chartjs-2";
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  StreamingPlugin,
-  ZoomPlugin,
-);
-
-ChartJS.defaults.font.family = "Space Mono";
+import React from "react";
+import { ResponsiveLine } from "@nivo/line";
+import moment from "moment";
 
 interface PlotProps {
-  data: { x: number; y: number }[];
-  onRefresh: () => void;
-  pause: boolean;
-  borderColor: string;
-  backgroundColor: string;
+  data: { x: Date; y: number | null }[];
+  borderColor?: string;
+  backgroundColor?: string;
+  unit: string;
 }
 
-export default function Plot({
+const Plot: React.FC<PlotProps> = ({
   data,
-  onRefresh,
-  pause,
-  borderColor,
   backgroundColor,
-}: PlotProps) {
-  const options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    legend: {
-      display: false,
+  borderColor,
+  unit,
+}) => {
+  const transformedData = [
+    {
+      id: unit,
+      data: data.map((point) => ({ x: point.x, y: point.y })),
+      color: backgroundColor,
     },
-    scales: {
-      x: {
-        type: "realtime",
-      },
-    },
-    plugins: {
-      streaming: {
-        duration: 20000,
-        delay: 2000,
-        refresh: 1000,
-        pause,
-        onRefresh,
-      },
-      zoom: {
-        pan: {
-          enabled: true,
-          mode: "x",
-        },
-        limits: {
-          x: {
-            minDelay: 0,
-            maxDelay: 4000,
-            minDuration: 1000,
-            maxDuration: 20000,
-          },
-        },
-      },
-    },
-  };
-
-  const datasets = {
-    datasets: [
-      {
-        backgroundColor,
-        borderColor,
-        tension: 0.4,
-        data,
-      },
-    ],
-  };
+  ];
 
   return (
-    <Line
-      //@ts-ignore
-      options={options}
-      data={datasets}
-    />
+    <div className={"h-full w-full"}>
+      <ResponsiveLine
+        theme={{
+          text: {
+            fontFamily: "inherit",
+          },
+        }}
+        data={transformedData}
+        margin={{ top: 5, right: 10, bottom: 30, left: 35 }}
+        xScale={{ type: "time", format: "%H:%M:%S", precision: "second" }}
+        yScale={{
+          type: "linear",
+          min: "auto",
+          max: "auto",
+        }}
+        axisTop={null}
+        axisRight={null}
+        axisBottom={{
+          format: "%S",
+          tickPadding: 5,
+          tickRotation: 0,
+        }}
+        axisLeft={{
+          tickSize: 5,
+          tickPadding: 5,
+          tickRotation: 0,
+          tickValues: 5,
+        }}
+        crosshairType={"cross"}
+        isInteractive={true}
+        sliceTooltip={({ slice }) => {
+          return (
+            <div
+              className={
+                "flex flex-col items-start justify-start rounded-md border border-neutral-300 bg-white p-2 shadow-lg"
+              }
+            >
+              <span className={"font-mono text-sm font-bold"}>
+                {moment(slice.points[0].data.x).format("HH:mm:ss")}
+              </span>
+              {slice.points.map((point) => (
+                <div
+                  key={point.id}
+                  className={"flex flex-row items-center gap-2"}
+                >
+                  <span
+                    className={"h-2 w-2 rounded-full"}
+                    style={{
+                      backgroundColor: point.serieColor,
+                    }}
+                  />
+                  <span>
+                    {Number(point.data.yFormatted).toFixed(2)}
+                    {unit}
+                  </span>
+                </div>
+              ))}
+            </div>
+          );
+        }}
+        pointSize={8}
+        pointColor={borderColor}
+        pointLabel="y"
+        useMesh={true}
+        colors={{ datum: "color" }}
+        curve="catmullRom"
+        enableSlices={"x"}
+        animate={false}
+        legends={[]}
+      />
+    </div>
   );
-}
+};
+
+export default Plot;

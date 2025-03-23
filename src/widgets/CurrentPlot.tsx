@@ -3,7 +3,7 @@ import { LucidePause, LucidePlay, LucidePlugZap } from "lucide-react";
 import Plot from "@/components/ui/plot.tsx";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { useSensorsData } from "@/lib/store.ts";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const CurrentPlot = () => {
   const {
@@ -11,24 +11,30 @@ const CurrentPlot = () => {
     setCurrent,
   } = useSensorsData();
 
-  const handleCurrentRefresh = () => {
-    const now = Date.now();
+  const [currentPause, setCurrentPause] = useState(false);
+  const [currentData, setCurrentData] = useState<
+    { x: Date; y: number | null }[]
+  >([]);
+
+  const handleCurrentRefresh = useCallback(() => {
+    const now = new Date();
     const newData = {
       x: now,
-      y: 40 + Math.random() * 9,
+      y: !currentPause ? 40 + Math.random() * 9 : null,
     };
 
-    if (!currentPause) {
-      setCurrent(newData.y);
-      setCurrentData((prev) => {
-        return [...prev, newData];
-      });
-    }
-  };
-  const [currentPause, setCurrentPause] = useState(false);
-  const [currentData, setCurrentData] = useState<{ x: number; y: number }[]>(
-    [],
-  );
+    setCurrent(newData.y ?? 0);
+    setCurrentData((prev) => {
+      return [...prev.slice(prev.length > 10 ? 1 : 0), newData];
+    });
+  }, [setCurrent, currentPause]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      handleCurrentRefresh();
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [handleCurrentRefresh]);
 
   return (
     <DashboardCard
@@ -40,10 +46,12 @@ const CurrentPlot = () => {
           <section
             className={"flex w-full flex-row items-center gap-2 select-none"}
           >
-            <LucidePlugZap size={18} className={"text-indigo-600"} />
+            <LucidePlugZap size={18} className={"text-indigo-700"} />
             <h1>Current</h1>
           </section>
-          <span className={"font-mono text-sm"}>{current.toFixed(2)}mA</span>
+          <span className={"font-mono text-sm"}>
+            {(current == null ? 0 : current).toFixed(2)}A
+          </span>
         </header>
       }
     >
@@ -52,7 +60,7 @@ const CurrentPlot = () => {
           setCurrentPause(!currentPause);
         }}
         className={
-          "absolute bottom-2 left-2 size-8 scale-95 opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100"
+          "absolute bottom-2 left-2 z-50 size-8 scale-95 opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100"
         }
         size={"icon"}
       >
@@ -61,10 +69,9 @@ const CurrentPlot = () => {
       <div className={"h-full w-full overflow-hidden font-mono"}>
         <Plot
           data={currentData}
-          pause={currentPause}
-          onRefresh={handleCurrentRefresh}
           borderColor={"rgb(79 70 229)"}
           backgroundColor={"rgba(79 70 229 / 50%)"}
+          unit={"A"}
         />
       </div>
     </DashboardCard>
