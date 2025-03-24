@@ -7,7 +7,7 @@ function App() {
   return (
     <main
       className={
-        "flex h-[100vh] w-[100vw] flex-col items-center justify-center bg-neutral-50 selection:bg-blue-500/30"
+        "flex h-[100vh] w-[100vw] flex-col items-center justify-center overflow-hidden bg-neutral-50 selection:bg-blue-500/30 dark:bg-neutral-950"
       }
     >
       <Header />

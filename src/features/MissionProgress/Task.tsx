@@ -115,8 +115,8 @@ const MultiStageTask = ({
                   indicatorClassName={
                     activeStageIndex - 1 > i ||
                     activeStageIndex == numberOfStages
-                      ? "bg-emerald-500"
-                      : "bg-amber-500"
+                      ? "bg-emerald-500 shadow-emerald-500 shadow-2xl"
+                      : "bg-amber-500 shadow-amber-500 shadow-2xl"
                   }
                   className={"h-2 w-full rounded-[3px]"}
                   value={stageProgress}

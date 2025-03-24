@@ -35,7 +35,7 @@ const Dashboard = () => {
     >
       <section
         className={cn(
-          "w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700",
+          "w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700 dark:text-neutral-300",
           sensorsPanelMaximized ? "flex" : "hidden",
         )}
       >
@@ -46,7 +46,9 @@ const Dashboard = () => {
         <CurrentPlot />
       </section>
       <section
-        className={"flex grow flex-col gap-2 overflow-hidden text-neutral-700"}
+        className={
+          "flex grow flex-col gap-2 overflow-hidden text-neutral-700 dark:text-neutral-300"
+        }
       >
         <AnimatePresence mode={"popLayout"}>
           <MissionProgress key={"mission-progress"} />
@@ -55,7 +57,7 @@ const Dashboard = () => {
       </section>
       <section
         className={cn(
-          "w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700",
+          "w-[22.5%] flex-col gap-2 overflow-hidden text-neutral-700 dark:text-neutral-300",
           camerasPanelMaximized ? "flex" : "hidden",
         )}
       >

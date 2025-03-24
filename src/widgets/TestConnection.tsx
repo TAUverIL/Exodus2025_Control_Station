@@ -41,7 +41,7 @@ const TestConnectionButton = () => {
         <Button
           className={"overflow-hidden"}
           variant={successful ? "success" : "main"}
-          disabled={isTesting}
+          disabled={isTesting || successful}
           onClick={handleTestConnection}
         >
           <motion.div

@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import {
   LucideDice6,
-  LucideLightbulb,
+  // LucideLightbulb,
   LucidePause,
   LucidePlay,
 } from "lucide-react";
@@ -25,6 +25,7 @@ import { Ground } from "@/features/Map/Ground.tsx";
 import { Loader } from "@/features/Map/Loader.tsx";
 // import { useControls } from "leva";
 import { useDebounce } from "@/hooks/useDebounce.ts";
+import { useDarkMode } from "usehooks-ts";
 
 type Orientation = {
   pitch: number;
@@ -47,7 +48,8 @@ const MapR3F = ({
 }: SceneProps) => {
   const SUN_POSITION: Vector3 = [-14, 10, -10];
   const [autoRotate, setAutoRotate] = useState(false);
-  const [simulateMarsLight, setSimulateMarsLight] = useState(false);
+  const { isDarkMode: simulateMarsLight } = useDarkMode();
+  // const [simulateMarsLight, setSimulateMarsLight] = useState(isDarkMode);
   const { setOrientation } = useSensorsData();
   const [_roverRef, setRoverRef] = useState<THREE.Object3D | null>(null);
 
@@ -108,17 +110,17 @@ const MapR3F = ({
       >
         <LucideDice6 />
       </Button>
-      <Button
-        className={
-          "absolute right-19 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
-        }
-        size={"icon"}
-        onClick={() => {
-          setSimulateMarsLight(!simulateMarsLight);
-        }}
-      >
-        <LucideLightbulb />
-      </Button>
+      {/*<Button*/}
+      {/*  className={*/}
+      {/*    "absolute right-19 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"*/}
+      {/*  }*/}
+      {/*  size={"icon"}*/}
+      {/*  onClick={() => {*/}
+      {/*    setSimulateMarsLight(!simulateMarsLight);*/}
+      {/*  }}*/}
+      {/*>*/}
+      {/*  <LucideLightbulb />*/}
+      {/*</Button>*/}
       <Canvas shadows>
         <OrbitControls
           makeDefault

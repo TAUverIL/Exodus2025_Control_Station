@@ -1,8 +1,8 @@
 import { LucideCheck, LucideLoaderCircle, LucidePower } from "lucide-react";
-import { Button } from "@/components/ui/button.tsx";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
+import { ButtonHoldAndRelease } from "@/components/ui/hold-and-release-button.tsx";
 
 const StopOperationsButton = () => {
   const [isShuttingDown, setIsShuttingDown] = useState(false);
@@ -39,14 +39,14 @@ const StopOperationsButton = () => {
   return (
     <motion.div layout>
       <AnimatePresence mode={"popLayout"}>
-        <Button
+        <ButtonHoldAndRelease
           className={"overflow-hidden"}
-          variant={"destructive"}
-          disabled={isShuttingDown}
-          onClick={attemptShutdown}
+          disabled={isShuttingDown || successful}
+          handler={attemptShutdown}
+          holdDuration={1000}
         >
           <motion.div
-            className={"flex flex-row items-center gap-2"}
+            className={"flex h-full w-full flex-row items-center gap-2"}
             layout
             transition={{
               type: "spring",
@@ -71,7 +71,7 @@ const StopOperationsButton = () => {
                 ? "Success!"
                 : "Stop Operations"}
           </motion.div>
-        </Button>
+        </ButtonHoldAndRelease>
       </AnimatePresence>
     </motion.div>
   );

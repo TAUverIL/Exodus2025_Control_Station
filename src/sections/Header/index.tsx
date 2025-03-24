@@ -6,22 +6,38 @@ import { AnimatePresence, LayoutGroup } from "motion/react";
 import ArmControls from "@/widgets/ArmControls.tsx";
 import DrivingMode from "@/widgets/DrivingMode.tsx";
 import RelayBoard from "@/widgets/RelayBoard.tsx";
+import { useDarkMode } from "usehooks-ts";
+import { useEffect } from "react";
 
 const Header = () => {
+  const { toggle, isDarkMode } = useDarkMode({ initializeWithValue: false });
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [isDarkMode]);
+
   return (
     <header
       className={cn(
         "flex w-full flex-row items-center justify-between p-2",
-        "border border-b border-neutral-300/40 bg-neutral-100",
+        "border-b border-neutral-300/40 bg-neutral-100 dark:border-neutral-700/40 dark:bg-neutral-900",
       )}
     >
       <section>
         <h1
           className={
-            "mx-1 flex flex-row items-center gap-2.5 font-bold text-blue-800 select-none"
+            "mx-1 flex flex-row items-center gap-2.5 font-bold text-blue-800 select-none dark:text-blue-500"
           }
         >
-          <LucideRadioTower size={18} />
+          <LucideRadioTower
+            className={"cursor-pointer transition active:scale-90"}
+            onClick={toggle}
+            size={18}
+          />
           TAUver Mission Control
         </h1>
       </section>

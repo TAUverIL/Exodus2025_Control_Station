@@ -1,6 +1,7 @@
 import React from "react";
 import { ResponsiveLine } from "@nivo/line";
 import moment from "moment";
+import { useDarkMode } from "usehooks-ts";
 
 interface PlotProps {
   data: { x: Date; y: number | null }[];
@@ -15,6 +16,8 @@ const Plot: React.FC<PlotProps> = ({
   borderColor,
   unit,
 }) => {
+  const { isDarkMode } = useDarkMode();
+
   const transformedData = [
     {
       id: unit,
@@ -24,11 +27,31 @@ const Plot: React.FC<PlotProps> = ({
   ];
 
   return (
-    <div className={"h-full w-full"}>
+    <div className={"h-full w-full dark:text-neutral-300"}>
       <ResponsiveLine
         theme={{
           text: {
             fontFamily: "inherit",
+          },
+          axis: {
+            ticks: {
+              text: {
+                fill: isDarkMode ? "white" : "black",
+              },
+            },
+          },
+          grid: {
+            line: {
+              stroke: isDarkMode ? "#444" : "#ccc",
+              strokeWidth: 1,
+              strokeDasharray: "2 2",
+            },
+          },
+          crosshair: {
+            line: {
+              stroke: isDarkMode ? "#ccc" : "#444",
+              strokeWidth: 2,
+            },
           },
         }}
         data={transformedData}
@@ -58,7 +81,7 @@ const Plot: React.FC<PlotProps> = ({
           return (
             <div
               className={
-                "flex flex-col items-start justify-start rounded-md border border-neutral-300 bg-white p-2 shadow-lg"
+                "flex flex-col items-start justify-start rounded-md border border-neutral-300 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-black"
               }
             >
               <span className={"font-mono text-sm font-bold"}>
