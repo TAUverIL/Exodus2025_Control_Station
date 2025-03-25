@@ -10,12 +10,7 @@ import {
   Stars,
 } from "@react-three/drei";
 import { Button } from "@/components/ui/button.tsx";
-import {
-  LucideDice6,
-  // LucideLightbulb,
-  LucidePause,
-  LucidePlay,
-} from "lucide-react";
+import { LucideDice6, LucidePause, LucidePlay } from "lucide-react";
 import { useSensorsData } from "@/lib/store.ts";
 import * as THREE from "three";
 
@@ -35,15 +30,39 @@ type Orientation = {
 
 type Position = Triplet;
 
+export type Waypoint = {
+  color?: string;
+  position: Triplet;
+};
+
 interface SceneProps {
   mapView?: boolean;
   orientation?: Orientation;
+  waypoints?: Waypoint[];
   position: Position;
 }
+
+const Pin = ({ position, color }: Waypoint) => {
+  return (
+    <mesh
+      castShadow={true}
+      receiveShadow={true}
+      position={[position[0], position[1] + 5, position[2]]}
+    >
+      <cylinderGeometry args={[0.2, 0.2, 16]} />
+      <meshStandardMaterial color={"#fff"} />
+      <mesh position={[0, 8, 0]}>
+        <sphereGeometry args={[1]} />
+        <meshStandardMaterial color={color ?? "#ff0000"} />
+      </mesh>
+    </mesh>
+  );
+};
 
 const MapR3F = ({
   orientation = { pitch: 0, yaw: 0, roll: 0 },
   mapView = false,
+  waypoints = [],
   position,
 }: SceneProps) => {
   const SUN_POSITION: Vector3 = [-14, 10, -10];
@@ -51,7 +70,7 @@ const MapR3F = ({
   const { isDarkMode: simulateMarsLight } = useDarkMode();
   // const [simulateMarsLight, setSimulateMarsLight] = useState(isDarkMode);
   const { setOrientation } = useSensorsData();
-  const [_roverRef, setRoverRef] = useState<THREE.Object3D | null>(null);
+  const [_, setRoverRef] = useState<THREE.Object3D | null>(null);
 
   // const CameraRef = useRef<CameraControls>(null);
 
@@ -144,7 +163,8 @@ const MapR3F = ({
           <PerspectiveCamera
             args={[]}
             makeDefault
-            position={[0, 0, 0]}
+            position={[0, 10, -10]}
+            // rotateZ={Math.PI / 2}
             fov={70}
           />
         )}
@@ -194,6 +214,9 @@ const MapR3F = ({
             {/*</Bounds>*/}
             <Ground />
           </Physics>
+          {waypoints.map((waypoint, index) => (
+            <Pin key={index} {...waypoint} />
+          ))}
           {mapView && (
             <Grid
               infiniteGrid
@@ -204,6 +227,7 @@ const MapR3F = ({
             />
           )}
         </Suspense>
+        {/*<AdaptiveDpr pixelated />*/}
       </Canvas>
     </div>
   );

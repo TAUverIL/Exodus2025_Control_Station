@@ -4,6 +4,8 @@ import Plot from "@/components/ui/plot.tsx";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { useSensorsData } from "@/lib/store.ts";
 import { useCallback, useEffect, useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import Fallback from "@/components/Fallback.tsx";
 
 const CurrentPlot = () => {
   const {
@@ -67,12 +69,14 @@ const CurrentPlot = () => {
         {!currentPause ? <LucidePause size={16} /> : <LucidePlay size={16} />}
       </Button>
       <div className={"h-full w-full overflow-hidden font-mono"}>
-        <Plot
-          data={currentData}
-          borderColor={"rgb(79 70 229)"}
-          backgroundColor={"rgba(79 70 229 / 50%)"}
-          unit={"A"}
-        />
+        <ErrorBoundary FallbackComponent={Fallback}>
+          <Plot
+            data={currentData}
+            borderColor={"rgb(79 70 229)"}
+            backgroundColor={"rgba(79 70 229 / 50%)"}
+            unit={"A"}
+          />
+        </ErrorBoundary>
       </div>
     </DashboardCard>
   );

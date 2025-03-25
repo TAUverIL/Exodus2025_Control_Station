@@ -74,8 +74,8 @@ importers:
         specifier: ^0.10.0
         version: 0.10.0(@types/react@19.0.12)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       lucide-react:
-        specifier: ^0.475.0
-        version: 0.475.0(react@19.0.0)
+        specifier: ^0.483.0
+        version: 0.483.0(react@19.0.0)
       luxon:
         specifier: ^3.5.0
         version: 3.5.0
@@ -97,6 +97,9 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.0.0(react@19.0.0)
+      react-error-boundary:
+        specifier: ^5.0.0
+        version: 5.0.0(react@19.0.0)
       react-gauge-component:
         specifier: ^1.2.64
         version: 1.2.64(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -162,7 +165,7 @@ importers:
         specifier: ^15.4.3
         version: 15.5.0
       prettier:
-        specifier: ^3.5.0
+        specifier: ^3.5.3
         version: 3.5.3
       prettier-plugin-tailwindcss:
         specifier: ^0.6.11
@@ -3955,10 +3958,10 @@ packages:
         integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==,
       }
 
-  lucide-react@0.475.0:
+  lucide-react@0.483.0:
     resolution:
       {
-        integrity: sha512-NJzvVu1HwFVeZ+Gwq2q00KygM1aBhy/ZrhY9FsAgJtpB+E4R7uxRk9M2iKvHa6/vNxZydIB59htha4c2vvwvVg==,
+        integrity: sha512-WldsY17Qb/T3VZdMnVQ9C3DDIP7h1ViDTHVdVGnLZcvHNg30zH/MTQ04RTORjexoGmpsXroiQXZ4QyR0kBy0FA==,
       }
     peerDependencies:
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -4481,6 +4484,14 @@ packages:
     engines: { node: ">= 10.13" }
     peerDependencies:
       react: ">= 16.8"
+
+  react-error-boundary@5.0.0:
+    resolution:
+      {
+        integrity: sha512-tnjAxG+IkpLephNcePNA7v6F/QpWLH8He65+DmedchDwg162JZqx4NmbXj0mlAYVVEd81OW7aFhmbsScYfiAFQ==,
+      }
+    peerDependencies:
+      react: ">=16.13.1"
 
   react-fast-compare@3.2.2:
     resolution:
@@ -7631,7 +7642,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@0.475.0(react@19.0.0):
+  lucide-react@0.483.0(react@19.0.0):
     dependencies:
       react: 19.0.0
 
@@ -7855,6 +7866,11 @@ snapshots:
       attr-accept: 2.2.5
       file-selector: 0.5.0
       prop-types: 15.8.1
+      react: 19.0.0
+
+  react-error-boundary@5.0.0(react@19.0.0):
+    dependencies:
+      "@babel/runtime": 7.26.10
       react: 19.0.0
 
   react-fast-compare@3.2.2: {}

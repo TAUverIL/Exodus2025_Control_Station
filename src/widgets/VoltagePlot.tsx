@@ -4,6 +4,8 @@ import Plot from "@/components/ui/plot.tsx";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { useSensorsData } from "@/lib/store.ts";
 import { useCallback, useEffect, useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import Fallback from "@/components/Fallback.tsx";
 
 const VoltagePlot = () => {
   const {
@@ -67,12 +69,14 @@ const VoltagePlot = () => {
         {!voltagePause ? <LucidePause size={16} /> : <LucidePlay size={16} />}
       </Button>
       <div className={"h-full w-full overflow-hidden font-mono"}>
-        <Plot
-          data={voltageData}
-          borderColor={"rgb(245 158 11)"}
-          backgroundColor={"rgba(245 158 11 / 50%)"}
-          unit={"V"}
-        />
+        <ErrorBoundary FallbackComponent={Fallback}>
+          <Plot
+            data={voltageData}
+            borderColor={"rgb(245 158 11)"}
+            backgroundColor={"rgba(245 158 11 / 50%)"}
+            unit={"V"}
+          />
+        </ErrorBoundary>
       </div>
     </DashboardCard>
   );
