@@ -6,12 +6,11 @@ import { AnimatePresence, LayoutGroup } from "motion/react";
 import ArmControls from "@/widgets/ArmControls.tsx";
 import DrivingMode from "@/widgets/DrivingMode.tsx";
 import RelayBoard from "@/widgets/RelayBoard.tsx";
-import { useDarkMode } from "usehooks-ts";
+import { useDarkMode } from "@/lib/hooks/useDarkMode";
 import { useEffect } from "react";
 
 const Header = () => {
-  const { toggle, isDarkMode } = useDarkMode({ initializeWithValue: false });
-
+  const { toggle, isDarkMode } = useDarkMode();
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add("dark");

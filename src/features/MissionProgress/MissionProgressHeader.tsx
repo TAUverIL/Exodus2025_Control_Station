@@ -60,7 +60,7 @@ const MissionProgressHeader = ({
 
   return (
     <AnimatePresence mode="popLayout">
-      <header className="flex w-full items-center justify-between gap-2 select-none">
+      <header className="flex w-full flex-wrap items-center justify-between gap-2 select-none">
         <h1 className="flex grow items-center gap-2">
           <EditMission />
           Mission Progress
@@ -76,10 +76,7 @@ const MissionProgressHeader = ({
               displayedTaskIndex === 0,
               tasks[displayedTaskIndex - 1]?.title ?? "No mission",
             )}
-            <motion.span
-              layout
-              className="flex min-w-fit items-center justify-center gap-1 text-sm"
-            >
+            <motion.span className="flex min-w-fit items-center justify-center gap-1 text-sm">
               {tasks[displayedTaskIndex]?.title ?? "No mission"}
             </motion.span>
             {renderButton(

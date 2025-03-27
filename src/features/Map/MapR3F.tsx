@@ -1,6 +1,6 @@
 import { Canvas, Vector3 } from "@react-three/fiber";
 import { Physics, Triplet } from "@react-three/cannon";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import {
   Grid,
   OrbitControls,
@@ -17,10 +17,7 @@ import * as THREE from "three";
 import { cn } from "@/lib/utils.ts";
 import { RoverModel } from "@/features/Map/RoverModel.tsx";
 import { Ground } from "@/features/Map/Ground.tsx";
-import { Loader } from "@/features/Map/Loader.tsx";
-// import { useControls } from "leva";
 import { useDebounce } from "@/hooks/useDebounce.ts";
-import { useDarkMode } from "usehooks-ts";
 
 type Orientation = {
   pitch: number;
@@ -40,6 +37,7 @@ interface SceneProps {
   orientation?: Orientation;
   waypoints?: Waypoint[];
   position: Position;
+  darkMode?: boolean;
 }
 
 const Pin = ({ position, color }: Waypoint) => {
@@ -64,21 +62,13 @@ const MapR3F = ({
   mapView = false,
   waypoints = [],
   position,
+  darkMode,
 }: SceneProps) => {
   const SUN_POSITION: Vector3 = [-14, 10, -10];
   const [autoRotate, setAutoRotate] = useState(false);
-  const { isDarkMode: simulateMarsLight } = useDarkMode();
-  // const [simulateMarsLight, setSimulateMarsLight] = useState(isDarkMode);
+  const simulateMarsLight = darkMode ?? false;
   const { setOrientation } = useSensorsData();
   const [_, setRoverRef] = useState<THREE.Object3D | null>(null);
-
-  // const CameraRef = useRef<CameraControls>(null);
-
-  // const { gravityEnabled } = useControls({
-  //   gravityEnabled: {
-  //     value: true,
-  //   },
-  // });
 
   const handleRandomizeOrientation = () => {
     setOrientation({
@@ -90,23 +80,10 @@ const MapR3F = ({
 
   const debouncedPosition = useDebounce(position, 150); // Adjust the delay as needed
 
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //       if (CameraRef.current) {
-  //         CameraRef.current.setPosition(...debouncedPosition)
-  //         CameraRef.current.fitToBox(roverRef!, true, {
-  //           cover: true
-  //         });
-  //         CameraRef.current.rotateAzimuthTo(Math.PI);
-  //       }
-  //   }, 150);
-  // }, [debouncedPosition, CameraRef]);
-
   return (
     <div
       className={cn(
-        "group relative w-full cursor-move overflow-hidden rounded-sm border",
-        mapView ? "h-full" : "h-52",
+        "group relative h-full w-full cursor-move overflow-hidden rounded-sm border",
       )}
     >
       <Button
@@ -129,18 +106,7 @@ const MapR3F = ({
       >
         <LucideDice6 />
       </Button>
-      {/*<Button*/}
-      {/*  className={*/}
-      {/*    "absolute right-19 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"*/}
-      {/*  }*/}
-      {/*  size={"icon"}*/}
-      {/*  onClick={() => {*/}
-      {/*    setSimulateMarsLight(!simulateMarsLight);*/}
-      {/*  }}*/}
-      {/*>*/}
-      {/*  <LucideLightbulb />*/}
-      {/*</Button>*/}
-      <Canvas shadows>
+      <Canvas gl={{ preserveDrawingBuffer: true }} shadows>
         <OrbitControls
           makeDefault
           minPolarAngle={mapView ? 0 : Math.PI / 6}
@@ -164,70 +130,59 @@ const MapR3F = ({
             args={[]}
             makeDefault
             position={[0, 10, -10]}
-            // rotateZ={Math.PI / 2}
             fov={70}
           />
         )}
-        <Suspense fallback={<Loader />}>
-          <Sky
-            distance={450000}
-            sunPosition={simulateMarsLight ? undefined : SUN_POSITION}
-            inclination={0}
-            azimuth={0.25}
-            rayleigh={simulateMarsLight ? -1 : undefined}
+        {/*<Suspense fallback={<Loader />}>*/}
+        <Sky
+          distance={450000}
+          sunPosition={simulateMarsLight ? undefined : SUN_POSITION}
+          inclination={0}
+          azimuth={0.25}
+          rayleigh={simulateMarsLight ? -1 : undefined}
+        />
+        {simulateMarsLight && (
+          <Stars
+            radius={100}
+            depth={50}
+            count={500}
+            factor={4}
+            saturation={0}
+            fade
+            speed={1}
           />
-          {simulateMarsLight && (
-            <Stars
-              radius={100}
-              depth={50}
-              count={500}
-              factor={4}
-              saturation={0}
-              fade
-              speed={1}
-            />
-          )}
-          <ambientLight
-            color={simulateMarsLight ? "#cb3806" : "#f0f0f0"}
-            intensity={1.5}
+        )}
+        <ambientLight
+          color={simulateMarsLight ? "#cb3806" : "#f0f0f0"}
+          intensity={1.5}
+        />
+        <directionalLight
+          color={"#fff5e6"}
+          castShadow={true}
+          position={SUN_POSITION}
+          intensity={simulateMarsLight ? 2 : 1}
+        />
+        <Physics gravity={[0, -10, 0]}>
+          <RoverModel
+            setRoverRef={setRoverRef}
+            position={debouncedPosition}
+            mapView={mapView}
+            {...orientation}
           />
-          <directionalLight
-            color={"#fff5e6"}
-            castShadow={true}
-            position={SUN_POSITION}
-            intensity={simulateMarsLight ? 2 : 1}
+          <Ground />
+        </Physics>
+        {mapView &&
+          waypoints.map((waypoint, index) => <Pin key={index} {...waypoint} />)}
+        {mapView && (
+          <Grid
+            infiniteGrid
+            sectionColor={simulateMarsLight ? "#666" : "#555"}
+            sectionSize={20}
+            cellSize={4}
+            fadeDistance={1200}
           />
-          <Physics gravity={[0, -10, 0]}>
-            {/*<Bounds*/}
-            {/*  fit={!mapView}*/}
-            {/*  clip={!mapView}*/}
-            {/*  margin={!mapView ? 1.2 : undefined}*/}
-            {/*  maxDuration={!mapView ? 1 : undefined}*/}
-            {/*>*/}
-            {/*{!mapView && <CameraControls ref={CameraRef} />}*/}
-            <RoverModel
-              setRoverRef={setRoverRef}
-              position={debouncedPosition}
-              mapView={mapView}
-              {...orientation}
-            />
-            {/*</Bounds>*/}
-            <Ground />
-          </Physics>
-          {waypoints.map((waypoint, index) => (
-            <Pin key={index} {...waypoint} />
-          ))}
-          {mapView && (
-            <Grid
-              infiniteGrid
-              sectionColor={simulateMarsLight ? "#666" : "#555"}
-              sectionSize={20}
-              cellSize={4}
-              fadeDistance={1200}
-            />
-          )}
-        </Suspense>
-        {/*<AdaptiveDpr pixelated />*/}
+        )}
+        {/*</Suspense>*/}
       </Canvas>
     </div>
   );

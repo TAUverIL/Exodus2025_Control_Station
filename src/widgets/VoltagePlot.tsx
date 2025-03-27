@@ -6,6 +6,7 @@ import { useSensorsData } from "@/lib/store.ts";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
+import NumberFlow from "@number-flow/react";
 
 const VoltagePlot = () => {
   const {
@@ -40,7 +41,8 @@ const VoltagePlot = () => {
 
   return (
     <DashboardCard
-      className={"group relative h-49 overflow-hidden"}
+      name={"voltage-plot"}
+      className={"group relative h-full overflow-hidden"}
       header={
         <header
           className={"flex w-full flex-row items-center justify-between gap-2"}
@@ -52,7 +54,10 @@ const VoltagePlot = () => {
             <h1>Voltage</h1>
           </section>
           <span className={"font-mono text-sm"}>
-            {(voltage == null ? 0 : voltage).toFixed(2)}V
+            <NumberFlow
+              value={Number((voltage == null ? 0 : voltage).toFixed(2))}
+              suffix={"V"}
+            />
           </span>
         </header>
       }

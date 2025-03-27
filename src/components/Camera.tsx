@@ -1,6 +1,5 @@
 import { useCameraFeed } from "@/lib/store.ts";
 import { Switch } from "@/components/ui/switch.tsx";
-import { motion } from "motion/react";
 import { cn } from "@/lib/utils.ts";
 import ReactPlayer from "react-player";
 import { useCallback, useRef, useState } from "react";
@@ -28,9 +27,11 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
   }, []);
 
   return (
-    <motion.div
-      className={cn("flex w-full flex-col", status ? "gap-2" : "")}
-      layout={"position"}
+    <div
+      className={cn(
+        "flex w-full flex-col gap-2 @min-sm/cameras:w-full @min-3xl/cameras:max-w-[calc(50%-8px)] @min-6xl/cameras:max-w-[calc(33%-8px)]",
+        // status ? "gap-2" : "",
+      )}
     >
       <header
         className={"flex flex-row flex-wrap items-center justify-between gap-1"}
@@ -55,29 +56,30 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
         </section>
       </header>
 
-      <motion.div
-        layout={"position"}
+      <div
+        // layout={"position"}
         className={cn(
           "flex aspect-video w-full flex-col gap-2 overflow-hidden rounded",
           status && "border border-neutral-400/50",
-          !url && "items-center justify-center bg-black",
+          !status &&
+            "items-center justify-center bg-neutral-100 not-dark:border not-dark:border-neutral-300/50 dark:bg-black",
         )}
-        initial={{ height: 0, opacity: 0.7 }}
-        animate={{
-          height: status ? "auto" : 0,
-          opacity: status ? 1 : 0.7,
-        }}
-        exit={{ height: 0, opacity: 0.7 }}
-        transition={{
-          height: { type: "spring", stiffness: 300, damping: 40 },
-          opacity: { duration: 0.2 },
-        }}
+        // initial={{ height: 0, opacity: 0.7 }}
+        // animate={{
+        //   height: status ? "auto" : 0,
+        //   opacity: status ? 1 : 0.7,
+        // }}
+        // exit={{ height: 0, opacity: 0.7 }}
+        // transition={{
+        //   height: { type: "spring", stiffness: 300, damping: 40 },
+        //   opacity: { duration: 0.2 },
+        // }}
       >
-        {!url ? (
+        {!status ? (
           <section className={"flex flex-col items-center justify-center"}>
             <div
               className={
-                "flex flex-row items-center gap-3 font-mono text-white select-none"
+                "flex flex-row items-center gap-3 font-mono select-none dark:text-white"
               }
             >
               <VideoOff className={"inline text-rose-500"} size={18} />
@@ -86,12 +88,11 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
             <Button
               onClick={handleReconnection}
               variant={"link"}
-              className={"text-white opacity-60 transition hover:opacity-100"}
+              className={
+                "opacity-60 transition hover:opacity-100 dark:text-white"
+              }
             >
-              <motion.div
-                className={"flex flex-row items-center gap-2"}
-                layout={"position"}
-              >
+              <div className={"flex flex-row items-center gap-2"}>
                 {isRetrying ? (
                   <>
                     <LucideLoaderCircle className={"animate-spin"} />
@@ -103,7 +104,7 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
                     <span>Reconnect</span>
                   </>
                 )}
-              </motion.div>
+              </div>
             </Button>
           </section>
         ) : (
@@ -112,12 +113,13 @@ const Camera = ({ index, status, label, bitrate, url }: CameraProps) => {
             playing={status}
             volume={0}
             // controls={true}
+            height={"100%"}
             width={"100%"}
             url={url}
           />
         )}
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 };
 

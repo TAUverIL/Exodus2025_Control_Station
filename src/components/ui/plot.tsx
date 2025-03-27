@@ -1,7 +1,7 @@
 import React from "react";
 import { ResponsiveLine } from "@nivo/line";
 import moment from "moment";
-import { useDarkMode } from "usehooks-ts";
+import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 
 interface PlotProps {
   data: { x: Date; y: number | null }[];

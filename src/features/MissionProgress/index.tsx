@@ -10,7 +10,10 @@ const MissionProgress = () => {
   const { tasks, displayedTaskIndex } = useMissionProgress();
 
   return (
-    <DashboardCard header={<MissionProgressHeader {...{ setDirection }} />}>
+    <DashboardCard
+      name={"mission-progress"}
+      header={<MissionProgressHeader {...{ setDirection }} />}
+    >
       <AnimatePresence mode={"popLayout"}>
         <Task direction={direction} task={tasks[displayedTaskIndex]} />
       </AnimatePresence>

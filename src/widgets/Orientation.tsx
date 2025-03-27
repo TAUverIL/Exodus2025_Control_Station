@@ -14,18 +14,17 @@ const Orientation = () => {
   } = useSensorsData();
   return (
     <DashboardCard
+      name={"orientation"}
       header={
         <section
           className={
             "flex w-full flex-row flex-wrap items-center justify-between gap-1"
           }
         >
-          <header
-            className={"flex w-fit flex-row items-center gap-2 select-none"}
-          >
+          <h1 className={"flex w-fit flex-row items-center gap-2 select-none"}>
             <LucideRotate3d size={18} className={"text-blue-600"} />
             Orientation
-          </header>
+          </h1>
           <span
             className={
               "flex min-w-fit flex-row items-center gap-0.5 font-mono text-sm"

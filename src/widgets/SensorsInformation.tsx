@@ -6,16 +6,17 @@ const SensorsInformation = () => {
   const { sensorsData } = useSensorsData();
   return (
     <DashboardCard
+      name={"sensors-info"}
       header={
         <header
           className={
             "flex w-full flex-row items-center justify-between gap-2 select-none"
           }
         >
-          <section className={"flex w-full flex-row items-center gap-2"}>
+          <h1 className={"flex w-full flex-row items-center gap-2"}>
             <LucideInfo size={16} className={"text-purple-500"} />
             <h1>Sensors Data</h1>
-          </section>
+          </h1>
         </header>
       }
     >

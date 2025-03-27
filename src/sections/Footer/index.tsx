@@ -1,21 +1,19 @@
 import StatusIndicator from "@/components/ui/status-indicator.tsx";
 import { STATUS } from "@/lib/constants.ts";
 import Time from "@/components/ui/time.tsx";
-import { usePanels, useRoverStatus } from "@/lib/store.ts";
-import { Button } from "@/components/ui/button.tsx";
-import { cn } from "@/lib/utils.ts";
+import { useRoverStatus } from "@/lib/store.ts";
 
 const Footer = () => {
   const {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
-  const {
-    toggleCamerasPanel,
-    toggleSensorsPanel,
-    camerasPanelMaximized,
-    sensorsPanelMaximized,
-  } = usePanels();
+  // const {
+  //   toggleCamerasPanel,
+  //   toggleSensorsPanel,
+  //   camerasPanelMaximized,
+  //   sensorsPanelMaximized,
+  // } = usePanels();
 
   return (
     <footer
@@ -36,29 +34,29 @@ const Footer = () => {
         </span>
       </section>
       <section className={"flex flex-row items-center gap-2"}>
-        <section className={"flex flex-row items-center gap-2"}>
-          <Button
-            className={cn(
-              "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",
-              sensorsPanelMaximized && "underline",
-            )}
-            variant={"link"}
-            onClick={toggleSensorsPanel}
-          >
-            SENSORS
-          </Button>
-          <Button
-            className={cn(
-              "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",
-              camerasPanelMaximized && "underline",
-            )}
-            variant={"link"}
-            onClick={toggleCamerasPanel}
-          >
-            CAMERAS
-          </Button>
-        </section>
-        <span className={"text-xs text-zinc-500 select-none"}>|</span>
+        {/*<section className={"flex flex-row items-center gap-2"}>*/}
+        {/*  <Button*/}
+        {/*    className={cn(*/}
+        {/*      "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",*/}
+        {/*      sensorsPanelMaximized && "underline",*/}
+        {/*    )}*/}
+        {/*    variant={"link"}*/}
+        {/*    onClick={toggleSensorsPanel}*/}
+        {/*  >*/}
+        {/*    SENSORS*/}
+        {/*  </Button>*/}
+        {/*  <Button*/}
+        {/*    className={cn(*/}
+        {/*      "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",*/}
+        {/*      camerasPanelMaximized && "underline",*/}
+        {/*    )}*/}
+        {/*    variant={"link"}*/}
+        {/*    onClick={toggleCamerasPanel}*/}
+        {/*  >*/}
+        {/*    CAMERAS*/}
+        {/*  </Button>*/}
+        {/*</section>*/}
+        {/*<span className={"text-xs text-zinc-500 select-none"}>|</span>*/}
         <Time />
       </section>
     </footer>

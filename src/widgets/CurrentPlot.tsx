@@ -6,6 +6,7 @@ import { useSensorsData } from "@/lib/store.ts";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
+import NumberFlow from "@number-flow/react";
 
 const CurrentPlot = () => {
   const {
@@ -40,7 +41,8 @@ const CurrentPlot = () => {
 
   return (
     <DashboardCard
-      className={"group relative h-49 overflow-hidden"}
+      name={"current-plot"}
+      className={"group relative h-full overflow-hidden"}
       header={
         <header
           className={"flex w-full flex-row items-center justify-between gap-2"}
@@ -52,7 +54,10 @@ const CurrentPlot = () => {
             <h1>Current</h1>
           </section>
           <span className={"font-mono text-sm"}>
-            {(current == null ? 0 : current).toFixed(2)}A
+            <NumberFlow
+              value={Number((current == null ? 0 : current).toFixed(2))}
+              suffix={"A"}
+            />
           </span>
         </header>
       }
