@@ -1,4 +1,4 @@
-import Camera from "@/components/Camera.tsx";
+import Camera from "@/sections/Dashboard/widgets/CamerasFeed/Camera.tsx";
 import { useCameraFeed } from "@/lib/store.ts";
 import { AnimatePresence, LayoutGroup } from "motion/react";
 import { LucideVideo } from "lucide-react";

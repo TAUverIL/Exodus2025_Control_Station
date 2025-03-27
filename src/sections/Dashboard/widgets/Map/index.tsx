@@ -1,4 +1,4 @@
-import MapR3F, { Waypoint } from "@/features/Map/MapR3F.tsx";
+import MapR3F, { Waypoint } from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
 import { useSensorsData } from "@/lib/store.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideMap } from "lucide-react";

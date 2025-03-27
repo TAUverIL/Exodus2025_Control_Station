@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { Triplet } from "@react-three/cannon";
+import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -267,17 +268,20 @@ export const useMissionProgress = create<SMissionProgressStore>((set) => ({
 }));
 
 interface SPanelsStore {
-  camerasPanelMaximized: boolean;
-  sensorsPanelMaximized: boolean;
-  toggleCamerasPanel: () => void;
-  toggleSensorsPanel: () => void;
+  panels: Record<string, string[]>;
+  setPanels(panels: Record<string, string[]>): void;
+  removeWidget(id: string): void;
 }
 
 export const usePanels = create<SPanelsStore>((set) => ({
-  camerasPanelMaximized: true,
-  sensorsPanelMaximized: true,
-  toggleSensorsPanel: () =>
-    set((state) => ({ sensorsPanelMaximized: !state.sensorsPanelMaximized })),
-  toggleCamerasPanel: () =>
-    set((state) => ({ camerasPanelMaximized: !state.camerasPanelMaximized })),
+  panels: DEFAULT_LAYOUT["default"]["panels"],
+  setPanels: (panels: Record<string, string[]>) => set({ panels }),
+  removeWidget: (id: string) =>
+    set((state) => {
+      const panels = { ...state.panels };
+      for (const panel of Object.keys(panels)) {
+        panels[panel] = panels[panel].filter((i) => i !== id);
+      }
+      return { panels };
+    }),
 }));

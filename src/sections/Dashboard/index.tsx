@@ -1,17 +1,23 @@
-import Battery from "@/widgets/Battery.tsx";
-import SensorsInformation from "@/widgets/SensorsInformation.tsx";
-import VoltagePlot from "@/widgets/VoltagePlot.tsx";
-import CurrentPlot from "@/widgets/CurrentPlot.tsx";
-import CamerasFeed from "@/widgets/CamerasFeed.tsx";
-import MissionProgress from "@/features/MissionProgress";
-import Map from "@/features/Map";
-import Orientation from "@/widgets/Orientation.tsx";
+import Battery from "@/sections/Dashboard/widgets/Battery.tsx";
+import SensorsInformation from "@/sections/Dashboard/widgets/SensorsInformation.tsx";
+import VoltagePlot from "@/sections/Dashboard/widgets/VoltagePlot.tsx";
+import CurrentPlot from "@/sections/Dashboard/widgets/CurrentPlot.tsx";
+import CamerasFeed from "@/sections/Dashboard/widgets/CamerasFeed/CamerasFeed.tsx";
+import MissionProgress from "@/sections/Dashboard/widgets/MissionProgress";
+import Map from "@/sections/Dashboard/widgets/Map";
+import Orientation from "@/sections/Dashboard/widgets/Orientation.tsx";
 import { PanelGroup } from "react-resizable-panels";
 import ResizeHandle from "@/components/ui/resize-handle.tsx";
 import SplitPanel from "@/components/ui/split-panel.tsx";
-import { Fragment, ReactNode, useState } from "react";
+import { Fragment, ReactNode, useEffect, useState } from "react";
 import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
+import { usePanels } from "@/lib/store.ts";
+import { PanelLayouts } from "@/lib/types.ts";
+import { useReadLocalStorage } from "usehooks-ts";
+import { useLocalStorage } from "@/lib/hooks/useLocalStorage.ts";
+import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
+import { upsertLayout } from "@/sections/Footer/utils.ts";
 // import { button, useControls } from "leva";
 
 const COMPONENTS: Record<string, ReactNode> = {
@@ -26,31 +32,44 @@ const COMPONENTS: Record<string, ReactNode> = {
 };
 
 const Dashboard = () => {
-  const [panelsState, setPanelsState] = useState({
-    "panel-left": [
-      "battery",
-      "orientation",
-      "sensors-info",
-      "voltage-plot",
-      "current-plot",
-    ],
-    middle: ["mission-progress", "map"],
-    "right-side": ["cameras-feed"],
-  });
+  const { panels, setPanels } = usePanels();
+  const [localPanels, setLocalPanels] = useState(panels);
+
+  const activeLayout = useReadLocalStorage<string>("activeLayout");
+  const [layouts, setLayouts] = useLocalStorage<PanelLayouts>(
+    "panelLayouts",
+    DEFAULT_LAYOUT,
+  );
+  const localStorageLayout = useReadLocalStorage(
+    "react-resizable-panels:main-group",
+  );
+
+  useEffect(() => {
+    if (activeLayout && layouts) {
+      setLocalPanels(JSON.parse(JSON.stringify(layouts[activeLayout].panels)));
+    }
+  }, [activeLayout, layouts, setLocalPanels]);
+
+  useEffect(() => {
+    if (activeLayout && localStorageLayout)
+      upsertLayout(activeLayout, setLayouts);
+  }, [activeLayout, setLayouts, localStorageLayout, panels]);
 
   return (
     <DragDropProvider
       onDragOver={(event) => {
-        setPanelsState((items) => move(items, event));
+        const moved = move(localPanels, event);
+        setLocalPanels((items) => move(items, event));
+        setPanels(moved);
       }}
     >
       <PanelGroup
-        autoSaveId={"main"}
+        autoSaveId={"main-group"}
         direction={"horizontal"}
         dir={"ltr"}
         className={"flex h-full w-full flex-row gap-2 overflow-hidden p-3"}
       >
-        {Object.entries(panelsState).map(([column, items], index) => (
+        {Object.entries(localPanels).map(([column, items], index) => (
           <Fragment key={column}>
             <SplitPanel
               panelId={column}
@@ -60,7 +79,7 @@ const Dashboard = () => {
               }))}
               direction={"vertical"}
             />
-            {index + 1 < Object.entries(panelsState).length && (
+            {index + 1 < Object.entries(localPanels).length && (
               <ResizeHandle direction={"horizontal"} />
             )}
           </Fragment>

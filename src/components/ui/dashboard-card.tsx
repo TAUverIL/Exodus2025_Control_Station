@@ -2,6 +2,14 @@ import { ReactNode } from "react";
 import { cn } from "@/lib/utils.ts";
 import { ClassNameValue } from "tailwind-merge";
 import { LayoutGroup, motion } from "motion/react";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { Trash } from "lucide-react";
+import { usePanels } from "@/lib/store.ts";
 
 const DashboardCard = ({
   children,
@@ -14,6 +22,7 @@ const DashboardCard = ({
   className?: ClassNameValue;
   name: string;
 }) => {
+  const { removeWidget } = usePanels();
   return (
     <LayoutGroup>
       <motion.div
@@ -23,14 +32,29 @@ const DashboardCard = ({
           className,
         )}
       >
-        <div
-          id={name + "-header"}
-          className={
-            "w-full cursor-grab hover:*:text-neutral-900 dark:hover:*:text-neutral-100"
-          }
-        >
-          {header}
-        </div>
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <div
+              id={name + "-header"}
+              className={
+                "w-full cursor-grab hover:*:text-neutral-900 dark:hover:*:text-neutral-100"
+              }
+            >
+              {header}
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem
+              onClick={() => {
+                removeWidget(name);
+              }}
+              className={"flex flex-row items-center gap-2"}
+            >
+              <Trash className={"size-4 text-rose-600 dark:text-rose-500"} />
+              Remove
+            </ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
         <div className={"h-full max-h-full w-full overflow-hidden"}>
           {children}
         </div>

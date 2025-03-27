@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog.tsx";
 import { LucidePencil, LucideRocket } from "lucide-react";
 import {
   Tooltip,
@@ -23,7 +23,7 @@ const EditMission = () => {
             <TooltipTrigger asChild>
               <div
                 className={
-                  "group relative h-4 w-4 *:absolute *:top-1/2 *:left-1/2 *:translate-x-[-50%] *:translate-y-[-50%] *:transform *:transition-all"
+                  "group relative h-4 w-4 cursor-pointer *:absolute *:top-1/2 *:left-1/2 *:translate-x-[-50%] *:translate-y-[-50%] *:transform *:transition-all"
                 }
               >
                 <LucidePencil

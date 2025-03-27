@@ -4,7 +4,7 @@ import {
   LucideRotate3d,
   LucideRotateCw,
 } from "lucide-react";
-import GyroIndicator from "@/features/Map/MapR3F.tsx";
+import GyroIndicator from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
 import { useSensorsData } from "@/lib/store.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 

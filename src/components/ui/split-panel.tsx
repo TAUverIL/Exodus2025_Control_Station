@@ -62,14 +62,14 @@ const PanelFragment = ({
   return (
     <Fragment>
       <Panel
-        id={panelId + "-" + id}
+        id={id}
         order={index}
         collapsible
         style={{ overflow: "hidden", minWidth: 0, position: "relative" }}
         minSize={pixelsToPercentage(43, height)}
         collapsedSize={pixelsToPercentage(43, height)}
       >
-        <div ref={ref} key={panelId + "-" + id} className={"h-full"}>
+        <div ref={ref} key={id} className={"h-full"}>
           <ErrorBoundary FallbackComponent={Fallback}>
             {component}
           </ErrorBoundary>

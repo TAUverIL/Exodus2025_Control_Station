@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils.ts";
-import TestConnectionButton from "@/widgets/TestConnection.tsx";
-import StopOperations from "@/widgets/StopOperations.tsx";
+import TestConnectionButton from "@/sections/Header/widgets/TestConnection.tsx";
+import StopOperations from "@/sections/Header/widgets/StopOperations.tsx";
 import { LucideRadioTower } from "lucide-react";
 import { AnimatePresence, LayoutGroup } from "motion/react";
-import ArmControls from "@/widgets/ArmControls.tsx";
-import DrivingMode from "@/widgets/DrivingMode.tsx";
-import RelayBoard from "@/widgets/RelayBoard.tsx";
+import ArmControls from "@/sections/Header/widgets/ArmControls.tsx";
+import DrivingMode from "@/sections/Header/widgets/DrivingMode.tsx";
+import RelayBoard from "@/sections/Header/widgets/RelayBoard.tsx";
 import { useDarkMode } from "@/lib/hooks/useDarkMode";
 import { useEffect } from "react";
 

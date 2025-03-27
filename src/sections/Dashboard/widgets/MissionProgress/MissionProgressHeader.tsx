@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import EditMission from "@/features/MissionProgress/EditMission.tsx";
+import EditMission from "@/sections/Dashboard/widgets/MissionProgress/EditMission.tsx";
 
 interface MissionProgressHeaderProps {
   setDirection: Dispatch<SetStateAction<number | null>>;
@@ -61,10 +61,10 @@ const MissionProgressHeader = ({
   return (
     <AnimatePresence mode="popLayout">
       <header className="flex w-full flex-wrap items-center justify-between gap-2 select-none">
-        <h1 className="flex grow items-center gap-2">
+        <section className="flex grow items-center gap-2">
           <EditMission />
-          Mission Progress
-        </h1>
+          <h1>Mission Progress</h1>
+        </section>
         <motion.section
           onClick={(e) => e.stopPropagation()}
           className="flex w-fit cursor-auto items-center gap-2"

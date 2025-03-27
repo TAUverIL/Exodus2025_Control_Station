@@ -2,7 +2,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/ui/popover.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { motion } from "motion/react";
 import { LucideSettings2 } from "lucide-react";

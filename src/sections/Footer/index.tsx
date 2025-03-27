@@ -1,19 +1,61 @@
 import StatusIndicator from "@/components/ui/status-indicator.tsx";
-import { STATUS } from "@/lib/constants.ts";
+import { DEFAULT_LAYOUT, STATUS } from "@/lib/constants.ts";
 import Time from "@/components/ui/time.tsx";
 import { useRoverStatus } from "@/lib/store.ts";
+import { useLocalStorage } from "@/lib/hooks/useLocalStorage.ts";
+import { PanelLayouts } from "@/lib/types.ts";
+import { Button } from "@/components/ui/button.tsx";
+import { cn } from "@/lib/utils.ts";
+import { Popover, PopoverTrigger } from "@/components/ui/popover.tsx";
+import { PopoverContent } from "@radix-ui/react-popover";
+import { Input } from "@/components/ui/input.tsx";
+import { LucidePlusCircle } from "lucide-react";
+import { useState } from "react";
+import { upsertLayout } from "@/sections/Footer/utils.ts";
+
+const Layout = ({
+  name,
+  isActive,
+  activate,
+}: {
+  name: string;
+  isActive: boolean;
+  activate: (layoutName: string) => void;
+}) => {
+  return (
+    <Button
+      className={cn(
+        "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",
+        isActive && "underline",
+      )}
+      variant={"link"}
+      onClick={() => activate(name)}
+    >
+      {name}
+    </Button>
+  );
+};
 
 const Footer = () => {
   const {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
-  // const {
-  //   toggleCamerasPanel,
-  //   toggleSensorsPanel,
-  //   camerasPanelMaximized,
-  //   sensorsPanelMaximized,
-  // } = usePanels();
+  const [newLayoutName, setNewLayoutName] = useState("");
+
+  const [activeLayout, setActiveLayout] = useLocalStorage(
+    "activeLayout",
+    "default",
+  );
+
+  const [layouts, setLayouts] = useLocalStorage<PanelLayouts>(
+    "panelLayouts",
+    DEFAULT_LAYOUT,
+  );
+
+  const activateLayout = (layoutName: string) => {
+    setActiveLayout(layoutName);
+  };
 
   return (
     <footer
@@ -34,29 +76,36 @@ const Footer = () => {
         </span>
       </section>
       <section className={"flex flex-row items-center gap-2"}>
-        {/*<section className={"flex flex-row items-center gap-2"}>*/}
-        {/*  <Button*/}
-        {/*    className={cn(*/}
-        {/*      "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",*/}
-        {/*      sensorsPanelMaximized && "underline",*/}
-        {/*    )}*/}
-        {/*    variant={"link"}*/}
-        {/*    onClick={toggleSensorsPanel}*/}
-        {/*  >*/}
-        {/*    SENSORS*/}
-        {/*  </Button>*/}
-        {/*  <Button*/}
-        {/*    className={cn(*/}
-        {/*      "h-fit rounded-none px-1 py-0 opacity-60 transition-all hover:opacity-100 active:bg-black active:text-white active:no-underline dark:active:bg-white dark:active:text-black",*/}
-        {/*      camerasPanelMaximized && "underline",*/}
-        {/*    )}*/}
-        {/*    variant={"link"}*/}
-        {/*    onClick={toggleCamerasPanel}*/}
-        {/*  >*/}
-        {/*    CAMERAS*/}
-        {/*  </Button>*/}
-        {/*</section>*/}
-        {/*<span className={"text-xs text-zinc-500 select-none"}>|</span>*/}
+        <section dir={"rtl"} className={"flex flex-row items-center gap-2"}>
+          {Object.keys(layouts).map((layout) => (
+            <Layout
+              name={layout}
+              isActive={activeLayout === layout}
+              activate={activateLayout}
+            />
+          ))}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant={"link"}>+</Button>
+            </PopoverTrigger>
+            <PopoverContent className={"flex flex-col items-center gap-2"}>
+              <Input
+                value={newLayoutName}
+                onChange={(e) => setNewLayoutName(e.target.value)}
+              />
+              <Button
+                onClick={() => {
+                  upsertLayout(newLayoutName, setLayouts);
+                }}
+                className={"flex flex-row items-center gap-2"}
+              >
+                <LucidePlusCircle />
+                New Layout
+              </Button>
+            </PopoverContent>
+          </Popover>
+        </section>
+        <span className={"text-xs text-zinc-500 select-none"}>|</span>
         <Time />
       </section>
     </footer>
