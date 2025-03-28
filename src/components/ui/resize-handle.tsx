@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils.ts";
 interface ResizeHandleProps {
   direction: "horizontal" | "vertical";
 }
+
 const ResizeHandle = ({ direction }: ResizeHandleProps) => {
   return (
     <PanelResizeHandle

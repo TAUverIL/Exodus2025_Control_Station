@@ -269,7 +269,9 @@ export const useMissionProgress = create<SMissionProgressStore>((set) => ({
 
 interface SPanelsStore {
   panels: Record<string, string[]>;
+
   setPanels(panels: Record<string, string[]>): void;
+
   removeWidget(id: string): void;
 }
 
