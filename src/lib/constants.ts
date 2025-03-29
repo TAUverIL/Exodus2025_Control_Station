@@ -26,9 +26,9 @@ export const DEFAULT_LAYOUT: PanelLayouts = {
       right: ["cameras-feed"],
     },
     sizing: {
-      main: {
+      "main-group": {
         expandToSizes: {},
-        layout: [25.5822753907, 52.6798050491, 21.7379195602],
+        layout: [25, 50, 25],
       },
       "left-group": {
         "battery,current-plot,orientation,sensors-info,voltage-plot": {

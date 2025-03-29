@@ -26,6 +26,8 @@ const Plot: React.FC<PlotProps> = ({
     },
   ];
 
+  if (data.length === 0) return null;
+
   return (
     <div className={"h-full w-full dark:text-neutral-300"}>
       <ResponsiveLine

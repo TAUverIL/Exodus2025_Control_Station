@@ -9,15 +9,11 @@ import Orientation from "@/sections/Dashboard/widgets/Orientation.tsx";
 import { PanelGroup } from "react-resizable-panels";
 import ResizeHandle from "@/components/ui/resize-handle.tsx";
 import SplitPanel from "@/components/ui/split-panel.tsx";
-import { Fragment, ReactNode, useEffect, useState } from "react";
+import { Fragment, ReactNode } from "react";
 import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
-import { usePanels } from "@/lib/store.ts";
-import { PanelLayouts } from "@/lib/types.ts";
-import { useReadLocalStorage } from "usehooks-ts";
-import { useLocalStorage } from "@/lib/hooks/useLocalStorage.ts";
-import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
-import { upsertLayout } from "@/sections/Footer/utils.ts";
+import { usePanels, usePanelSizing } from "@/lib/store.ts";
+import { usePanelSize } from "@/lib/hooks/usePanelSize.ts";
 // import { button, useControls } from "leva";
 
 const COMPONENTS: Record<string, ReactNode> = {
@@ -33,43 +29,29 @@ const COMPONENTS: Record<string, ReactNode> = {
 
 const Dashboard = () => {
   const { panels, setPanels } = usePanels();
-  const [localPanels, setLocalPanels] = useState(panels);
+  const { setSize } = usePanelSizing();
 
-  const activeLayout = useReadLocalStorage<string>("activeLayout");
-  const [layouts, setLayouts] = useLocalStorage<PanelLayouts>(
-    "panelLayouts",
-    DEFAULT_LAYOUT,
-  );
-  const localStorageLayout = useReadLocalStorage(
-    "react-resizable-panels:main-group",
-  );
-
-  useEffect(() => {
-    if (activeLayout && layouts) {
-      setLocalPanels(JSON.parse(JSON.stringify(layouts[activeLayout].panels)));
-    }
-  }, [activeLayout, layouts, setLocalPanels]);
-
-  useEffect(() => {
-    if (activeLayout && localStorageLayout)
-      upsertLayout(activeLayout, setLayouts);
-  }, [activeLayout, setLayouts, localStorageLayout, panels]);
+  const ref = usePanelSize("main-group");
 
   return (
     <DragDropProvider
       onDragOver={(event) => {
-        const moved = move(localPanels, event);
-        setLocalPanels((items) => move(items, event));
+        const moved = move(panels, event);
+        // setPanels((items) => move(items, event));
         setPanels(moved);
       }}
     >
       <PanelGroup
-        autoSaveId={"main-group"}
+        ref={ref}
+        id={"main-group"}
         direction={"horizontal"}
         dir={"ltr"}
+        onLayout={(e) => {
+          setSize("main-group", e);
+        }}
         className={"flex h-full w-full flex-row gap-2 overflow-hidden p-3"}
       >
-        {Object.entries(localPanels).map(([column, items], index) => (
+        {Object.entries(panels).map(([column, items], index) => (
           <Fragment key={column}>
             <SplitPanel
               panelId={column}
@@ -79,7 +61,7 @@ const Dashboard = () => {
               }))}
               direction={"vertical"}
             />
-            {index + 1 < Object.entries(localPanels).length && (
+            {index + 1 < Object.entries(panels).length && (
               <ResizeHandle direction={"horizontal"} />
             )}
           </Fragment>

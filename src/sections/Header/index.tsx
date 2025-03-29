@@ -22,14 +22,14 @@ const Header = () => {
   return (
     <header
       className={cn(
-        "flex w-full flex-row items-center justify-between p-2",
+        "@container/header flex w-full flex-row items-center justify-between p-2",
         "border-b border-neutral-300/40 bg-neutral-100 dark:border-neutral-700/40 dark:bg-neutral-900",
       )}
     >
       <section>
         <h1
           className={
-            "mx-1 flex flex-row items-center gap-2.5 font-bold text-blue-800 select-none dark:text-blue-500"
+            "mx-1 flex flex-row items-center gap-2.5 font-bold text-blue-800 transition select-none @max-5xl/header:text-[0px] dark:text-blue-500"
           }
         >
           <LucideRadioTower

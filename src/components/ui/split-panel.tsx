@@ -8,6 +8,8 @@ import { Fragment, ReactNode, useEffect, useState } from "react";
 import { CollisionPriority } from "@dnd-kit/abstract";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
+import { usePanelSize } from "@/lib/hooks/usePanelSize.ts";
+import { usePanelSizing } from "@/lib/store.ts";
 
 interface SplitPanelProps {
   panelId: string;
@@ -45,9 +47,7 @@ const PanelFragment = ({
     if (headerElement) {
       setHandleRef(headerElement);
     }
-    return () => {
-      setHandleRef(null);
-    };
+    return () => setHandleRef(null);
   }, [id]);
 
   const { ref } = useSortable({
@@ -89,6 +89,9 @@ const SplitPanel = ({ components, direction, panelId }: SplitPanelProps) => {
     accept: "item",
     collisionPriority: CollisionPriority.Low,
   });
+  const { setSize } = usePanelSizing();
+
+  const panelRef = usePanelSize(panelId + "-group");
 
   return (
     <Panel
@@ -101,16 +104,18 @@ const SplitPanel = ({ components, direction, panelId }: SplitPanelProps) => {
       collapsedSize={0}
     >
       <div ref={sizeRef} className={"h-full max-h-full w-full overflow-hidden"}>
-        <div ref={ref} className={"h-full max-h-full w-full"}>
-          <PanelGroup
-            autoSaveId={panelId + "-group"}
-            direction={direction}
-            className={
-              "flex h-full max-h-full w-full flex-row gap-2 overflow-hidden"
-            }
-          >
-            {sizeRef.current &&
-              components.map((c, index) => (
+        {sizeRef.current && (
+          <div ref={ref} className={"h-full max-h-full w-full"}>
+            <PanelGroup
+              id={panelId + "-group"}
+              ref={panelRef}
+              onLayout={(e) => setSize(panelId + "-group", e)}
+              direction={direction}
+              className={
+                "flex h-full max-h-full w-full flex-row gap-2 overflow-hidden"
+              }
+            >
+              {components.map((c, index) => (
                 <PanelFragment
                   key={c.id}
                   index={index}
@@ -121,8 +126,9 @@ const SplitPanel = ({ components, direction, panelId }: SplitPanelProps) => {
                   panelId={panelId}
                 />
               ))}
-          </PanelGroup>
-        </div>
+            </PanelGroup>
+          </div>
+        )}
       </div>
     </Panel>
   );

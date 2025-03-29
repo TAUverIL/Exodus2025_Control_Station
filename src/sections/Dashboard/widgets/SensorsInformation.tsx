@@ -13,10 +13,10 @@ const SensorsInformation = () => {
             "flex w-full flex-row items-center justify-between gap-2 select-none"
           }
         >
-          <h1 className={"flex w-full flex-row items-center gap-2"}>
+          <section className={"flex w-full flex-row items-center gap-2"}>
             <LucideInfo size={16} className={"text-purple-500"} />
             <h1>Sensors Data</h1>
-          </h1>
+          </section>
         </header>
       }
     >

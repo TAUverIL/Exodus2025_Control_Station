@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { Triplet } from "@react-three/cannon";
 import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
+import { Sizing } from "@/lib/types.ts";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -274,6 +275,30 @@ interface SPanelsStore {
 
   removeWidget(id: string): void;
 }
+
+interface SPanelSizingStore {
+  sizing: Sizing;
+  setSizing(key: string, sizing: Sizing): void;
+  setSize(key: string, size: number[]): void;
+}
+
+export const usePanelSizing = create<SPanelSizingStore>((set) => ({
+  sizing: DEFAULT_LAYOUT["default"]["sizing"],
+  setSizing(key: string, sizing: Sizing) {
+    set((state) => ({ ...state.sizing, [key]: sizing }));
+  },
+  setSize(key: string, size: number[]) {
+    set((state) => {
+      return {
+        ...state.sizing,
+        [key]: {
+          ...state.sizing[key],
+          layout: size,
+        },
+      };
+    });
+  },
+}));
 
 export const usePanels = create<SPanelsStore>((set) => ({
   panels: DEFAULT_LAYOUT["default"]["panels"],

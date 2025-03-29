@@ -15,7 +15,7 @@ const RelayBoard = () => {
 
   return (
     <Popover>
-      <PopoverTrigger>
+      <PopoverTrigger asChild>
         <motion.div layout>
           <Button>
             <LucideSettings2 />
