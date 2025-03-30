@@ -25,7 +25,7 @@ const TaskProgress = ({
   return (
     <TooltipProvider>
       <Tooltip>
-        <div className={"flex w-full flex-col items-start justify-start gap-1"}>
+        <div className={"flex flex-col items-start justify-start gap-1"}>
           <span
             className={
               "flex w-full flex-row items-center justify-between gap-2 text-sm"
@@ -85,10 +85,10 @@ const MultiStageTask = ({
   return (
     <TooltipProvider>
       <Tooltip>
-        <div className={"flex w-full flex-col items-start justify-start gap-1"}>
+        <div className={"flex flex-col items-start justify-start gap-1"}>
           <span
             className={
-              "flex w-full flex-row items-center justify-between text-sm"
+              "flex w-full flex-row items-center justify-between gap-2 text-sm"
             }
           >
             <h2 className={"flex flex-row items-center gap-1.5 px-0.5"}>
@@ -173,8 +173,10 @@ const Task = ({ task, direction }: TaskProps) => {
       }}
       key={task?.title}
       layoutId={task?.title}
-      layout
-      className={"flex w-full flex-row gap-1"}
+      layout={"position"}
+      className={
+        "flex h-fit w-full flex-row flex-wrap items-stretch justify-between gap-1 *:h-fit *:grow"
+      }
     >
       {task &&
         ("subTasks" in (task ?? {}) ? task["subTasks"] : []).map(

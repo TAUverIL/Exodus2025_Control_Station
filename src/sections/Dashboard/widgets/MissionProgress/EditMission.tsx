@@ -7,10 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog.tsx";
 import {
   ChevronLeft,
   ChevronRight,
+  LucidePencil,
   LucideRocket,
   Plus,
   PlusCircle,
@@ -49,7 +50,7 @@ const EditMission = () => {
   const { tasks, addTask, removeTask } = useMissionProgress();
   const [editedTasks, setEditedTasks] = useState<Task[]>([...tasks]);
   const [activeTab, setActiveTab] = useState<string>("0");
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
   const [currentSubTaskIndex, setCurrentSubTaskIndex] = useState<number>(0);
 
@@ -197,7 +198,15 @@ const EditMission = () => {
                 "group relative h-4 w-4 cursor-pointer *:absolute *:top-1/2 *:left-1/2 *:translate-x-[-50%] *:translate-y-[-50%] *:transform *:transition-all"
               }
             >
-              <DialogTrigger asChild></DialogTrigger>
+              <DialogTrigger asChild>
+                <LucidePencil
+                  className="scale-0 text-neutral-500 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-active:scale-90"
+                  size={18}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
+                />
+              </DialogTrigger>
               <LucideRocket
                 className="text-red-500 group-hover:scale-0 group-hover:opacity-0"
                 size={18}
