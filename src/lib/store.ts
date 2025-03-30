@@ -301,7 +301,6 @@ export const usePanelsLayout = create<SPanelsStore>((set, get) => ({
           ...state.presets,
           [activeLayout]: updated,
         };
-        localStorage.setItem("presets", JSON.stringify(newLayouts));
         return { ...state, presets: newLayouts, currentLayout: updated };
       } else {
         return state;
