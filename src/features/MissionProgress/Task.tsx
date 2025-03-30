@@ -171,29 +171,30 @@ const Task = ({ task, direction }: TaskProps) => {
         x: { type: "spring", stiffness: 300, damping: 40 },
         duration: 0.5,
       }}
-      key={task.title}
-      layoutId={task.title}
+      key={task?.title}
+      layoutId={task?.title}
       layout
       className={"flex w-full flex-row gap-1"}
     >
-      {(Boolean("subTasks" in (task ?? {})) ? task["subTasks"] : []).map(
-        (subTask, i) =>
-          subTask.isMultiStage ? (
-            <MultiStageTask
-              key={i}
-              title={subTask.title}
-              progress={subTask.progress}
-              numberOfStages={subTask.numberOfStages ?? 0}
-            />
-          ) : (
-            <TaskProgress
-              key={i}
-              title={subTask.title}
-              progress={subTask.progress}
-              max={subTask.maxProgress ?? 100}
-            />
-          ),
-      )}
+      {task &&
+        ("subTasks" in (task ?? {}) ? task["subTasks"] : []).map(
+          (subTask, i) =>
+            subTask.isMultiStage ? (
+              <MultiStageTask
+                key={i}
+                title={subTask.title}
+                progress={subTask.progress}
+                numberOfStages={subTask.numberOfStages ?? 0}
+              />
+            ) : (
+              <TaskProgress
+                key={i}
+                title={subTask.title}
+                progress={subTask.progress}
+                max={subTask.maxProgress ?? 100}
+              />
+            ),
+        )}
     </motion.section>
   );
 };
