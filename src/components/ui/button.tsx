@@ -9,13 +9,18 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        main: "from-secondary dark:to-secondary/40 text-secondary-foreground border-primary/20 dark:border-primary/15 border bg-gradient-to-t to-neutral-50 shadow-sm transition-colors hover:from-neutral-200 hover:to-neutral-100 active:to-neutral-200 active:shadow-none dark:from-neutral-950/40 dark:hover:from-neutral-900 dark:hover:to-neutral-800 dark:active:from-neutral-800",
+        main: cn(
+          "from-secondary text-secondary-foreground border-primary/20 border bg-gradient-to-t to-neutral-50 shadow-sm transition-colors hover:from-neutral-200 hover:to-neutral-100 active:to-neutral-200 active:shadow-none dark:to-secondary/40",
+          "dark:border-primary/15  dark:from-neutral-900/40 dark:hover:from-neutral-900 dark:hover:to-neutral-800 dark:active:from-neutral-800",
+        ),
         destructive:
           "text-primary-foreground border border-rose-700/50 bg-gradient-to-t from-rose-600 to-rose-500 shadow-sm transition-colors hover:from-rose-700 hover:to-rose-600 active:scale-[0.99] active:to-rose-700 active:shadow-none dark:text-white",
-        success:
-          "from-emerald-100 dark:from-emerald-700 dark:to-emerald-600 dark:text-emerald-50 text-emerald-700 border-emerald-400 active:shadow-none border bg-gradient-to-t to-emerald-50 shadow-sm transition-colors",
+        success: cn(
+          "from-emerald-100 text-emerald-700 border-emerald-400 active:shadow-none border bg-gradient-to-t to-emerald-50 shadow-sm transition-colors",
+          "dark:from-emerald-700 dark:to-emerald-600 dark:text-emerald-50",
+        ),
         default:
-          "bg-primary text-primary-foreground shadow-sm  hover:bg-primary/90",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
         outline:
           "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
         secondary:
