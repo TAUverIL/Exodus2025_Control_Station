@@ -167,17 +167,24 @@
 .react-resizable {
   position: relative;
 }
+
+html.dark {
+  .react-grid-item > .react-resizable-handle::after {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+}
 .react-resizable-handle {
+  border-radius: 4px;
   position: absolute;
   width: 20px;
   height: 20px;
   background-repeat: no-repeat;
   background-origin: content-box;
   box-sizing: border-box;
-  opacity: 0;
   background-position: bottom right;
   padding: 0 3px 3px 0;
 }
+
 .react-resizable-handle-sw {
   bottom: 0;
   left: 0;
@@ -228,4 +235,17 @@
 .react-resizable-handle-s {
   bottom: 0;
   transform: rotate(45deg);
+}
+
+.react-grid-item.react-grid-placeholder {
+  background: red;
+  border-radius: 12px;
+  opacity: 0.2;
+  transition-duration: 100ms;
+  z-index: 2;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -o-user-select: none;
+  user-select: none;
 }

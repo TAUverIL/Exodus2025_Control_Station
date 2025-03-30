@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils.ts";
 import { RoverModel } from "@/sections/Dashboard/widgets/Map/RoverModel.tsx";
 import { Ground } from "@/sections/Dashboard/widgets/Map/Ground.tsx";
 import { useDebounce } from "@/hooks/useDebounce.ts";
+import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 
 type Orientation = {
   pitch: number;
@@ -63,11 +64,10 @@ const MapR3F = memo(
     mapView = false,
     waypoints = [],
     position,
-    darkMode,
   }: SceneProps) => {
     const SUN_POSITION: Vector3 = [-14, 10, -10];
     const [autoRotate, setAutoRotate] = useState(false);
-    const simulateMarsLight = darkMode ?? false;
+    const simulateMarsLight = useDarkMode().isDarkMode;
     const { setOrientation } = useSensorsData();
     const [_, setRoverRef] = useState<THREE.Object3D | null>(null);
 

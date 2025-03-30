@@ -12,12 +12,14 @@ const CamerasFeed = () => {
       name={"cameras-feed"}
       className={"@container/cameras h-full max-h-full overflow-hidden"}
       header={
-        <header className={"flex w-full flex-row items-center gap-2"}>
-          <h1 className={"flex grow flex-row items-center gap-2 select-none"}>
+        <header
+          className={"flex w-full flex-row items-center justify-between gap-2"}
+        >
+          <h1 className={"flex w-fit flex-row items-center gap-2 select-none"}>
             <LucideVideo size={18} />
             Cameras{" "}
             {cameras.filter((c) => c.status).length > 0 ? (
-              <span className={"font-mono text-xs text-rose-500"}>
+              <span className={"grow font-mono text-xs text-rose-500"}>
                 ({cameras.filter((c) => c.status).length}/{cameras.length})
               </span>
             ) : null}

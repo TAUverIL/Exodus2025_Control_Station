@@ -22,23 +22,25 @@ const DashboardCard = ({
   className?: ClassNameValue;
   name: string;
 }) => {
-  const { removeWidget } = usePanelsLayout();
+  const { removeWidget, isEditable } = usePanelsLayout();
   return (
     <LayoutGroup>
       <motion.div
         layout={"position"}
         className={cn(
           "flex h-full max-h-full w-full flex-col items-start justify-start gap-2 overflow-hidden rounded-lg border border-neutral-300/80 bg-gradient-to-t from-white/80 to-white p-2 opacity-90 transition-all hover:opacity-100 dark:border-neutral-700/80 dark:from-neutral-900/80 dark:to-neutral-900",
+          isEditable && "border-dashed",
           className,
         )}
       >
         <ContextMenu>
-          <ContextMenuTrigger asChild>
+          <ContextMenuTrigger disabled={!isEditable} asChild>
             <div
               id={name + "-header"}
-              className={
-                "drag-handle w-full hover:*:text-neutral-900 dark:hover:*:text-neutral-100 [&_h1]:cursor-grab"
-              }
+              className={cn(
+                "drag-handle w-full hover:*:text-neutral-900 dark:hover:*:text-neutral-100",
+                isEditable && "[&_h1]:cursor-grab",
+              )}
             >
               {header}
             </div>

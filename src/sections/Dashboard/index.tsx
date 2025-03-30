@@ -9,10 +9,11 @@ import MissionProgress from "@/sections/Dashboard/widgets/MissionProgress";
 import Map from "@/sections/Dashboard/widgets/Map";
 import Orientation from "@/sections/Dashboard/widgets/Orientation.tsx";
 import { useComponentSize } from "react-use-size";
-import "react-grid-layout/css/styles.css";
-import "@/index.css";
 import { usePanelsLayout } from "@/lib/store.ts";
 import { useReadLocalStorage } from "usehooks-ts";
+import { cn } from "@/lib/utils.ts";
+import "react-grid-layout/css/styles.css";
+import "@/index.css";
 
 const COMPONENTS: Record<string, ReactNode> = {
   battery: <Battery />,
@@ -25,28 +26,32 @@ const COMPONENTS: Record<string, ReactNode> = {
   map: <Map />,
 };
 
-const MAX_ROWS = 15;
-
 const Dashboard = () => {
-  const { ref: sizeRef, width } = useComponentSize();
+  const { ref: sizeRef, width, height } = useComponentSize();
   const activeLayout = useReadLocalStorage<string>("activeLayout");
-  const { setCurrentLayout, presets } = usePanelsLayout();
+  const { setCurrentLayout, isEditable, presets } = usePanelsLayout();
+  const MAX_ROWS = height / 11.1;
 
   return (
     <div ref={sizeRef} className={"h-full max-h-full w-full overflow-hidden"}>
       {activeLayout && presets[activeLayout] && sizeRef.current && (
         <GridLayout
-          className={"h-full max-h-full w-full overflow-hidden"}
+          className={cn(
+            "h-full max-h-full w-full overflow-hidden",
+            isEditable && "select-none",
+          )}
           layout={presets[activeLayout]}
+          isResizable={isEditable}
+          isDraggable={isEditable}
           cols={4}
-          rowHeight={44}
+          rowHeight={1}
           width={width}
           onLayoutChange={(l) => {
             if (l.every((i) => i.y + i.h <= MAX_ROWS)) setCurrentLayout(l);
           }}
           maxRows={MAX_ROWS}
           resizeHandles={["w", "e", "n", "s", "se", "sw", "ne", "nw"]}
-          draggableHandle=".drag-handle h1"
+          draggableHandle={".drag-handle h1"}
           autoSize={true}
         >
           {presets[activeLayout].map(({ i }) => {

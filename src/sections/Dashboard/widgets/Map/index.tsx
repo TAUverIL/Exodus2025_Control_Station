@@ -25,7 +25,7 @@ const Map = () => {
       key={"navigation"}
       className={"grow justify-start"}
       header={
-        <h1 className={"flex w-full flex-row items-center gap-2 select-none"}>
+        <h1 className={"flex w-fit flex-row items-center gap-2 select-none"}>
           <LucideMap className={"text-teal-700"} size={18} />
           Navigation
         </h1>

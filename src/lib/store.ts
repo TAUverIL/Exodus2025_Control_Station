@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { Triplet } from "@react-three/cannon";
 import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
 import { Layout, Layouts } from "react-grid-layout";
-import { last } from "lodash";
+import { last, pickBy } from "lodash";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -271,12 +271,15 @@ export const useMissionProgress = create<SMissionProgressStore>((set) => ({
 
 interface SPanelsStore {
   presets: Layouts;
+  isEditable: boolean;
+  setIsEditable: (isEditable: boolean) => void;
   setPresets: (presets: Layouts) => void;
   currentLayout: Layout[];
   setCurrentLayout: (layout: Layout[]) => void;
   createLayout: (id: string, layout: Layout[]) => void;
   deleteLayout: (id: string) => void;
   saveLayout: (id: string) => void;
+  renameLayout: (id: string, newName: string) => void;
   getLayout: (layout: string) => Layout[];
   removeWidget: (id: string) => void;
 }
@@ -288,9 +291,31 @@ export const usePanelsLayout = create<SPanelsStore>((set, get) => ({
   setPresets: (presets: Layouts) => {
     set({ presets });
   },
+  isEditable: false,
+  setIsEditable: (isEditable: boolean) => {
+    set({ isEditable });
+  },
   currentLayout: DEFAULT_LAYOUT,
   setCurrentLayout: (layout: Layout[]) => {
     set({ currentLayout: layout });
+  },
+  addWidget: (id: string) => {
+    const activeLayout = JSON.parse(localStorage.getItem("activeLayout") ?? "");
+    set((state) => {
+      const updated = {
+        ...state.presets[activeLayout],
+        [id]: DEFAULT_LAYOUT.find((item) => item.i === id) as Layout,
+      };
+      if (activeLayout) {
+        const newLayouts = {
+          ...state.presets,
+          [activeLayout]: updated,
+        };
+        return { ...state, presets: newLayouts, currentLayout: updated };
+      } else {
+        return state;
+      }
+    });
   },
   removeWidget: (id: string) => {
     const activeLayout = JSON.parse(localStorage.getItem("activeLayout") ?? "");
@@ -339,5 +364,22 @@ export const usePanelsLayout = create<SPanelsStore>((set, get) => ({
 
   getLayout: (id) => {
     return get().presets[id];
+  },
+
+  renameLayout: (id: string, newName: string) => {
+    set((state) => {
+      const layout = state.presets[id];
+      const newLayouts = pickBy(state.presets, (_, k) => k !== id);
+      const withNewName = { ...newLayouts, [newName]: layout };
+      localStorage.setItem("presets", JSON.stringify(withNewName));
+      const activeLayout = localStorage.getItem("activeLayout");
+      if (activeLayout && JSON.parse(activeLayout) === id) {
+        localStorage.setItem("activeLayout", JSON.stringify(newName));
+      }
+      return {
+        ...state,
+        presets: newLayouts,
+      };
+    });
   },
 }));
