@@ -9,7 +9,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Trash } from "lucide-react";
-import { usePanels } from "@/lib/store.ts";
+import { usePanelsLayout } from "@/lib/store.ts";
 
 const DashboardCard = ({
   children,
@@ -22,7 +22,7 @@ const DashboardCard = ({
   className?: ClassNameValue;
   name: string;
 }) => {
-  const { removeWidget } = usePanels();
+  const { removeWidget } = usePanelsLayout();
   return (
     <LayoutGroup>
       <motion.div
@@ -37,7 +37,7 @@ const DashboardCard = ({
             <div
               id={name + "-header"}
               className={
-                "w-full cursor-grab hover:*:text-neutral-900 dark:hover:*:text-neutral-100"
+                "drag-handle w-full hover:*:text-neutral-900 dark:hover:*:text-neutral-100 [&_h1]:cursor-grab"
               }
             >
               {header}

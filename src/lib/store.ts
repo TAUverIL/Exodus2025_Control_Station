@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { Triplet } from "@react-three/cannon";
 import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
-import { Sizing } from "@/lib/types.ts";
+import { Layout, Layouts } from "react-grid-layout";
+import { last } from "lodash";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -269,46 +270,75 @@ export const useMissionProgress = create<SMissionProgressStore>((set) => ({
 }));
 
 interface SPanelsStore {
-  panels: Record<string, string[]>;
-
-  setPanels(panels: Record<string, string[]>): void;
-
-  removeWidget(id: string): void;
+  presets: Layouts;
+  setPresets: (presets: Layouts) => void;
+  currentLayout: Layout[];
+  setCurrentLayout: (layout: Layout[]) => void;
+  createLayout: (id: string, layout: Layout[]) => void;
+  deleteLayout: (id: string) => void;
+  saveLayout: (id: string) => void;
+  getLayout: (layout: string) => Layout[];
+  removeWidget: (id: string) => void;
 }
 
-interface SPanelSizingStore {
-  sizing: Sizing;
-  setSizing(key: string, sizing: Sizing): void;
-  setSize(key: string, size: number[]): void;
-}
-
-export const usePanelSizing = create<SPanelSizingStore>((set) => ({
-  sizing: DEFAULT_LAYOUT["default"]["sizing"],
-  setSizing(key: string, sizing: Sizing) {
-    set((state) => ({ ...state.sizing, [key]: sizing }));
+export const usePanelsLayout = create<SPanelsStore>((set, get) => ({
+  presets: {
+    default: DEFAULT_LAYOUT,
   },
-  setSize(key: string, size: number[]) {
+  setPresets: (presets: Layouts) => {
+    set({ presets });
+  },
+  currentLayout: DEFAULT_LAYOUT,
+  setCurrentLayout: (layout: Layout[]) => {
+    set({ currentLayout: layout });
+  },
+  removeWidget: (id: string) => {
+    const activeLayout = JSON.parse(localStorage.getItem("activeLayout") ?? "");
     set((state) => {
+      if (activeLayout) {
+        const updated = state.currentLayout.filter((i) => i.i !== id);
+        const newLayouts = {
+          ...state.presets,
+          [activeLayout]: updated,
+        };
+        localStorage.setItem("presets", JSON.stringify(newLayouts));
+        return { ...state, presets: newLayouts, currentLayout: updated };
+      } else {
+        return state;
+      }
+    });
+  },
+  createLayout: (id, layout) => {
+    set((state) => {
+      const newLayouts = { ...state.presets, [id]: layout };
+      localStorage.setItem("presets", JSON.stringify(newLayouts));
+      return { ...state, presets: newLayouts, currentLayout: layout };
+    });
+  },
+
+  deleteLayout: (id) => {
+    set((state) => {
+      const updated = Object.fromEntries(
+        Object.entries(state.presets).filter((i) => i[0] !== id),
+      );
+      localStorage.setItem("presets", JSON.stringify(updated));
       return {
-        ...state.sizing,
-        [key]: {
-          ...state.sizing[key],
-          layout: size,
-        },
+        ...state,
+        presets: updated,
+        currentLayout: last(Object.values(updated)),
       };
     });
   },
-}));
 
-export const usePanels = create<SPanelsStore>((set) => ({
-  panels: DEFAULT_LAYOUT["default"]["panels"],
-  setPanels: (panels: Record<string, string[]>) => set({ panels }),
-  removeWidget: (id: string) =>
+  saveLayout: (id: string) => {
     set((state) => {
-      const panels = { ...state.panels };
-      for (const panel of Object.keys(panels)) {
-        panels[panel] = panels[panel].filter((i) => i !== id);
-      }
-      return { panels };
-    }),
+      const newLayouts = { ...state.presets, [id]: state.currentLayout };
+      localStorage.setItem("presets", JSON.stringify(newLayouts));
+      return { ...state, presets: newLayouts };
+    });
+  },
+
+  getLayout: (id) => {
+    return get().presets[id];
+  },
 }));

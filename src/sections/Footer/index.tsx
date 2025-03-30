@@ -1,15 +1,13 @@
 import StatusIndicator from "@/components/ui/status-indicator.tsx";
-import { DEFAULT_LAYOUT, STATUS } from "@/lib/constants.ts";
+import { STATUS } from "@/lib/constants.ts";
 import Time from "@/components/ui/time.tsx";
-import { useRoverStatus } from "@/lib/store.ts";
+import { usePanelsLayout, useRoverStatus } from "@/lib/store.ts";
 import { useLocalStorage } from "@/lib/hooks/useLocalStorage.ts";
-import { PanelLayouts } from "@/lib/types.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import { Input } from "@/components/ui/input.tsx";
 import { Plus, Save, Trash } from "lucide-react";
-import { useState } from "react";
-import { upsertLayout } from "@/sections/Footer/utils.ts";
+import { useEffect, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -26,17 +24,22 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu.tsx";
+import { toast } from "sonner";
+import { useReadLocalStorage } from "usehooks-ts";
+import { Layouts } from "react-grid-layout";
 
 const Layout = ({
   name,
   isActive,
   activate,
   deleteLayout,
+  saveLayout,
 }: {
   name: string;
   isActive: boolean;
   activate: (layoutName: string) => void;
   deleteLayout: (layoutName: string) => void;
+  saveLayout: (layoutName: string) => void;
 }) => {
   return (
     <ContextMenu>
@@ -53,6 +56,19 @@ const Layout = ({
         </Button>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <ContextMenuItem
+          onClick={() => {
+            saveLayout(name);
+            toast.success(`Saved Layout "${name}"`, {
+              duration: 1000,
+              position: "bottom-center",
+            });
+          }}
+          className={"flex flex-row items-center gap-2"}
+        >
+          <Save className={"size-4"} />
+          Save Layout
+        </ContextMenuItem>
         <ContextMenuItem
           onClick={() => deleteLayout(name)}
           className={"flex flex-row items-center gap-2"}
@@ -77,31 +93,31 @@ const Footer = () => {
     "default",
   );
 
-  const [layouts, setLayouts] = useLocalStorage<PanelLayouts>(
-    "panelLayouts",
-    DEFAULT_LAYOUT,
-  );
+  const storagePresets = useReadLocalStorage<Layouts>("presets");
+
+  const {
+    presets,
+    setPresets,
+    createLayout,
+    currentLayout,
+    deleteLayout,
+    setCurrentLayout,
+    getLayout,
+    saveLayout,
+  } = usePanelsLayout();
+
+  useEffect(() => {
+    if (storagePresets) setPresets(storagePresets);
+  }, [setPresets, storagePresets]);
 
   const activateLayout = (layoutName: string) => {
     setActiveLayout(layoutName);
-  };
-
-  const deleteLayout = (layoutName: string) => {
-    const filtered = Object.fromEntries(
-      Object.entries(JSON.parse(JSON.stringify(layouts))).filter(
-        (l) => l[0] !== layoutName,
-      ),
-    );
-    const remaining = Object.keys(filtered);
-    if (remaining.length > 0) {
-      setActiveLayout(remaining[remaining.length - 1]);
-      setLayouts(JSON.parse(JSON.stringify(filtered)));
-    }
+    setCurrentLayout(getLayout(layoutName));
   };
 
   const handleCreateLayout = () => {
-    upsertLayout(newLayoutName, setLayouts);
-    activateLayout(newLayoutName);
+    createLayout(newLayoutName, currentLayout);
+    setActiveLayout(newLayoutName);
     setNewLayoutName("");
   };
 
@@ -125,15 +141,17 @@ const Footer = () => {
       </section>
       <section className={"flex flex-row items-center"}>
         <section dir={"rtl"} className={"flex flex-row items-center"}>
-          {Object.keys(layouts).map((layout) => (
-            <Layout
-              key={layout}
-              name={layout}
-              isActive={activeLayout === layout}
-              activate={activateLayout}
-              deleteLayout={deleteLayout}
-            />
-          ))}
+          {presets &&
+            Object.keys(presets).map((layout) => (
+              <Layout
+                key={layout}
+                name={layout}
+                isActive={activeLayout === layout}
+                activate={activateLayout}
+                deleteLayout={deleteLayout}
+                saveLayout={saveLayout}
+              />
+            ))}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant={"ghost"} className={"rounded-none"}>

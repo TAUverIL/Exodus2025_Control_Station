@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+import GridLayout from "react-grid-layout";
 import Battery from "@/sections/Dashboard/widgets/Battery.tsx";
 import SensorsInformation from "@/sections/Dashboard/widgets/SensorsInformation.tsx";
 import VoltagePlot from "@/sections/Dashboard/widgets/VoltagePlot.tsx";
@@ -6,15 +8,11 @@ import CamerasFeed from "@/sections/Dashboard/widgets/CamerasFeed/CamerasFeed.ts
 import MissionProgress from "@/sections/Dashboard/widgets/MissionProgress";
 import Map from "@/sections/Dashboard/widgets/Map";
 import Orientation from "@/sections/Dashboard/widgets/Orientation.tsx";
-import { PanelGroup } from "react-resizable-panels";
-import ResizeHandle from "@/components/ui/resize-handle.tsx";
-import SplitPanel from "@/components/ui/split-panel.tsx";
-import { Fragment, ReactNode } from "react";
-import { DragDropProvider } from "@dnd-kit/react";
-import { move } from "@dnd-kit/helpers";
-import { usePanels, usePanelSizing } from "@/lib/store.ts";
-import { usePanelSize } from "@/lib/hooks/usePanelSize.ts";
-// import { button, useControls } from "leva";
+import { useComponentSize } from "react-use-size";
+import "react-grid-layout/css/styles.css";
+import "@/index.css";
+import { usePanelsLayout } from "@/lib/store.ts";
+import { useReadLocalStorage } from "usehooks-ts";
 
 const COMPONENTS: Record<string, ReactNode> = {
   battery: <Battery />,
@@ -27,47 +25,41 @@ const COMPONENTS: Record<string, ReactNode> = {
   map: <Map />,
 };
 
-const Dashboard = () => {
-  const { panels, setPanels } = usePanels();
-  const { setSize } = usePanelSizing();
+const MAX_ROWS = 15;
 
-  const ref = usePanelSize("main-group");
+const Dashboard = () => {
+  const { ref: sizeRef, width } = useComponentSize();
+  const activeLayout = useReadLocalStorage<string>("activeLayout");
+  const { setCurrentLayout, presets } = usePanelsLayout();
 
   return (
-    <DragDropProvider
-      onDragOver={(event) => {
-        const moved = move(panels, event);
-        // setPanels((items) => move(items, event));
-        setPanels(moved);
-      }}
-    >
-      <PanelGroup
-        ref={ref}
-        id={"main-group"}
-        direction={"horizontal"}
-        dir={"ltr"}
-        onLayout={(e) => {
-          setSize("main-group", e);
-        }}
-        className={"flex h-full w-full flex-row gap-2 overflow-hidden p-3"}
-      >
-        {Object.entries(panels).map(([column, items], index) => (
-          <Fragment key={column}>
-            <SplitPanel
-              panelId={column}
-              components={items.map((c) => ({
-                component: COMPONENTS[c],
-                id: c,
-              }))}
-              direction={"vertical"}
-            />
-            {index + 1 < Object.entries(panels).length && (
-              <ResizeHandle direction={"horizontal"} />
-            )}
-          </Fragment>
-        ))}
-      </PanelGroup>
-    </DragDropProvider>
+    <div ref={sizeRef} className={"h-full max-h-full w-full overflow-hidden"}>
+      {activeLayout && presets[activeLayout] && sizeRef.current && (
+        <GridLayout
+          className={"h-full max-h-full w-full overflow-hidden"}
+          layout={presets[activeLayout]}
+          cols={4}
+          rowHeight={44}
+          width={width}
+          onLayoutChange={(l) => {
+            if (l.every((i) => i.y + i.h <= MAX_ROWS)) setCurrentLayout(l);
+          }}
+          maxRows={MAX_ROWS}
+          resizeHandles={["w", "e", "n", "s", "se", "sw", "ne", "nw"]}
+          draggableHandle=".drag-handle h1"
+          autoSize={true}
+        >
+          {presets[activeLayout].map(({ i }) => {
+            const Component = COMPONENTS[i];
+            return (
+              <div className={"overflow-hidden"} key={i}>
+                {Component}
+              </div>
+            );
+          })}
+        </GridLayout>
+      )}
+    </div>
   );
 };
 

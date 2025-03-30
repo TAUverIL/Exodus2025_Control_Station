@@ -1,4 +1,4 @@
-import { PanelLayouts } from "@/lib/types.ts";
+import { Layout } from "react-grid-layout";
 
 export enum STATUS {
   ONLINE = "online",
@@ -12,45 +12,77 @@ export const statusMessages = {
   [STATUS.OFFLINE]: "Rover is Offline",
 };
 
-export const DEFAULT_LAYOUT: PanelLayouts = {
-  default: {
-    panels: {
-      left: [
-        "battery",
-        "orientation",
-        "sensors-info",
-        "voltage-plot",
-        "current-plot",
-      ],
-      middle: ["mission-progress", "map"],
-      right: ["cameras-feed"],
-    },
-    sizing: {
-      "main-group": {
-        expandToSizes: {},
-        layout: [25, 50, 25],
-      },
-      "left-group": {
-        "battery,current-plot,orientation,sensors-info,voltage-plot": {
-          expandToSizes: {},
-          layout: [
-            7.3625539516, 32.6374460484, 12.4865283058, 22.8918211218,
-            24.6216505724,
-          ],
-        },
-      },
-      "middle-group": {
-        "map,mission-progress": {
-          expandToSizes: {},
-          layout: [9.9166223918, 90.0833776082],
-        },
-      },
-      "right-group": {
-        "cameras-feed": {
-          expandToSizes: {},
-          layout: [100],
-        },
-      },
-    },
+export const DEFAULT_LAYOUT: Layout[] = [
+  {
+    w: 1,
+    h: 2,
+    x: 0,
+    y: 0,
+    i: "battery",
+    moved: false,
+    static: false,
   },
-};
+  {
+    w: 1,
+    h: 5,
+    x: 0,
+    y: 2,
+    i: "orientation",
+    moved: false,
+    static: false,
+  },
+  {
+    w: 1,
+    h: 2,
+    x: 0,
+    y: 13,
+    i: "sensors-info",
+    moved: false,
+    static: false,
+  },
+  {
+    w: 1,
+    h: 3,
+    x: 0,
+    y: 7,
+    i: "voltage-plot",
+    moved: false,
+    static: false,
+  },
+  {
+    w: 1,
+    h: 3,
+    x: 0,
+    y: 10,
+    i: "current-plot",
+    moved: false,
+    static: false,
+  },
+  {
+    w: 1,
+    h: 15,
+    x: 3,
+    y: 0,
+    i: "cameras-feed",
+    moved: false,
+    static: false,
+  },
+  {
+    w: 2,
+    h: 2,
+    x: 1,
+    y: 0,
+    i: "mission-progress",
+    moved: false,
+    static: false,
+  },
+  {
+    w: 2,
+    h: 13,
+    x: 1,
+    y: 2,
+    i: "map",
+    moved: false,
+    static: false,
+  },
+];
