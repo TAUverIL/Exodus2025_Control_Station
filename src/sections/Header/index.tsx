@@ -23,7 +23,7 @@ const Header = () => {
     <header
       className={cn(
         "@container/header flex w-full flex-row items-center justify-between p-2",
-        "border-b border-neutral-300/40 bg-neutral-100 dark:border-neutral-700/40 dark:bg-neutral-900",
+        "border-b border-neutral-300/40 bg-neutral-100 dark:border-transparent dark:bg-transparent",
       )}
     >
       <section>
