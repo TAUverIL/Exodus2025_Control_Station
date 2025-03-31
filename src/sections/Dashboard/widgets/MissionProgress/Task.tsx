@@ -175,7 +175,7 @@ const Task = ({ task, direction }: TaskProps) => {
       layoutId={task?.title}
       layout={"position"}
       className={
-        "flex h-fit w-full flex-row flex-wrap items-stretch justify-between gap-1 *:h-fit *:grow"
+        "flex h-fit w-full flex-row flex-wrap items-stretch justify-between gap-1 overflow-auto *:h-fit *:grow"
       }
     >
       {task &&

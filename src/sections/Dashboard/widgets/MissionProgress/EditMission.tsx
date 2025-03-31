@@ -9,8 +9,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog.tsx";
 import {
-  ChevronLeft,
-  ChevronRight,
   LucidePencil,
   LucideRocket,
   Plus,
@@ -34,7 +32,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs.tsx";
-import { Card, CardContent, CardHeader } from "@/components/ui/card.tsx";
 import { SubTask, Task, useMissionProgress } from "@/lib/store.ts";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
@@ -45,20 +42,23 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu.tsx";
 import { toast } from "sonner";
+import { StarsBackground } from "@/components/ui/stars-background.tsx";
+import { Meteors } from "@/components/ui/meteors.tsx";
+import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 
 const EditMission = () => {
   const { tasks, addTask, removeTask } = useMissionProgress();
   const [editedTasks, setEditedTasks] = useState<Task[]>([...tasks]);
   const [activeTab, setActiveTab] = useState<string>("0");
+  const [activeSubTaskTab, setActiveSubTaskTab] = useState<string>("0");
   const [isOpen, setIsOpen] = useState(false);
-
-  const [currentSubTaskIndex, setCurrentSubTaskIndex] = useState<number>(0);
+  const { isDarkMode } = useDarkMode();
 
   const handleDialogOpen = (open: boolean) => {
     if (open) {
       setEditedTasks([...tasks]);
       setActiveTab("0");
-      setCurrentSubTaskIndex(0);
+      setActiveSubTaskTab("0");
     }
     setIsOpen(open);
   };
@@ -160,7 +160,9 @@ const EditMission = () => {
     };
     updatedTasks[taskIndex].subTasks.push(newSubTask);
     setEditedTasks(updatedTasks);
-    setCurrentSubTaskIndex(updatedTasks[taskIndex].subTasks.length - 1);
+    setActiveSubTaskTab(
+      (updatedTasks[taskIndex].subTasks.length - 1).toString(),
+    );
   };
 
   const handleRemoveSubTask = (taskIndex: number, subTaskIndex: number) => {
@@ -168,23 +170,13 @@ const EditMission = () => {
     updatedTasks[taskIndex].subTasks.splice(subTaskIndex, 1);
     setEditedTasks(updatedTasks);
 
+    // Adjust active subtask tab if needed
     if (updatedTasks[taskIndex].subTasks.length === 0) {
-      setCurrentSubTaskIndex(0);
-    } else if (currentSubTaskIndex >= updatedTasks[taskIndex].subTasks.length) {
-      setCurrentSubTaskIndex(updatedTasks[taskIndex].subTasks.length - 1);
-    }
-  };
-
-  const navigateSubTask = (direction: "prev" | "next", taskIndex: number) => {
-    const subtasksCount = editedTasks[taskIndex].subTasks.length;
-    if (subtasksCount === 0) return;
-
-    if (direction === "prev") {
-      setCurrentSubTaskIndex((prev) => (prev > 0 ? prev - 1 : prev));
-    } else {
-      setCurrentSubTaskIndex((prev) =>
-        prev < subtasksCount - 1 ? prev + 1 : prev,
-      );
+      setActiveSubTaskTab("0");
+    } else if (parseInt(activeSubTaskTab) === subTaskIndex) {
+      setActiveSubTaskTab("0");
+    } else if (parseInt(activeSubTaskTab) > subTaskIndex) {
+      setActiveSubTaskTab((parseInt(activeSubTaskTab) - 1).toString());
     }
   };
 
@@ -217,7 +209,17 @@ const EditMission = () => {
           <TooltipContent side="bottom">Edit mission progress</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <DialogContent className="max-w-2xl overflow-hidden">
+      <DialogContent className="min-w-4/5 overflow-hidden transition-all">
+        {isDarkMode && (
+          <div className={"-z-50"}>
+            <StarsBackground
+              starDensity={0.0002}
+              minTwinkleSpeed={2}
+              maxTwinkleSpeed={2}
+            />
+            <Meteors number={5} />
+          </div>
+        )}
         <ErrorBoundary FallbackComponent={Fallback}>
           <DialogHeader>
             <DialogTitle>Edit Mission</DialogTitle>
@@ -231,11 +233,10 @@ const EditMission = () => {
                 <div className="flex items-center">
                   <TabsList className="border-border text-foreground mb-2 h-auto w-full flex-wrap justify-start gap-2 rounded-none border-b bg-transparent px-0 py-1">
                     {editedTasks.map((task, index) => (
-                      <ContextMenu>
+                      <ContextMenu key={index}>
                         <ContextMenuTrigger>
                           <TabsTrigger
                             className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative cursor-pointer after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-                            key={index}
                             value={index.toString()}
                           >
                             {task.title}
@@ -317,192 +318,172 @@ const EditMission = () => {
 
                     <div className="mt-6">
                       <div className="mb-4 flex items-center justify-between">
-                        <div className="flex items-center gap-3 text-center">
-                          <section
-                            className={"flex flex-row items-center gap-1"}
-                          >
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className={"size-8"}
-                              onClick={() => navigateSubTask("prev", taskIndex)}
-                              disabled={
-                                currentSubTaskIndex === 0 ||
-                                task.subTasks.length === 0
-                              }
-                            >
-                              <ChevronLeft size={16} />
-                            </Button>
-
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className={"size-8"}
-                              onClick={() => navigateSubTask("next", taskIndex)}
-                              disabled={
-                                currentSubTaskIndex ===
-                                  task.subTasks.length - 1 ||
-                                task.subTasks.length === 0
-                              }
-                            >
-                              <ChevronRight size={16} />
-                            </Button>
-                          </section>
-                          <span className="font-medium select-none">
-                            {task.subTasks.length
-                              ? `Subtask ${currentSubTaskIndex + 1} of ${task.subTasks.length}`
-                              : "Subtasks"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAddSubTask(taskIndex)}
-                            className="flex items-center gap-2"
-                          >
-                            <PlusCircle size={16} />
-                            New Subtask
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            className={"size-8"}
-                            size={"icon"}
-                            onClick={() =>
-                              handleRemoveSubTask(
-                                taskIndex,
-                                currentSubTaskIndex,
-                              )
-                            }
-                          >
-                            <Trash2 size={16} />
-                          </Button>
-                        </div>
+                        <h3 className="font-medium">
+                          {task.subTasks.length} Subtasks
+                        </h3>
                       </div>
 
                       {task.subTasks.length > 0 ? (
-                        <div className="space-y-4">
-                          {task.subTasks.length > 0 &&
-                            task.subTasks[currentSubTaskIndex] && (
-                              <Card>
-                                <CardHeader className="flex items-start justify-between select-none">
-                                  {task.subTasks[currentSubTaskIndex].title}
-                                </CardHeader>
-                                <CardContent>
-                                  <div className="space-y-4">
-                                    <div>
-                                      <Label
-                                        className={"opacity-50"}
-                                        htmlFor={`subtask-title-${taskIndex}-${currentSubTaskIndex}`}
-                                      >
-                                        Title
-                                      </Label>
-                                      <Input
-                                        id={`subtask-title-${taskIndex}-${currentSubTaskIndex}`}
-                                        value={
-                                          task.subTasks[currentSubTaskIndex]
-                                            .title
-                                        }
-                                        onChange={(e) =>
-                                          handleSubTaskChange(
-                                            taskIndex,
-                                            currentSubTaskIndex,
-                                            "title",
-                                            e.target.value,
-                                          )
-                                        }
-                                        className="mt-1"
+                        <Tabs
+                          value={activeSubTaskTab}
+                          onValueChange={setActiveSubTaskTab}
+                        >
+                          <div className="flex items-center">
+                            <TabsList className="border-border text-foreground mb-2 h-auto w-full flex-wrap justify-start gap-2 rounded-none border-b bg-transparent px-0 py-1">
+                              {task.subTasks.map((subtask, subtaskIndex) => (
+                                <ContextMenu key={subtaskIndex}>
+                                  <ContextMenuTrigger>
+                                    <TabsTrigger
+                                      className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative cursor-pointer after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                                      value={subtaskIndex.toString()}
+                                    >
+                                      {subtask.title}
+                                    </TabsTrigger>
+                                  </ContextMenuTrigger>
+                                  <ContextMenuContent>
+                                    <ContextMenuItem
+                                      className={"flex flex-row gap-2"}
+                                      onClick={() =>
+                                        handleRemoveSubTask(
+                                          taskIndex,
+                                          subtaskIndex,
+                                        )
+                                      }
+                                    >
+                                      <Trash2
+                                        className={"text-rose-500"}
+                                        size={16}
                                       />
-                                    </div>
+                                      Remove Subtask
+                                    </ContextMenuItem>
+                                  </ContextMenuContent>
+                                </ContextMenu>
+                              ))}
+                              <Button
+                                className={"size-8 cursor-pointer"}
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleAddSubTask(taskIndex)}
+                              >
+                                <Plus size={16} className={"size-4"} />
+                              </Button>
+                            </TabsList>
+                          </div>
 
-                                    <div className="flex items-center gap-2">
-                                      <Switch
-                                        className={"scale-90"}
-                                        id={`subtask-multistage-${taskIndex}-${currentSubTaskIndex}`}
-                                        checked={
-                                          task.subTasks[currentSubTaskIndex]
-                                            .isMultiStage
-                                        }
-                                        onCheckedChange={(checked) =>
-                                          handleSubTaskChange(
-                                            taskIndex,
-                                            currentSubTaskIndex,
-                                            "isMultiStage",
-                                            checked,
-                                          )
-                                        }
-                                        withDot={false}
-                                      />
-                                      <Label
-                                        className={"opacity-50"}
-                                        htmlFor={`subtask-multistage-${taskIndex}-${currentSubTaskIndex}`}
-                                      >
-                                        Multi-stage
-                                      </Label>
-                                    </div>
+                          {task.subTasks.map((subtask, subtaskIndex) => (
+                            <TabsContent
+                              key={subtaskIndex}
+                              value={subtaskIndex.toString()}
+                              className="space-y-4"
+                            >
+                              <div className="space-y-4">
+                                <div>
+                                  <Label
+                                    className={"opacity-50"}
+                                    htmlFor={`subtask-title-${taskIndex}-${subtaskIndex}`}
+                                  >
+                                    Title
+                                  </Label>
+                                  <Input
+                                    id={`subtask-title-${taskIndex}-${subtaskIndex}`}
+                                    value={subtask.title}
+                                    onChange={(e) =>
+                                      handleSubTaskChange(
+                                        taskIndex,
+                                        subtaskIndex,
+                                        "title",
+                                        e.target.value,
+                                      )
+                                    }
+                                    className="mt-1"
+                                  />
+                                </div>
 
-                                    {task.subTasks[currentSubTaskIndex]
-                                      .isMultiStage ? (
-                                      <div>
-                                        <Label
-                                          className={"opacity-50"}
-                                          htmlFor={`subtask-stages-${taskIndex}-${currentSubTaskIndex}`}
-                                        >
-                                          Number of Stages
-                                        </Label>
-                                        <Input
-                                          id={`subtask-stages-${taskIndex}-${currentSubTaskIndex}`}
-                                          type="number"
-                                          value={
-                                            task.subTasks[currentSubTaskIndex]
-                                              .numberOfStages
-                                          }
-                                          onChange={(e) =>
-                                            handleSubTaskChange(
-                                              taskIndex,
-                                              currentSubTaskIndex,
-                                              "numberOfStages",
-                                              parseInt(e.target.value),
-                                            )
-                                          }
-                                          className="mt-1"
-                                        />
-                                      </div>
-                                    ) : (
-                                      <div>
-                                        <Label
-                                          className={"opacity-50"}
-                                          htmlFor={`subtask-max-${taskIndex}-${currentSubTaskIndex}`}
-                                        >
-                                          Max Progress
-                                        </Label>
-                                        <Input
-                                          id={`subtask-max-${taskIndex}-${currentSubTaskIndex}`}
-                                          type="number"
-                                          value={
-                                            task.subTasks[currentSubTaskIndex]
-                                              .maxProgress
-                                          }
-                                          onChange={(e) =>
-                                            handleSubTaskChange(
-                                              taskIndex,
-                                              currentSubTaskIndex,
-                                              "maxProgress",
-                                              parseInt(e.target.value),
-                                            )
-                                          }
-                                          className="mt-1"
-                                        />
-                                      </div>
-                                    )}
+                                <div className="flex items-center gap-2">
+                                  <Switch
+                                    className={"scale-90"}
+                                    id={`subtask-multistage-${taskIndex}-${subtaskIndex}`}
+                                    checked={subtask.isMultiStage}
+                                    onCheckedChange={(checked) =>
+                                      handleSubTaskChange(
+                                        taskIndex,
+                                        subtaskIndex,
+                                        "isMultiStage",
+                                        checked,
+                                      )
+                                    }
+                                    withDot={false}
+                                  />
+                                  <Label
+                                    className={"opacity-50"}
+                                    htmlFor={`subtask-multistage-${taskIndex}-${subtaskIndex}`}
+                                  >
+                                    Multi-stage
+                                  </Label>
+                                </div>
+
+                                {subtask.isMultiStage ? (
+                                  <div>
+                                    <Label
+                                      className={"opacity-50"}
+                                      htmlFor={`subtask-stages-${taskIndex}-${subtaskIndex}`}
+                                    >
+                                      Number of Stages
+                                    </Label>
+                                    <Input
+                                      id={`subtask-stages-${taskIndex}-${subtaskIndex}`}
+                                      type="number"
+                                      value={subtask.numberOfStages}
+                                      onChange={(e) =>
+                                        handleSubTaskChange(
+                                          taskIndex,
+                                          subtaskIndex,
+                                          "numberOfStages",
+                                          parseInt(e.target.value),
+                                        )
+                                      }
+                                      className="mt-1"
+                                    />
                                   </div>
-                                </CardContent>
-                              </Card>
-                            )}
-                        </div>
+                                ) : (
+                                  <div>
+                                    <Label
+                                      className={"opacity-50"}
+                                      htmlFor={`subtask-max-${taskIndex}-${subtaskIndex}`}
+                                    >
+                                      Max Progress
+                                    </Label>
+                                    <Input
+                                      id={`subtask-max-${taskIndex}-${subtaskIndex}`}
+                                      type="number"
+                                      value={subtask.maxProgress}
+                                      onChange={(e) =>
+                                        handleSubTaskChange(
+                                          taskIndex,
+                                          subtaskIndex,
+                                          "maxProgress",
+                                          parseInt(e.target.value),
+                                        )
+                                      }
+                                      className="mt-1"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            </TabsContent>
+                          ))}
+                        </Tabs>
                       ) : (
                         <div className="py-4 text-center text-neutral-500 select-none">
-                          No subtasks. Add one to get started.
+                          No subtasks.{" "}
+                          <Button
+                            onClick={() => handleAddSubTask(taskIndex)}
+                            variant={"link"}
+                            className={"px-0 text-base font-normal"}
+                          >
+                            Add one
+                          </Button>{" "}
+                          to get started.
                         </div>
                       )}
                     </div>

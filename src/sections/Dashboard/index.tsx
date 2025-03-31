@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import GridLayout from "react-grid-layout";
+import ResponsiveGridLayout from "react-grid-layout";
 import Battery from "@/sections/Dashboard/widgets/Battery.tsx";
 import SensorsInformation from "@/sections/Dashboard/widgets/SensorsInformation.tsx";
 import VoltagePlot from "@/sections/Dashboard/widgets/VoltagePlot.tsx";
@@ -14,6 +14,7 @@ import { useReadLocalStorage } from "usehooks-ts";
 import { cn } from "@/lib/utils.ts";
 import "react-grid-layout/css/styles.css";
 import "@/index.css";
+// import * as ROSLIB from "roslib";
 
 const COMPONENTS: Record<string, ReactNode> = {
   battery: <Battery />,
@@ -32,10 +33,21 @@ const Dashboard = () => {
   const { setCurrentLayout, isEditable, presets } = usePanelsLayout();
   const MAX_ROWS = height / 11.1;
 
+  // useEffect(() => {
+  //   const ros = new ROSLIB.Ros({});
+  //   console.log(ros);
+  //   ros.on("connection", function () {
+  //     console.log("Connected to websocket server.");
+  //   });
+  //   return () => {
+  //     ros.off("connection", function () {});
+  //   };
+  // }, []);
+
   return (
     <div ref={sizeRef} className={"h-full max-h-full w-full overflow-hidden"}>
       {activeLayout && presets[activeLayout] && sizeRef.current && (
-        <GridLayout
+        <ResponsiveGridLayout
           className={cn(
             "h-full max-h-full w-full overflow-hidden",
             isEditable && "select-none",
@@ -62,7 +74,7 @@ const Dashboard = () => {
               </div>
             );
           })}
-        </GridLayout>
+        </ResponsiveGridLayout>
       )}
     </div>
   );

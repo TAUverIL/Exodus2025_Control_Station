@@ -114,7 +114,6 @@ const Plot: React.FC<PlotProps> = ({
         pointLabel="y"
         useMesh={true}
         colors={{ datum: "color" }}
-        curve="catmullRom"
         enableSlices={"x"}
         animate={false}
         legends={[]}

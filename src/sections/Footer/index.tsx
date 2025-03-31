@@ -75,7 +75,7 @@ const Layout = ({
         <ContextMenuContent>
           <DialogTrigger asChild>
             <ContextMenuItem className={"flex flex-row gap-2.5"}>
-              <Tag className={"size-4 opacity-50"} />
+              <Tag className={"size-4 opacity-60"} />
               Rename
             </ContextMenuItem>
           </DialogTrigger>
@@ -103,9 +103,9 @@ const Layout = ({
             className={"flex flex-row items-center gap-2.5"}
           >
             {isEditable ? (
-              <Save className={"size-4 opacity-50"} />
+              <Save className={"size-4 opacity-60"} />
             ) : (
-              <Pencil className={"size-4 opacity-50"} />
+              <Pencil className={"size-4 opacity-60"} />
             )}
             {isEditable ? "Save Layout" : "Edit Layout"}
           </ContextMenuItem>

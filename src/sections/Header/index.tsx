@@ -29,7 +29,7 @@ const Header = () => {
       <section>
         <h1
           className={
-            "mx-1 flex flex-row items-center gap-2.5 font-bold text-blue-800 transition select-none @max-5xl/header:text-[0px] dark:text-blue-500"
+            "mx-1 flex flex-row items-center gap-2.5 font-bold text-blue-800 transition select-none @max-5xl/header:text-[0px] dark:text-white"
           }
         >
           <LucideRadioTower
