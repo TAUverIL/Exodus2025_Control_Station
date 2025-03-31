@@ -186,6 +186,10 @@
   position: relative;
 }
 
+html {
+  overflow: hidden;
+}
+
 html.dark {
   .react-grid-item > .react-resizable-handle::after {
     border-color: rgba(255, 255, 255, 0.2);

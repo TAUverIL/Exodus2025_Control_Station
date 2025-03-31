@@ -49,7 +49,7 @@ const Dashboard = () => {
       {activeLayout && presets[activeLayout] && sizeRef.current && (
         <ResponsiveGridLayout
           className={cn(
-            "h-full max-h-full w-full overflow-hidden",
+            "h-full max-h-full w-full overflow-auto",
             isEditable && "select-none",
           )}
           layout={presets[activeLayout]}
