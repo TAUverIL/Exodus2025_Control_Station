@@ -46,7 +46,7 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
       y: 1.41,
       z: 0.04,
     },
-    gps: [0, 6, 0],
+    gps: [0, 1.6, 0],
     temperature: 14.34,
     current: 0,
     voltage: 0,

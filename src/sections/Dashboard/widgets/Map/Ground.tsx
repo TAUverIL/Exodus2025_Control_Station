@@ -1,5 +1,5 @@
 import { ThreeEvent, useThree } from "@react-three/fiber";
-import { RefObject } from "react";
+import { RefObject, startTransition } from "react";
 //@ts-expect-error: AA
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { useWaypoints } from "@/lib/store.ts";
@@ -24,7 +24,9 @@ export function Ground({ groundRef }: GroundProps) {
 
     const intersects = raycaster.intersectObject(groundRef.current, true);
     if (intersects.length > 0 && e.delta < 2) {
-      useWaypoints.getState().setWaypoint(intersects[0].point);
+      startTransition(() =>
+        useWaypoints.getState().setWaypoint(intersects[0].point),
+      );
     }
   };
 
@@ -32,7 +34,7 @@ export function Ground({ groundRef }: GroundProps) {
     <Gltf
       src={"/MarsTerrain.glb"}
       ref={groundRef}
-      // dispose={null}
+      dispose={null}
       castShadow={true}
       receiveShadow={true}
       scale={2}

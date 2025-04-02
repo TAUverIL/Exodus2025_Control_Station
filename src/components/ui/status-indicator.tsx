@@ -20,7 +20,7 @@ const StatusIndicator = ({ status }: StatusIndicatorProps) => {
             <StatusDot status={status} /> {statusMessages[status]}
           </span>
         </TooltipTrigger>
-        <TooltipContent className={"text-sm"}>
+        <TooltipContent className={"text-sm text-ellipsis"}>
           {statusMessages[status]}
         </TooltipContent>
       </Tooltip>

@@ -1,6 +1,6 @@
 import { Canvas, useFrame, Vector3 } from "@react-three/fiber";
 import { Triplet } from "@react-three/cannon";
-import { memo, RefObject, Suspense, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import {
   Grid,
   OrbitControls,
@@ -45,10 +45,7 @@ interface SceneProps {
   darkMode?: boolean;
 }
 
-const Pin = ({
-  position: { x, y, z },
-  color,
-}: Waypoint & { sceneRef: RefObject<Object3D> }) => {
+const Pin = ({ position: { x, y, z }, color }: Waypoint) => {
   const pinRef = useRef<Object3D>(null);
 
   const { springX, springY, springZ } = useSpring({
@@ -95,94 +92,89 @@ const Pin = ({
 
 const SUN_POSITION: Vector3 = [-14, 10, -10];
 
-const MapR3F = memo(
-  ({
-    orientation = { pitch: 0, yaw: 0, roll: 0 },
-    mapView = false,
-    waypoints = [],
-    position,
-  }: SceneProps) => {
-    const [autoRotate, setAutoRotate] = useState(false);
-    const { setOrientation } = useSensorsData();
-    const groundRef = useRef<GLTFReferenceType | null>(null);
-    const roverRef = useRef<THREE.Object3D | null>(null);
-    const containerRef = useRef<HTMLDivElement | null>(null);
-    const simulateMarsLight = useDarkMode().isDarkMode;
+const MapR3F = ({
+  orientation = { pitch: 0, yaw: 0, roll: 0 },
+  mapView = false,
+  waypoints = [],
+  position,
+}: SceneProps) => {
+  const [autoRotate, setAutoRotate] = useState(false);
+  const { setOrientation } = useSensorsData();
+  const groundRef = useRef<GLTFReferenceType | null>(null);
+  const roverRef = useRef<THREE.Object3D | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const simulateMarsLight = useDarkMode().isDarkMode;
 
-    const handleRandomizeOrientation = () => {
-      setOrientation({
-        pitch: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
-        roll: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
-        yaw: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
-      });
-    };
+  const handleRandomizeOrientation = () => {
+    setOrientation({
+      pitch: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
+      roll: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
+      yaw: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
+    });
+  };
 
-    return (
-      <div
-        key={mapView ? "map" : "orientation"}
-        ref={containerRef}
-        className={cn(
-          "group relative h-full w-full cursor-move overflow-hidden rounded-sm border",
-        )}
+  return (
+    <div
+      key={mapView ? "map" : "orientation"}
+      ref={containerRef}
+      className={cn(
+        "group relative h-full w-full cursor-move overflow-hidden rounded-sm border",
+      )}
+    >
+      <Button
+        className={
+          "absolute right-1 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
+        }
+        size={"icon"}
+        onClick={() => {
+          setAutoRotate(!autoRotate);
+        }}
       >
-        <Button
-          className={
-            "absolute right-1 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
-          }
-          size={"icon"}
-          onClick={() => {
-            setAutoRotate(!autoRotate);
-          }}
-        >
-          {!autoRotate ? <LucidePlay /> : <LucidePause />}
-        </Button>
-        <Button
-          className={
-            "absolute right-10 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
-          }
-          size={"icon"}
-          onClick={handleRandomizeOrientation}
-        >
-          <LucideDice6 />
-        </Button>
-        <Canvas shadows>
-          <Lights />
-          <Camera
-            mapView={mapView}
+        {!autoRotate ? <LucidePlay /> : <LucidePause />}
+      </Button>
+      <Button
+        className={
+          "absolute right-10 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
+        }
+        size={"icon"}
+        onClick={handleRandomizeOrientation}
+      >
+        <LucideDice6 />
+      </Button>
+      <Canvas shadows>
+        <Lights />
+        <Camera mapView={mapView} position={position} autoRotate={autoRotate} />
+        <Suspense fallback={<Loader />}>
+          <RoverModel
+            groundRef={groundRef}
+            roverRef={roverRef}
             position={position}
-            autoRotate={autoRotate}
+            mapView={mapView}
+            {...orientation}
           />
-          <Suspense fallback={<Loader />}>
-            {(waypoints[0] || !mapView) && (
-              <RoverModel
-                groundRef={groundRef}
-                roverRef={roverRef}
-                position={position}
-                mapView={mapView}
-                {...orientation}
-              />
-            )}
-            <Ground groundRef={groundRef} />
-            {mapView && (
-              <>
-                {waypoints.map((waypoint, index) => (
-                  <Pin sceneRef={groundRef} key={index} {...waypoint} />
-                ))}
-                <Grid
-                  infiniteGrid
-                  sectionColor={simulateMarsLight ? "#666" : "#555"}
-                  sectionSize={20}
-                  cellSize={4}
-                  fadeDistance={1200}
+          <Ground groundRef={groundRef} />
+          {mapView && (
+            <>
+              {waypoints.map((waypoint, index) => (
+                <Pin
+                  key={(mapView ? "map" : "orientation") + index}
+                  {...waypoint}
                 />
-              </>
-            )}
-          </Suspense>
-        </Canvas>
-      </div>
-    );
-  },
-);
+              ))}
+              <Grid
+                infiniteGrid
+                sectionColor={simulateMarsLight ? "#666" : "#555"}
+                sectionSize={20}
+                cellSize={4}
+                fadeDistance={1200}
+              />
+            </>
+          )}
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+};
 
 const Lights = () => {
   const simulateMarsLight = useDarkMode().isDarkMode;
