@@ -58,18 +58,22 @@ export function RoverModel({
   const arrowYRef = useRef<THREE.ArrowHelper>(null);
   const arrowZRef = useRef<THREE.ArrowHelper>(null);
 
-  const { springPitch, springYaw, springRoll } = useSpring({
-    springPitch: pitch,
-    springYaw: yaw,
-    springRoll: roll,
-    config: { mass: 1, tension: 200, friction: 40 },
-  });
-
   const { raycaster } = useThree();
 
   const [roverMapPosition, setRoverMapPosition] = useState(position);
 
   const waypoint = useWaypoints.getState().waypoint.position;
+
+  const { springPitch, springYaw, springRoll, springX, springY, springZ } =
+    useSpring({
+      springPitch: pitch,
+      springYaw: yaw,
+      springRoll: roll,
+      springX: roverMapPosition[0],
+      springY: roverMapPosition[1],
+      springZ: roverMapPosition[2],
+      config: { mass: 1, tension: 200, friction: 40 },
+    });
 
   useEffect(() => {
     if (groundRef.current) {
@@ -95,6 +99,13 @@ export function RoverModel({
         THREE.MathUtils.degToRad(springRoll.get()),
       );
 
+      const position = new THREE.Vector3(
+        springX.get(),
+        springY.get(),
+        springZ.get(),
+      );
+
+      boxRef.current.position.copy(position);
       boxRef.current.rotation.copy(rotation);
     }
 

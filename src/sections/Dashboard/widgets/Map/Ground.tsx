@@ -23,7 +23,7 @@ export function Ground({ groundRef }: GroundProps) {
     raycaster.setFromCamera(mouse, camera);
 
     const intersects = raycaster.intersectObject(groundRef.current, true);
-    if (intersects.length > 0) {
+    if (intersects.length > 0 && e.delta < 2) {
       useWaypoints.getState().setWaypoint(intersects[0].point);
     }
   };
@@ -36,7 +36,7 @@ export function Ground({ groundRef }: GroundProps) {
       castShadow={true}
       receiveShadow={true}
       scale={2}
-      onPointerUp={handleClick}
+      onClick={handleClick}
     />
   );
 }
