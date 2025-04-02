@@ -3,6 +3,8 @@ import { Triplet } from "@react-three/cannon";
 import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
 import { Layout, Layouts } from "react-grid-layout";
 import { last, pickBy } from "lodash";
+import { Waypoint } from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
+import { Vector3 } from "three";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -99,6 +101,27 @@ export const useRoverStatus = create<SRoverStatusStore>((set) => ({
           state.roverStatus.driveMode === "manual" ? "autonomous" : "manual",
       },
     })),
+}));
+
+interface SWaypointStore {
+  waypoint: Waypoint;
+  setWaypoint: (position: Vector3) => void;
+}
+
+export const useWaypoints = create<SWaypointStore>((set) => ({
+  waypoint: {
+    color: "red",
+    position: new Vector3(5, 5, 15),
+  },
+  setWaypoint: (position: Vector3) => {
+    set((state) => ({
+      ...state,
+      waypoint: {
+        ...state.waypoint,
+        position: position,
+      },
+    }));
+  },
 }));
 
 interface SRelayBoardStore {

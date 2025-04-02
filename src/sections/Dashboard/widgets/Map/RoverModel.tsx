@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { RefObject, useEffect, useRef, useState } from "react";
 //@ts-expect-error: Cannot find module 'three/examples/jsm/controls/OrbitControls' for some reason
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import * as THREE from "three";
-import { Triplet, useBox } from "@react-three/cannon";
+import { Object3D, Object3DEventMap, Vector3 } from "three";
+import { Triplet } from "@react-three/cannon";
 import { useSpring } from "@react-spring/three";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Gltf } from "@react-three/drei";
+import { useWaypoints } from "@/lib/store.ts";
 
 type RoverProps = {
   pitch: number;
@@ -13,7 +15,8 @@ type RoverProps = {
   roll: number;
   position: Triplet;
   mapView: boolean;
-  setRoverRef: (ref: THREE.Object3D | null) => void;
+  roverRef: RefObject<Object3D<Object3DEventMap> | null>;
+  groundRef: RefObject<Object3D<Object3DEventMap> | null>;
 };
 
 function ArrowHelper({
@@ -47,7 +50,8 @@ export function RoverModel({
   roll,
   position,
   mapView,
-  setRoverRef,
+  roverRef,
+  groundRef,
 }: RoverProps) {
   const boxRef = useRef<GLTFReferenceType>(null);
   const arrowXRef = useRef<THREE.ArrowHelper>(null);
@@ -60,6 +64,28 @@ export function RoverModel({
     springRoll: roll,
     config: { mass: 1, tension: 200, friction: 40 },
   });
+
+  const { raycaster } = useThree();
+
+  const [roverMapPosition, setRoverMapPosition] = useState(position);
+
+  const waypoint = useWaypoints.getState().waypoint.position;
+
+  useEffect(() => {
+    if (groundRef.current) {
+      raycaster.set(
+        new Vector3(position[0], 10, position[2]),
+        new Vector3(0, -1, 0),
+      );
+
+      const intersects = raycaster.intersectObject(groundRef.current);
+      if (intersects.length > 0) {
+        setRoverMapPosition([position[0], intersects[0].point.y, position[2]]);
+      }
+    } else {
+      setRoverMapPosition(position);
+    }
+  }, [groundRef, position, waypoint, raycaster]);
 
   useFrame(() => {
     if (boxRef.current) {
@@ -94,32 +120,12 @@ export function RoverModel({
     }
   });
 
-  const [ref, api] = useBox<GLTFReferenceType>(() => ({
-    mass: 1,
-    position,
-    args: [3, 0.01, 4],
-    type: "Dynamic",
-  }));
-
-  useEffect(() => {
-    api.rotation.set(
-      THREE.MathUtils.degToRad(pitch),
-      0,
-      THREE.MathUtils.degToRad(roll),
-    );
-    api.position.set(...position);
-  }, [position, api]);
-
-  useEffect(() => {
-    if (ref && ref.current) setRoverRef(ref.current);
-  }, [ref, setRoverRef]);
-
   return (
-    <group castShadow={true} receiveShadow={true} ref={ref} position={position}>
+    <group castShadow={true} receiveShadow={true} ref={roverRef}>
       <Gltf
+        position={roverMapPosition}
         castShadow
         receiveShadow
-        scale={[1.3, 1.3, 1.3]}
         src="/Rover.glb"
         ref={boxRef}
       >

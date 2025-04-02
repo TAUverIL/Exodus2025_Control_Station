@@ -1,6 +1,6 @@
 import { Canvas, Vector3 } from "@react-three/fiber";
-import { Physics, Triplet } from "@react-three/cannon";
-import { memo, useState } from "react";
+import { Triplet } from "@react-three/cannon";
+import { memo, Suspense, useRef, useState } from "react";
 import {
   Grid,
   OrbitControls,
@@ -15,10 +15,12 @@ import { useSensorsData } from "@/lib/store.ts";
 import * as THREE from "three";
 
 import { cn } from "@/lib/utils.ts";
-import { RoverModel } from "@/sections/Dashboard/widgets/Map/RoverModel.tsx";
 import { Ground } from "@/sections/Dashboard/widgets/Map/Ground.tsx";
-import { useDebounce } from "@/hooks/useDebounce.ts";
 import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
+import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
+//@ts-expect-error: Cannot find module 'three/examples/jsm/loaders/GLTFLoader' for some reason
+import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
+import { RoverModel } from "@/sections/Dashboard/widgets/Map/RoverModel.tsx";
 
 type Orientation = {
   pitch: number;
@@ -30,7 +32,7 @@ type Position = Triplet;
 
 export type Waypoint = {
   color?: string;
-  position: Triplet;
+  position: THREE.Vector3;
 };
 
 interface SceneProps {
@@ -43,20 +45,22 @@ interface SceneProps {
 
 const Pin = ({ position, color }: Waypoint) => {
   return (
-    <mesh
-      castShadow={true}
-      receiveShadow={true}
-      position={[position[0], position[1] + 5, position[2]]}
-    >
+    <mesh castShadow={true} receiveShadow={true} position={position}>
       <cylinderGeometry args={[0.2, 0.2, 16]} />
       <meshStandardMaterial color={"#fff"} />
-      <mesh position={[0, 8, 0]}>
-        <sphereGeometry args={[1]} />
+      <mesh castShadow={true} receiveShadow={true} position={[0, 8, 0]}>
+        <sphereGeometry />
         <meshStandardMaterial color={color ?? "#ff0000"} />
       </mesh>
     </mesh>
   );
 };
+
+// function DebugCamera() {
+//   const { camera } = useThree();
+//   console.log("Camera settings:", camera);
+//   return null;
+// }
 
 const MapR3F = memo(
   ({
@@ -69,7 +73,9 @@ const MapR3F = memo(
     const [autoRotate, setAutoRotate] = useState(false);
     const simulateMarsLight = useDarkMode().isDarkMode;
     const { setOrientation } = useSensorsData();
-    const [_, setRoverRef] = useState<THREE.Object3D | null>(null);
+    const groundRef = useRef<GLTFReferenceType | null>(null);
+    const roverRef = useRef<THREE.Object3D | null>(null);
+    const containerRef = useRef<HTMLDivElement | null>(null);
 
     const handleRandomizeOrientation = () => {
       setOrientation({
@@ -79,10 +85,9 @@ const MapR3F = memo(
       });
     };
 
-    const debouncedPosition = useDebounce(position, 150); // Adjust the delay as needed
-
     return (
       <div
+        ref={containerRef}
         className={cn(
           "group relative h-full w-full cursor-move overflow-hidden rounded-sm border",
         )}
@@ -110,20 +115,20 @@ const MapR3F = memo(
         <Canvas gl={{ preserveDrawingBuffer: true }} shadows>
           <OrbitControls
             makeDefault
-            minPolarAngle={mapView ? 0 : Math.PI / 6}
-            maxPolarAngle={mapView ? Math.PI / 2.25 : Math.PI / 1.9}
-            minDistance={mapView ? 1000 : 4}
-            maxDistance={mapView ? 1000 : 5.5}
+            minPolarAngle={mapView ? 0 : Math.PI / 9}
+            maxPolarAngle={mapView ? Math.PI / 2.25 : Math.PI / 3}
+            minDistance={mapView ? 1000 : 5}
+            maxDistance={mapView ? 1000 : 6}
             autoRotate={autoRotate}
             maxZoom={mapView ? 50 : undefined}
-            minZoom={mapView ? 4 : undefined}
-            target={debouncedPosition}
+            minZoom={mapView ? 8 : undefined}
+            target={position}
           />
           {mapView ? (
             <OrthographicCamera
               makeDefault
               position={[0, 32, 0]}
-              zoom={5}
+              zoom={10}
               args={[]}
             />
           ) : (
@@ -131,10 +136,9 @@ const MapR3F = memo(
               args={[]}
               makeDefault
               position={[0, 10, -10]}
-              fov={70}
+              fov={90}
             />
           )}
-          {/*<Suspense fallback={<Loader />}>*/}
           <Sky
             distance={450000}
             sunPosition={simulateMarsLight ? undefined : SUN_POSITION}
@@ -163,29 +167,33 @@ const MapR3F = memo(
             position={SUN_POSITION}
             intensity={simulateMarsLight ? 2 : 1}
           />
-          <Physics gravity={[0, -10, 0]}>
-            <RoverModel
-              setRoverRef={setRoverRef}
-              position={debouncedPosition}
-              mapView={mapView}
-              {...orientation}
-            />
-            <Ground />
-          </Physics>
-          {mapView &&
-            waypoints.map((waypoint, index) => (
-              <Pin key={index} {...waypoint} />
-            ))}
-          {mapView && (
-            <Grid
-              infiniteGrid
-              sectionColor={simulateMarsLight ? "#666" : "#555"}
-              sectionSize={20}
-              cellSize={4}
-              fadeDistance={1200}
-            />
-          )}
-          {/*</Suspense>*/}
+          <Suspense fallback={<Loader />}>
+            {/*<Physics gravity={[0, -10, 0]}>*/}
+            {(waypoints[0] || !mapView) && (
+              <RoverModel
+                groundRef={groundRef}
+                roverRef={roverRef}
+                position={position}
+                mapView={mapView}
+                {...orientation}
+              />
+            )}
+            <Ground groundRef={groundRef} />
+            {/*</Physics>*/}
+            {mapView &&
+              waypoints.map((waypoint, index) => (
+                <Pin key={index} {...waypoint} />
+              ))}
+            {mapView && (
+              <Grid
+                infiniteGrid
+                sectionColor={simulateMarsLight ? "#666" : "#555"}
+                sectionSize={20}
+                cellSize={4}
+                fadeDistance={1200}
+              />
+            )}
+          </Suspense>
         </Canvas>
       </div>
     );

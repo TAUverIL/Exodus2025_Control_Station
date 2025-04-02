@@ -1,5 +1,5 @@
-import MapR3F, { Waypoint } from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
-import { useSensorsData } from "@/lib/store.ts";
+import MapR3F from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
+import { useSensorsData, useWaypoints } from "@/lib/store.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideMap } from "lucide-react";
 import { ErrorBoundary } from "react-error-boundary";
@@ -12,12 +12,7 @@ const Map = () => {
     sensorsData: { gps },
   } = useSensorsData();
 
-  const waypoints: Waypoint[] = [
-    {
-      color: "red",
-      position: [5, 5, 15],
-    },
-  ];
+  const { waypoint } = useWaypoints();
 
   return (
     <DashboardCard
@@ -37,7 +32,7 @@ const Map = () => {
             darkMode={isDarkMode}
             mapView={true}
             position={gps}
-            waypoints={waypoints}
+            waypoints={[waypoint]}
           />
         </ErrorBoundary>
       </div>
