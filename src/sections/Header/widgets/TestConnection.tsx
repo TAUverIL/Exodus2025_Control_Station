@@ -39,7 +39,9 @@ const TestConnectionButton = () => {
     <motion.div layout>
       <AnimatePresence mode={"popLayout"}>
         <Button
-          className={"overflow-hidden"}
+          className={
+            "overflow-hidden @max-3xl/header:px-2 @max-3xl/header:text-[0px] [&>div]:transition-all [&>div]:@max-3xl/header:gap-0"
+          }
           variant={successful ? "success" : "main"}
           disabled={isTesting || successful}
           onClick={handleTestConnection}

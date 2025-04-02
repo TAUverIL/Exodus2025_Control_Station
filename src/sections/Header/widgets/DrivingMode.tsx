@@ -41,7 +41,9 @@ const DrivingMode = () => {
       <AnimatePresence mode={"popLayout"}>
         <Button
           disabled={isSwitching}
-          className={"overflow-hidden"}
+          className={
+            "overflow-hidden @max-3xl/header:px-2 @max-3xl/header:text-[0px] [&>div]:transition-all [&>div]:@max-3xl/header:gap-0"
+          }
           onClick={handleSwitchDriveMode}
         >
           <motion.div
@@ -64,6 +66,7 @@ const DrivingMode = () => {
             ) : (
               <LucideBot size={18} />
             )}
+
             {isSwitching
               ? "Switching..."
               : driveMode === "manual"
