@@ -1,6 +1,6 @@
-import { Canvas, useFrame, Vector3 } from "@react-three/fiber";
+import { useFrame, Vector3 } from "@react-three/fiber";
 import { Triplet } from "@react-three/cannon";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useRef } from "react";
 import {
   Grid,
   OrbitControls,
@@ -8,14 +8,10 @@ import {
   PerspectiveCamera,
   Sky,
   Stars,
+  View,
 } from "@react-three/drei";
-import { Button } from "@/components/ui/button.tsx";
-import { LucideDice6, LucidePause, LucidePlay } from "lucide-react";
-import { useSensorsData } from "@/lib/store.ts";
 import * as THREE from "three";
 import { Object3D } from "three";
-
-import { cn } from "@/lib/utils.ts";
 import { Ground } from "@/sections/Dashboard/widgets/Map/Ground.tsx";
 import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
@@ -23,6 +19,7 @@ import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { RoverModel } from "@/sections/Dashboard/widgets/Map/RoverModel.tsx";
 import { useSpring } from "@react-spring/three";
+import { useWaypoints } from "@/lib/store.ts";
 
 type Orientation = {
   pitch: number;
@@ -36,14 +33,6 @@ export type Waypoint = {
   color?: string;
   position: THREE.Vector3;
 };
-
-interface SceneProps {
-  mapView?: boolean;
-  orientation?: Orientation;
-  waypoints?: Waypoint[];
-  position: Position;
-  darkMode?: boolean;
-}
 
 const Pin = ({ position: { x, y, z }, color }: Waypoint) => {
   const pinRef = useRef<Object3D>(null);
@@ -83,6 +72,7 @@ const Pin = ({ position: { x, y, z }, color }: Waypoint) => {
           reflectivity={1}
           metalness={1}
           clearcoat={1}
+          // envMap={new}
           color={color ?? "#ff0000"}
         />
       </mesh>
@@ -91,90 +81,6 @@ const Pin = ({ position: { x, y, z }, color }: Waypoint) => {
 };
 
 const SUN_POSITION: Vector3 = [-14, 10, -10];
-
-const MapR3F = ({
-  orientation = { pitch: 0, yaw: 0, roll: 0 },
-  mapView = false,
-  waypoints = [],
-  position,
-}: SceneProps) => {
-  const [autoRotate, setAutoRotate] = useState(false);
-  const { setOrientation } = useSensorsData();
-  const groundRef = useRef<GLTFReferenceType | null>(null);
-  const roverRef = useRef<THREE.Object3D | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const simulateMarsLight = useDarkMode().isDarkMode;
-
-  const handleRandomizeOrientation = () => {
-    setOrientation({
-      pitch: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
-      roll: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
-      yaw: Math.random() * (Math.random() > 0.5 ? -1 : 1) * 5,
-    });
-  };
-
-  return (
-    <div
-      key={mapView ? "map" : "orientation"}
-      ref={containerRef}
-      className={cn(
-        "group relative h-full w-full cursor-move overflow-hidden rounded-sm border",
-      )}
-    >
-      <Button
-        className={
-          "absolute right-1 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
-        }
-        size={"icon"}
-        onClick={() => {
-          setAutoRotate(!autoRotate);
-        }}
-      >
-        {!autoRotate ? <LucidePlay /> : <LucidePause />}
-      </Button>
-      <Button
-        className={
-          "absolute right-10 bottom-1 z-10 size-8 opacity-0 transition-all group-hover:opacity-100"
-        }
-        size={"icon"}
-        onClick={handleRandomizeOrientation}
-      >
-        <LucideDice6 />
-      </Button>
-      <Canvas shadows>
-        <Lights />
-        <Camera mapView={mapView} position={position} autoRotate={autoRotate} />
-        <Suspense fallback={<Loader />}>
-          <RoverModel
-            groundRef={groundRef}
-            roverRef={roverRef}
-            position={position}
-            mapView={mapView}
-            {...orientation}
-          />
-          <Ground groundRef={groundRef} />
-          {mapView && (
-            <>
-              {waypoints.map((waypoint, index) => (
-                <Pin
-                  key={(mapView ? "map" : "orientation") + index}
-                  {...waypoint}
-                />
-              ))}
-              <Grid
-                infiniteGrid
-                sectionColor={simulateMarsLight ? "#666" : "#555"}
-                sectionSize={20}
-                cellSize={4}
-                fadeDistance={1200}
-              />
-            </>
-          )}
-        </Suspense>
-      </Canvas>
-    </div>
-  );
-};
 
 const Lights = () => {
   const simulateMarsLight = useDarkMode().isDarkMode;
@@ -200,7 +106,7 @@ const Lights = () => {
       )}
       <ambientLight
         color={simulateMarsLight ? "#cb3806" : "#f0f0f0"}
-        intensity={1.5}
+        intensity={1}
       />
       <directionalLight
         color={"#fff5e6"}
@@ -212,45 +118,106 @@ const Lights = () => {
   );
 };
 
-const Camera = ({
-  mapView,
-  autoRotate,
+export const MapView = ({
+  orientation,
   position,
 }: {
-  mapView: boolean;
-  autoRotate: boolean;
+  orientation: Orientation;
   position: Position;
 }) => {
+  const groundRef = useRef<GLTFReferenceType | null>(null);
+  const roverRef = useRef<THREE.Object3D | null>(null);
+  const waypoint = useWaypoints((state) => state.waypoint);
+  const simulateMarsLight = useDarkMode().isDarkMode;
+
   return (
-    <>
+    <View
+      index={2}
+      className={"absolute top-0 left-0 h-full w-full overflow-hidden"}
+    >
+      <Lights />
       <OrbitControls
         makeDefault
-        minPolarAngle={mapView ? 0 : Math.PI / 9}
-        maxPolarAngle={mapView ? Math.PI / 2.25 : Math.PI / 3}
-        minDistance={mapView ? 1000 : 5}
-        maxDistance={mapView ? 1000 : 6}
-        autoRotate={autoRotate}
-        maxZoom={mapView ? 50 : undefined}
-        minZoom={mapView ? 8 : undefined}
+        minPolarAngle={0}
+        maxPolarAngle={Math.PI / 2.15}
+        minDistance={1000}
+        maxDistance={1000}
+        maxZoom={50}
+        minZoom={8}
         target={position}
       />
-      {mapView ? (
-        <OrthographicCamera
-          makeDefault
-          position={[0, 32, 0]}
-          zoom={10}
-          args={[]}
+      <OrthographicCamera
+        makeDefault
+        position={[0, 32, 0]}
+        zoom={10}
+        args={[]}
+      />
+      <Suspense fallback={<Loader />}>
+        <RoverModel
+          groundRef={groundRef}
+          roverRef={roverRef}
+          position={position}
+          mapView={true}
+          {...orientation}
         />
-      ) : (
-        <PerspectiveCamera
-          args={[]}
-          makeDefault
-          position={[0, 10, -10]}
-          fov={90}
+        <Ground groundRef={groundRef} />
+        <Pin {...waypoint} />
+        <Grid
+          infiniteGrid
+          sectionColor={simulateMarsLight ? "#666" : "#555"}
+          sectionSize={20}
+          cellSize={4}
+          fadeDistance={1200}
         />
-      )}
-    </>
+      </Suspense>
+    </View>
   );
 };
 
-export default MapR3F;
+export const OrientationView = ({
+  orientation,
+  position,
+}: {
+  orientation: Orientation;
+  position: Position;
+}) => {
+  const groundRef = useRef<GLTFReferenceType | null>(null);
+  const roverRef = useRef<THREE.Object3D | null>(null);
+  const waypoint = useWaypoints((state) => state.waypoint);
+
+  return (
+    <View
+      index={2}
+      className={"absolute top-0 left-0 h-full w-full overflow-hidden"}
+    >
+      <Lights />
+      <OrbitControls
+        makeDefault
+        minPolarAngle={Math.PI / 9}
+        maxPolarAngle={Math.PI / 3}
+        minDistance={3}
+        maxDistance={6}
+        target={position}
+      />
+      <PerspectiveCamera
+        args={[]}
+        makeDefault
+        position={[0, 10, -10]}
+        fov={90}
+      />
+
+      <Suspense fallback={<Loader />}>
+        <RoverModel
+          groundRef={groundRef}
+          roverRef={roverRef}
+          position={position}
+          mapView={false}
+          {...orientation}
+        />
+
+        <Ground groundRef={groundRef} />
+        <Pin {...waypoint} />
+      </Suspense>
+    </View>
+  );
+};

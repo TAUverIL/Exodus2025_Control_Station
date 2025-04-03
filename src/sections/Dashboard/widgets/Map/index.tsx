@@ -1,18 +1,15 @@
-import MapR3F from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
-import { useSensorsData, useWaypoints } from "@/lib/store.ts";
+import { MapView } from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
+import { useSensorsData } from "@/lib/store.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideMap } from "lucide-react";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
-import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
+import { cn } from "@/lib/utils.ts";
 
 const Map = () => {
-  const { isDarkMode } = useDarkMode();
   const {
-    sensorsData: { gps },
+    sensorsData: { gps, orientation },
   } = useSensorsData();
-
-  const { waypoint } = useWaypoints();
 
   return (
     <DashboardCard
@@ -26,16 +23,15 @@ const Map = () => {
         </h1>
       }
     >
-      <div className={"h-full w-full"}>
-        <ErrorBoundary FallbackComponent={Fallback}>
-          <MapR3F
-            darkMode={isDarkMode}
-            mapView={true}
-            position={gps}
-            waypoints={[waypoint]}
-          />
-        </ErrorBoundary>
-      </div>
+      <ErrorBoundary FallbackComponent={Fallback}>
+        <div
+          className={cn(
+            "group relative h-full w-full cursor-move overflow-hidden border",
+          )}
+        >
+          <MapView orientation={orientation} position={gps} />
+        </div>
+      </ErrorBoundary>
     </DashboardCard>
   );
 };

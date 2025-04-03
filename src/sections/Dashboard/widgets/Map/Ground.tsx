@@ -1,6 +1,6 @@
 import { ThreeEvent, useThree } from "@react-three/fiber";
 import { RefObject, startTransition } from "react";
-//@ts-expect-error: AA
+// @ts-expect-error: Cannot find module 'three/examples/jsm/loaders/GLTFLoader' for some reason
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { useWaypoints } from "@/lib/store.ts";
 import { Gltf } from "@react-three/drei";
