@@ -8,9 +8,10 @@ import { Raycaster, Vector2 } from "three";
 
 interface GroundProps {
   groundRef: RefObject<GLTFReferenceType | null>;
+  enableClick?: boolean;
 }
 
-export function Ground({ groundRef }: GroundProps) {
+export function Ground({ groundRef, enableClick = true }: GroundProps) {
   const { camera, size } = useThree();
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
@@ -38,7 +39,7 @@ export function Ground({ groundRef }: GroundProps) {
       castShadow={true}
       receiveShadow={true}
       scale={2}
-      onClick={handleClick}
+      onClick={enableClick ? handleClick : () => {}}
     />
   );
 }

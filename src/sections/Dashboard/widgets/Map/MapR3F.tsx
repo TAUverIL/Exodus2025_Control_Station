@@ -214,8 +214,7 @@ export const OrientationView = ({
           mapView={false}
           {...orientation}
         />
-
-        <Ground groundRef={groundRef} />
+        <Ground enableClick={false} groundRef={groundRef} />
         <Pin {...waypoint} />
       </Suspense>
     </View>
