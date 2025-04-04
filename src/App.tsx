@@ -29,6 +29,7 @@ function App() {
       <Footer />
       <Toaster offset={8} />
       <Canvas
+        shadows
         style={{
           position: "fixed",
           top: 0,

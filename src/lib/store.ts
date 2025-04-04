@@ -106,11 +106,16 @@ export const useRoverStatus = create<SRoverStatusStore>((set) => ({
 interface SWaypointStore {
   waypoint: Waypoint;
   setWaypoint: (position: Vector3) => void;
+  hover: Waypoint["position"] | null;
+  setHover: (position: Waypoint["position"] | null) => void;
+  canSetWaypoint: boolean;
+  enableSetWaypoint: () => void;
+  disableSetWaypoint: () => void;
 }
 
 export const useWaypoints = create<SWaypointStore>((set) => ({
   waypoint: {
-    color: "red",
+    color: "#be123c",
     position: new Vector3(5, 5, 15),
   },
   setWaypoint: (position: Vector3) => {
@@ -122,6 +127,11 @@ export const useWaypoints = create<SWaypointStore>((set) => ({
       },
     }));
   },
+  canSetWaypoint: false,
+  enableSetWaypoint: () => set({ canSetWaypoint: true }),
+  disableSetWaypoint: () => set({ canSetWaypoint: false }),
+  hover: null,
+  setHover: (hover) => set({ hover }),
 }));
 
 interface SRelayBoardStore {

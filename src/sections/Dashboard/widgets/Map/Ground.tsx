@@ -25,8 +25,27 @@ export function Ground({ groundRef, enableClick = true }: GroundProps) {
 
     const intersects = raycaster.intersectObject(groundRef.current, true);
     if (intersects.length > 0 && e.delta < 2) {
+      startTransition(() => {
+        useWaypoints.getState().setWaypoint(intersects[0].point);
+        useWaypoints.getState().disableSetWaypoint();
+        useWaypoints.getState().setHover(null);
+      });
+    }
+  };
+
+  const handleHover = (e: ThreeEvent<MouseEvent>) => {
+    const mouse = new Vector2(
+      ((e.clientX - size.left) / size.width) * 2 - 1,
+      -((e.clientY - size.top) / size.height) * 2 + 1,
+    );
+
+    const raycaster = new Raycaster();
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObject(groundRef.current, true);
+    if (intersects.length > 0) {
       startTransition(() =>
-        useWaypoints.getState().setWaypoint(intersects[0].point),
+        useWaypoints.getState().setHover(intersects[0].point),
       );
     }
   };
@@ -39,7 +58,8 @@ export function Ground({ groundRef, enableClick = true }: GroundProps) {
       castShadow={true}
       receiveShadow={true}
       scale={2}
-      onClick={enableClick ? handleClick : () => {}}
+      onClick={enableClick ? handleClick : undefined}
+      onPointerMove={enableClick ? handleHover : undefined}
     />
   );
 }
