@@ -1,6 +1,6 @@
 import { useFrame, useThree, Vector3 } from "@react-three/fiber";
 import { Triplet } from "@react-three/cannon";
-import { RefObject, Suspense, useEffect, useRef } from "react";
+import { RefObject, Suspense, useEffect, useRef, useState } from "react";
 import {
   CameraControls,
   GizmoHelper,
@@ -42,12 +42,20 @@ const Pin = ({
   pinRef,
 }: Waypoint & { pinRef: RefObject<Object3D | null> }) => {
   const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
+  const enableSetWaypoint = useWaypoints((state) => state.enableSetWaypoint);
+  const [shiny, setShiny] = useState(false);
+  const [isPushedDown, setIsPushedDown] = useState(false);
 
-  const { springX, springY, springZ, springLift } = useSpring({
+  useEffect(() => {
+    setIsPushedDown(false);
+  }, [canSetWaypoint]);
+
+  const { springX, springY, springZ, springLift, springPushDown } = useSpring({
     springX: x,
     springY: y,
     springZ: z,
     springLift: canSetWaypoint ? 5 : 0,
+    springPushDown: isPushedDown ? -0.5 : 0,
     config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
   });
 
@@ -55,7 +63,7 @@ const Pin = ({
     if (pinRef.current) {
       const pos = new THREE.Vector3(
         springX.get(),
-        springY.get() + springLift.get(),
+        springY.get() + springLift.get() + springPushDown.get(),
         springZ.get(),
       );
       pinRef.current.position.copy(pos);
@@ -63,7 +71,23 @@ const Pin = ({
   });
 
   return (
-    <group ref={pinRef} castShadow={true} receiveShadow={true}>
+    <group
+      ref={pinRef}
+      castShadow={true}
+      receiveShadow={true}
+      onClick={(e) => {
+        e.stopPropagation();
+        enableSetWaypoint();
+      }}
+      onPointerEnter={() => setShiny(true)}
+      onPointerLeave={() => {
+        setShiny(false);
+        setIsPushedDown(false);
+      }}
+      onPointerDown={() => {
+        setIsPushedDown(true);
+      }}
+    >
       <mesh castShadow={true} receiveShadow={true}>
         <cylinderGeometry args={[0.15, 0.15, 8]} />
         <meshPhysicalMaterial
@@ -97,7 +121,7 @@ const Pin = ({
         <sphereGeometry />
         <meshPhysicalMaterial
           transparent={true}
-          opacity={canSetWaypoint ? 0.6 : 1}
+          opacity={shiny ? 0.6 : canSetWaypoint ? 0.6 : 1}
           reflectivity={0.8}
           metalness={0.8}
           roughness={0.2}

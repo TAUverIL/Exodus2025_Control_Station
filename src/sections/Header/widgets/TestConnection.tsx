@@ -39,15 +39,15 @@ const TestConnectionButton = () => {
     <motion.div layout>
       <AnimatePresence mode={"popLayout"}>
         <Button
-          className={
-            "overflow-hidden @max-3xl/header:px-2 @max-3xl/header:text-[0px] [&>div]:transition-all [&>div]:@max-3xl/header:gap-0"
-          }
+          className={"overflow-hidden"}
           variant={successful ? "success" : "main"}
           disabled={isTesting || successful}
           onClick={handleTestConnection}
         >
           <motion.div
-            className={"flex flex-row items-center gap-2"}
+            className={
+              "flex flex-row items-center gap-2 transition-[margin,padding]"
+            }
             layout
             transition={{
               type: "spring",

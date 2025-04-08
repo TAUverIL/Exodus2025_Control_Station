@@ -17,13 +17,15 @@ const RelayBoard = () => {
     <Popover>
       <PopoverTrigger asChild>
         <motion.div layout>
-          <Button
-            className={
-              "transition-all @max-3xl/header:gap-0 @max-3xl/header:px-2 @max-3xl/header:text-[0px]"
-            }
-          >
-            <LucideSettings2 />
-            Relay Board
+          <Button className={"transition-all"}>
+            <div
+              className={
+                "flex flex-row items-center gap-2 transition-[margin,padding]"
+              }
+            >
+              <LucideSettings2 />
+              Relay Board
+            </div>
           </Button>
         </motion.div>
       </PopoverTrigger>
