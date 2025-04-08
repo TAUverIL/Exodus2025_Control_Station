@@ -45,7 +45,9 @@ const DrivingMode = () => {
           onClick={handleSwitchDriveMode}
         >
           <motion.div
-            className={"flex flex-row items-center gap-2"}
+            className={
+              "flex flex-row items-center gap-2 transition-[margin,padding]"
+            }
             layout
             transition={{
               type: "spring",
@@ -64,6 +66,7 @@ const DrivingMode = () => {
             ) : (
               <LucideBot size={18} />
             )}
+
             {isSwitching
               ? "Switching..."
               : driveMode === "manual"

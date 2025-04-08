@@ -9,10 +9,8 @@ import Fallback from "@/components/Fallback.tsx";
 import NumberFlow from "@number-flow/react";
 
 const CurrentPlot = () => {
-  const {
-    sensorsData: { current },
-    setCurrent,
-  } = useSensorsData();
+  const current = useSensorsData((state) => state.sensorsData.current);
+  const setCurrent = useSensorsData((state) => state.setCurrent);
 
   const [currentPause, setCurrentPause] = useState(false);
   const [currentData, setCurrentData] = useState<

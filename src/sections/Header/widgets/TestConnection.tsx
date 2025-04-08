@@ -45,7 +45,9 @@ const TestConnectionButton = () => {
           onClick={handleTestConnection}
         >
           <motion.div
-            className={"flex flex-row items-center gap-2"}
+            className={
+              "flex flex-row items-center gap-2 transition-[margin,padding]"
+            }
             layout
             transition={{
               type: "spring",

@@ -46,7 +46,9 @@ const StopOperationsButton = () => {
           holdDuration={1000}
         >
           <motion.div
-            className={"flex h-full w-full flex-row items-center gap-2"}
+            className={
+              "active:text-shadow:none flex h-full w-full flex-row items-center gap-2 transition-[margin,padding]"
+            }
             layout
             transition={{
               type: "spring",

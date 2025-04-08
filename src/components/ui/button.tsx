@@ -10,11 +10,19 @@ const buttonVariants = cva(
     variants: {
       variant: {
         main: cn(
-          "from-secondary text-secondary-foreground border-primary/20 border bg-gradient-to-t to-neutral-50 shadow-sm transition-colors hover:from-neutral-200 hover:to-neutral-100 active:to-neutral-200 active:shadow-none dark:to-secondary/40",
-          "dark:border-primary/15  dark:from-neutral-900/40 dark:hover:from-neutral-900 dark:hover:to-neutral-800 dark:active:from-neutral-800",
+          "from-secondary border  border-neutral-300/80 text-secondary-foreground bg-gradient-to-t to-neutral-50 transition-colors hover:from-neutral-200 hover:to-neutral-100 active:to-neutral-200 text-shadow-xs text-shadow-white dark:text-shadow-white/30 transition-all",
+          "dark:from-neutral-800 dark:to-neutral-800 dark:border-neutral-700/30 dark:hover:from-neutral-700 dark:hover:to-neutral-700",
+          "shadow-[inset_0_-2px_0px_0px_#ddd,inset_0px_1px_0px_0px_white,0_3px_0px_0_#22222205] active:shadow-[inset_0px_3px_1px_0px_#aaa]",
+          "dark:shadow-[inset_0_-2px_0px_0px_black,inset_0px_1px_0px_0px_#444] dark:active:shadow-[inset_0px_3px_1px_0px_#111]",
+          "active:[&>div]:pt-1 active:[&>div]:-mt-0.5",
         ),
-        destructive:
-          "text-primary-foreground border border-rose-700/50 bg-gradient-to-t from-rose-600 to-rose-500 shadow-sm transition-colors hover:from-rose-700 hover:to-rose-600 active:scale-[0.99] active:to-rose-700 active:shadow-none dark:text-white",
+        destructive: cn(
+          "text-primary-foreground border border-rose-800/50 bg-gradient-to-t from-rose-600 to-rose-500 shadow-sm transition-colors hover:from-rose-700 hover:to-rose-600 active:to-rose-700 dark:text-white transition-all",
+          "dark:hover:from-rose-500 dark:hover:to-rose-500",
+          "shadow-[inset_0_-2px_0px_0px_#9f1239,inset_0px_1px_0px_0px_#fda4af80] active:shadow-[inset_0px_3px_1px_0px_#9f1239]",
+          "text-shadow-[0px_-1px_#d4335f,0px_1px_#fda4af80]",
+          "active:[&>div]:pt-1 active:[&>div]:-mt-0.5",
+        ),
         success: cn(
           "from-emerald-100 text-emerald-700 border-emerald-400 active:shadow-none border bg-gradient-to-t to-emerald-50 shadow-sm transition-colors",
           "dark:from-emerald-700 dark:to-emerald-600 dark:text-emerald-50",

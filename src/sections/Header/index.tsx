@@ -7,9 +7,9 @@ import ArmControls from "@/sections/Header/widgets/ArmControls.tsx";
 import DrivingMode from "@/sections/Header/widgets/DrivingMode.tsx";
 import RelayBoard from "@/sections/Header/widgets/RelayBoard.tsx";
 import { useDarkMode } from "@/lib/hooks/useDarkMode";
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 
-const Header = () => {
+const Header = memo(() => {
   const { toggle, isDarkMode } = useDarkMode();
   useEffect(() => {
     if (isDarkMode) {
@@ -53,6 +53,6 @@ const Header = () => {
       </section>
     </header>
   );
-};
+});
 
 export default Header;

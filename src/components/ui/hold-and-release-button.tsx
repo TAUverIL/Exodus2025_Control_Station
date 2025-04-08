@@ -60,7 +60,7 @@ function ButtonHoldAndRelease({
         initial={{ width: "0%" }}
         animate={controls}
         className={cn(
-          "absolute top-0 left-0 min-h-full",
+          "absolute top-0 left-0 min-h-full transition-[margin,padding]",
           "bg-red-200/30",
           "dark:bg-red-300/30",
         )}
