@@ -3,7 +3,11 @@ import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideGaugeCircle, LucideInfo, LucideThermometer } from "lucide-react";
 
 const SensorsInformation = () => {
-  const { sensorsData } = useSensorsData();
+  const temperature = useSensorsData((state) => state.sensorsData.temperature);
+  const accelerometer = useSensorsData(
+    (state) => state.sensorsData.accelerometer,
+  );
+
   return (
     <DashboardCard
       name={"sensors-info"}
@@ -31,9 +35,9 @@ const SensorsInformation = () => {
             Accelerometer
           </h2>
           <div className={"flex flex-row gap-1 text-xs"}>
-            <span>X: {sensorsData.accelerometer.x.toFixed(2)}</span>
-            <span>Y: {sensorsData.accelerometer.y.toFixed(2)}</span>
-            <span>Z: {sensorsData.accelerometer.z.toFixed(2)}</span>
+            <span>X: {accelerometer.x.toFixed(2)}</span>
+            <span>Y: {accelerometer.y.toFixed(2)}</span>
+            <span>Z: {accelerometer.z.toFixed(2)}</span>
           </div>
         </section>
 
@@ -45,9 +49,7 @@ const SensorsInformation = () => {
             Temperature
           </h2>
           <div className={"flex flex-col gap-1"}>
-            <span className={"text-xs"}>
-              {sensorsData.temperature.toFixed(2)}°C
-            </span>
+            <span className={"text-xs"}>{temperature.toFixed(2)}°C</span>
           </div>
         </section>
       </div>

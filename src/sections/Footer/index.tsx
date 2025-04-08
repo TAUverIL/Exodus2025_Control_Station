@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import { Input } from "@/components/ui/input.tsx";
 import { Pencil, Plus, Save, Tag, Trash } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -36,113 +36,115 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog.tsx";
 
-const Layout = ({
-  name,
-  isActive,
-  activate,
-  deleteLayout,
-  saveLayout,
-}: {
-  name: string;
-  isActive: boolean;
-  activate: (layoutName: string) => void;
-  deleteLayout: (layoutName: string) => void;
-  saveLayout: (layoutName: string) => void;
-}) => {
-  const isEditable = usePanelsLayout((state) => state.isEditable);
-  const [newName, setNewName] = useState(name);
+const Layout = memo(
+  ({
+    name,
+    isActive,
+    activate,
+    deleteLayout,
+    saveLayout,
+  }: {
+    name: string;
+    isActive: boolean;
+    activate: (layoutName: string) => void;
+    deleteLayout: (layoutName: string) => void;
+    saveLayout: (layoutName: string) => void;
+  }) => {
+    const isEditable = usePanelsLayout((state) => state.isEditable);
+    const [newName, setNewName] = useState(name);
 
-  const handleRenameLayout = () => {
-    usePanelsLayout.getState().renameLayout(name, newName);
-    toast.success(`RenameLayout "${name}" to "${newName}"`);
-  };
+    const handleRenameLayout = () => {
+      usePanelsLayout.getState().renameLayout(name, newName);
+      toast.success(`RenameLayout "${name}" to "${newName}"`);
+    };
 
-  return (
-    <Dialog>
-      <ContextMenu>
-        <ContextMenuTrigger asChild>
-          <Button
-            className={cn(
-              "cursor-pointer rounded-none px-2 opacity-60 transition-all active:bg-black active:text-white active:no-underline active:opacity-100 dark:active:bg-white dark:active:text-black",
-              isActive && "opacity-100",
-            )}
-            variant={"ghost"}
-            onClick={() => activate(name)}
-          >
-            {name}
-          </Button>
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <DialogTrigger asChild>
-            <ContextMenuItem className={"flex flex-row gap-2.5"}>
-              <Tag className={"size-4 opacity-60"} />
-              Rename
+    return (
+      <Dialog>
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <Button
+              className={cn(
+                "cursor-pointer rounded-none px-2 opacity-60 transition-all active:bg-black active:text-white active:no-underline active:opacity-100 dark:active:bg-white dark:active:text-black",
+                isActive && "opacity-100",
+              )}
+              variant={"ghost"}
+              onClick={() => activate(name)}
+            >
+              {name}
+            </Button>
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <DialogTrigger asChild>
+              <ContextMenuItem className={"flex flex-row gap-2.5"}>
+                <Tag className={"size-4 opacity-60"} />
+                Rename
+              </ContextMenuItem>
+            </DialogTrigger>
+            <ContextMenuItem
+              onClick={(e) => {
+                e.preventDefault();
+                if (isEditable) {
+                  saveLayout(name);
+                  toast.success(`Saved Layout "${name}"`, {
+                    duration: 1000,
+                    position: "bottom-center",
+                  });
+                  setTimeout(
+                    () => usePanelsLayout.getState().setIsEditable(false),
+                    100,
+                  );
+                } else {
+                  activate(name);
+                  setTimeout(
+                    () => usePanelsLayout.getState().setIsEditable(true),
+                    100,
+                  );
+                }
+              }}
+              className={"flex flex-row items-center gap-2.5"}
+            >
+              {isEditable ? (
+                <Save className={"size-4 opacity-60"} />
+              ) : (
+                <Pencil className={"size-4 opacity-60"} />
+              )}
+              {isEditable ? "Save Layout" : "Edit Layout"}
             </ContextMenuItem>
-          </DialogTrigger>
-          <ContextMenuItem
-            onClick={(e) => {
-              e.preventDefault();
-              if (isEditable) {
-                saveLayout(name);
-                toast.success(`Saved Layout "${name}"`, {
-                  duration: 1000,
-                  position: "bottom-center",
-                });
-                setTimeout(
-                  () => usePanelsLayout.getState().setIsEditable(false),
-                  100,
-                );
-              } else {
-                activate(name);
-                setTimeout(
-                  () => usePanelsLayout.getState().setIsEditable(true),
-                  100,
-                );
+            <ContextMenuSeparator />
+            <ContextMenuItem
+              onClick={() => deleteLayout(name)}
+              className={"flex flex-row items-center gap-2.5"}
+            >
+              <Trash className={"size-4 text-rose-600 dark:text-rose-500"} />
+              Delete Layout
+            </ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+        <DialogContent>
+          <DialogTitle>Change layout name...</DialogTitle>
+          <Input
+            placeholder={"New layout name..."}
+            value={newName}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleRenameLayout();
               }
             }}
-            className={"flex flex-row items-center gap-2.5"}
-          >
-            {isEditable ? (
-              <Save className={"size-4 opacity-60"} />
-            ) : (
-              <Pencil className={"size-4 opacity-60"} />
-            )}
-            {isEditable ? "Save Layout" : "Edit Layout"}
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem
-            onClick={() => deleteLayout(name)}
-            className={"flex flex-row items-center gap-2.5"}
-          >
-            <Trash className={"size-4 text-rose-600 dark:text-rose-500"} />
-            Delete Layout
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-      <DialogContent>
-        <DialogTitle>Change layout name...</DialogTitle>
-        <Input
-          placeholder={"New layout name..."}
-          value={newName}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              handleRenameLayout();
-            }
-          }}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <DialogFooter>
-          <Button onClick={handleRenameLayout} variant={"default"}>
-            <Save />
-            Update Name
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
+            onChange={(e) => setNewName(e.target.value)}
+          />
+          <DialogFooter>
+            <Button onClick={handleRenameLayout} variant={"default"}>
+              <Save />
+              Update Name
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  },
+);
 
-const Footer = () => {
+const Footer = memo(() => {
   const {
     roverStatus: { driveMode },
   } = useRoverStatus();
@@ -266,6 +268,6 @@ const Footer = () => {
       </section>
     </footer>
   );
-};
+});
 
 export default Footer;

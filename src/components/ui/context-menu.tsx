@@ -1,14 +1,15 @@
 import * as React from "react";
+import { memo } from "react";
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-function ContextMenu({
-  ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
-}
+const ContextMenu = memo(
+  ({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) => {
+    return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
+  },
+);
 
 function ContextMenuTrigger({
   ...props

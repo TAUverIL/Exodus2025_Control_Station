@@ -5,16 +5,62 @@ import { LucideMap, MapPinned, MapPinPlus } from "lucide-react";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
 import { cn } from "@/lib/utils.ts";
-import { Button } from "@/components/ui/button.tsx";
+import { memo } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Button } from "@/components/ui/button.tsx";
 
-const Map = () => {
-  const {
-    sensorsData: { gps, orientation },
-  } = useSensorsData();
+const MapHeader = memo(() => {
+  const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
+  const enableSetWaypoint = useWaypoints((state) => state.enableSetWaypoint);
+  const disableSetWaypoint = useWaypoints((state) => state.disableSetWaypoint);
 
-  const { canSetWaypoint, enableSetWaypoint, disableSetWaypoint } =
-    useWaypoints();
+  return (
+    <AnimatePresence mode={"popLayout"}>
+      <section
+        className={"flex h-full grow flex-row items-center justify-end gap-1"}
+      >
+        <Button
+          className={
+            "group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
+          }
+          variant={"secondary"}
+          onClick={() => {
+            if (canSetWaypoint) disableSetWaypoint();
+            else enableSetWaypoint();
+          }}
+        >
+          <motion.div
+            className={"flex flex-row items-center gap-2"}
+            layout={"position"}
+            transition={{
+              type: "tween",
+              bounce: 0.3,
+            }}
+            initial={{ y: 1, opacity: 0.5 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 1, opacity: 0.5 }}
+            key={`canSetWaypoint-${canSetWaypoint}`}
+          >
+            {canSetWaypoint ? "Pick Position..." : "Set Destination"}
+            {canSetWaypoint ? (
+              <MapPinned
+                className={"size-3.5 transition-all group-hover:text-rose-500"}
+              />
+            ) : (
+              <MapPinPlus
+                className={"size-3.5 transition-all group-hover:text-rose-500"}
+              />
+            )}
+          </motion.div>
+        </Button>
+      </section>
+    </AnimatePresence>
+  );
+});
+
+const Map = memo(() => {
+  const gps = useSensorsData((state) => state.sensorsData.gps);
+  const orientation = useSensorsData((state) => state.sensorsData.orientation);
 
   return (
     <DashboardCard
@@ -31,52 +77,7 @@ const Map = () => {
             <LucideMap className={"text-teal-700"} size={18} />
             Navigation
           </h1>
-          <AnimatePresence mode={"popLayout"}>
-            <section
-              className={
-                "flex h-full grow flex-row items-center justify-end gap-1"
-              }
-            >
-              <Button
-                className={
-                  "group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
-                }
-                variant={"secondary"}
-                onClick={() => {
-                  if (canSetWaypoint) disableSetWaypoint();
-                  else enableSetWaypoint();
-                }}
-              >
-                <motion.div
-                  className={"flex flex-row items-center gap-2"}
-                  layout
-                  transition={{
-                    type: "tween",
-                    bounce: 0.3,
-                  }}
-                  initial={{ y: 1, opacity: 0.5 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 1, opacity: 0.5 }}
-                  key={`canSetWaypoint-${canSetWaypoint}`}
-                >
-                  {canSetWaypoint ? "Pick Position..." : "Set Destination"}
-                  {canSetWaypoint ? (
-                    <MapPinned
-                      className={
-                        "size-3.5 transition-all group-hover:text-rose-500"
-                      }
-                    />
-                  ) : (
-                    <MapPinPlus
-                      className={
-                        "size-3.5 transition-all group-hover:text-rose-500"
-                      }
-                    />
-                  )}
-                </motion.div>
-              </Button>
-            </section>
-          </AnimatePresence>
+          <MapHeader />
         </section>
       }
     >
@@ -91,6 +92,6 @@ const Map = () => {
       </ErrorBoundary>
     </DashboardCard>
   );
-};
+});
 
 export default Map;

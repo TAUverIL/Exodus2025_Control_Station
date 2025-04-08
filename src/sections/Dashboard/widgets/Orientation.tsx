@@ -10,9 +10,9 @@ import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { cn } from "@/lib/utils.ts";
 
 const Orientation = () => {
-  const {
-    sensorsData: { orientation, gps },
-  } = useSensorsData();
+  const gps = useSensorsData((state) => state.sensorsData.gps);
+  const orientation = useSensorsData((state) => state.sensorsData.orientation);
+
   return (
     <DashboardCard
       name={"orientation"}

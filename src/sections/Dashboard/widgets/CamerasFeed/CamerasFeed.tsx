@@ -3,8 +3,9 @@ import { useCameraFeed } from "@/lib/store.ts";
 import { AnimatePresence, LayoutGroup } from "motion/react";
 import { LucideVideo } from "lucide-react";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
+import { memo } from "react";
 
-const CamerasFeed = () => {
+const CamerasFeed = memo(() => {
   const { cameras } = useCameraFeed();
 
   return (
@@ -60,6 +61,6 @@ const CamerasFeed = () => {
       </LayoutGroup>
     </DashboardCard>
   );
-};
+});
 
 export default CamerasFeed;

@@ -9,10 +9,8 @@ import Fallback from "@/components/Fallback.tsx";
 import NumberFlow from "@number-flow/react";
 
 const VoltagePlot = () => {
-  const {
-    sensorsData: { voltage },
-    setVoltage,
-  } = useSensorsData();
+  const voltage = useSensorsData((state) => state.sensorsData.voltage);
+  const setVoltage = useSensorsData((state) => state.setVoltage);
 
   const [voltagePause, setVoltagePause] = useState(false);
   const [voltageData, setVoltageData] = useState<

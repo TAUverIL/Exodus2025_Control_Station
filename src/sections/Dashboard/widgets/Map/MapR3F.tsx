@@ -1,10 +1,8 @@
 import { useFrame, useThree, Vector3 } from "@react-three/fiber";
 import { Triplet } from "@react-three/cannon";
-import { RefObject, Suspense, useEffect, useRef, useState } from "react";
+import { memo, RefObject, Suspense, useEffect, useRef, useState } from "react";
 import {
   CameraControls,
-  GizmoHelper,
-  GizmoViewport,
   Grid,
   OrbitControls,
   OrthographicCamera,
@@ -36,140 +34,146 @@ export type Waypoint = {
   position: THREE.Vector3;
 };
 
-const Pin = ({
-  position: { x, y, z },
-  color,
-  pinRef,
-}: Waypoint & { pinRef: RefObject<Object3D | null> }) => {
-  const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
-  const enableSetWaypoint = useWaypoints((state) => state.enableSetWaypoint);
-  const [shiny, setShiny] = useState(false);
-  const [isPushedDown, setIsPushedDown] = useState(false);
+const Pin = memo(
+  ({
+    position: { x, y, z },
+    color,
+    pinRef,
+  }: Waypoint & { pinRef: RefObject<Object3D | null> }) => {
+    const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
+    const enableSetWaypoint = useWaypoints((state) => state.enableSetWaypoint);
+    const [hovered, setHovered] = useState(false);
+    const [isPushedDown, setIsPushedDown] = useState(false);
 
-  useEffect(() => {
-    setIsPushedDown(false);
-  }, [canSetWaypoint]);
+    useEffect(() => {
+      setIsPushedDown(false);
+    }, [canSetWaypoint]);
 
-  const { springX, springY, springZ, springLift, springPushDown } = useSpring({
-    springX: x,
-    springY: y,
-    springZ: z,
-    springLift: canSetWaypoint ? 5 : 0,
-    springPushDown: isPushedDown ? -0.5 : 0,
-    config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
-  });
+    const { springX, springY, springZ, springLift, springPushDown } = useSpring(
+      {
+        springX: x,
+        springY: y,
+        springZ: z,
+        springLift: canSetWaypoint ? 5 : 0,
+        springPushDown: isPushedDown ? -0.5 : 0,
+        config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
+      },
+    );
 
-  useFrame(() => {
-    if (pinRef.current) {
-      const pos = new THREE.Vector3(
-        springX.get(),
-        springY.get() + springLift.get() + springPushDown.get(),
-        springZ.get(),
-      );
-      pinRef.current.position.copy(pos);
-    }
-  });
+    useFrame(() => {
+      if (pinRef.current) {
+        const pos = new THREE.Vector3(
+          springX.get(),
+          springY.get() + springLift.get() + springPushDown.get(),
+          springZ.get(),
+        );
+        pinRef.current.position.copy(pos);
+      }
+    });
 
-  return (
-    <group
-      ref={pinRef}
-      castShadow={true}
-      receiveShadow={true}
-      onClick={(e) => {
-        e.stopPropagation();
-        enableSetWaypoint();
-      }}
-      onPointerEnter={() => setShiny(true)}
-      onPointerLeave={() => {
-        setShiny(false);
-        setIsPushedDown(false);
-      }}
-      onPointerDown={() => {
-        setIsPushedDown(true);
-      }}
-    >
-      <mesh castShadow={true} receiveShadow={true}>
-        <cylinderGeometry args={[0.15, 0.15, 8]} />
-        <meshPhysicalMaterial
-          metalness={1}
-          roughness={0}
-          clearcoat={1}
-          clearcoatRoughness={0}
-          color="#fff"
-          reflectivity={1}
-          transparent={true}
-          opacity={canSetWaypoint ? 0.6 : 1}
-        />
-      </mesh>
-      <mesh
+    return (
+      <group
+        ref={pinRef}
         castShadow={true}
         receiveShadow={true}
-        rotation={[Math.PI, 0, 0]}
-        position={[0, -4.5, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          enableSetWaypoint();
+        }}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => {
+          setHovered(false);
+          setIsPushedDown(false);
+        }}
+        onPointerDown={() => {
+          setIsPushedDown(true);
+        }}
       >
-        <meshPhysicalMaterial
-          transparent={true}
-          opacity={canSetWaypoint ? 0.6 : 1}
-          reflectivity={1}
-          metalness={1}
-          roughness={0}
-          color={"#fff"}
-        />
-        <coneGeometry args={[0.15, 1, 8]} />
-      </mesh>
-      <mesh castShadow={true} receiveShadow={true} position={[0, 4, 0]}>
-        <sphereGeometry />
-        <meshPhysicalMaterial
-          transparent={true}
-          opacity={shiny ? 0.6 : canSetWaypoint ? 0.6 : 1}
-          reflectivity={0.8}
-          metalness={0.8}
-          roughness={0.2}
-          clearcoat={2}
-          color={color ?? "#be123c"}
-        />
-      </mesh>
-    </group>
-  );
-};
+        <mesh castShadow={true} receiveShadow={true}>
+          <cylinderGeometry args={[0.15, 0.15, 8]} />
+          <meshPhysicalMaterial
+            metalness={1}
+            roughness={0}
+            clearcoat={1}
+            clearcoatRoughness={0}
+            color="#fff"
+            reflectivity={1}
+            transparent={true}
+            opacity={hovered ? 0.8 : canSetWaypoint ? 0.6 : 1}
+          />
+        </mesh>
+        <mesh
+          castShadow={true}
+          receiveShadow={true}
+          rotation={[Math.PI, 0, 0]}
+          position={[0, -4.5, 0]}
+        >
+          <meshPhysicalMaterial
+            transparent={true}
+            opacity={hovered ? 0.8 : canSetWaypoint ? 0.6 : 1}
+            reflectivity={1}
+            metalness={1}
+            roughness={0}
+            color={"#fff"}
+          />
+          <coneGeometry args={[0.15, 1, 8]} />
+        </mesh>
+        <mesh castShadow={true} receiveShadow={true} position={[0, 4, 0]}>
+          <sphereGeometry />
+          <meshPhysicalMaterial
+            transparent={true}
+            opacity={hovered ? 0.8 : canSetWaypoint ? 0.6 : 1}
+            reflectivity={0.8}
+            metalness={0.8}
+            roughness={0.2}
+            clearcoat={2}
+            color={color ?? "#be123c"}
+          />
+        </mesh>
+      </group>
+    );
+  },
+);
 
 const SUN_POSITION: Vector3 = [-14, 20, -10];
 
-const Lights = ({ withBackground = true }: { withBackground: boolean }) => {
-  const simulateMarsLight = useDarkMode().isDarkMode ?? false;
-  const { scene } = useThree((state) => ({ scene: state.scene }));
+const Lights = memo(
+  ({ withBackground = true }: { withBackground: boolean }) => {
+    const simulateMarsLight = useDarkMode().isDarkMode ?? false;
+    const { scene } = useThree((state) => ({ scene: state.scene }));
 
-  const texture = useEnvironment({
-    files: ["px.jpg", "nx.jpg", "py.jpg", "ny.jpg", "pz.jpg", "nz.jpg"].map(
-      (s) =>
-        `textures/cube/${simulateMarsLight ? "milkyway" : "daylight"}/${s}`,
-    ),
-  });
+    const texture = useEnvironment({
+      files: ["px.jpg", "nx.jpg", "py.jpg", "ny.jpg", "pz.jpg", "nz.jpg"].map(
+        (s) =>
+          `textures/cube/${simulateMarsLight ? "milkyway" : "daylight"}/${s}`,
+      ),
+    });
 
-  useEffect(() => {
-    if (!scene) return;
-    const previousTexture = scene.background;
+    useEffect(() => {
+      if (!scene) return;
+      const previousTexture = scene.background;
 
-    if (withBackground) scene.background = texture;
-    scene.environment = texture;
-    scene.environmentIntensity = simulateMarsLight ? 10 : 1;
+      if (withBackground) scene.background = texture;
+      scene.environment = texture;
+      scene.environmentIntensity = simulateMarsLight ? 10 : 1;
 
-    return () => {
-      if (previousTexture) {
-        (previousTexture as Texture | CubeTexture).dispose();
-      }
-    };
-  }, [simulateMarsLight, texture, scene, withBackground]);
+      return () => {
+        if (previousTexture) {
+          (previousTexture as Texture | CubeTexture).dispose();
+        }
+      };
+    }, [simulateMarsLight, texture, scene, withBackground]);
 
-  return (
-    <directionalLight
-      color={"#fff"}
-      intensity={1}
-      castShadow={true}
-      position={SUN_POSITION}
-    />
-  );
-};
+    return (
+      <directionalLight
+        color={"#fff"}
+        intensity={1}
+        castShadow={true}
+        position={SUN_POSITION}
+      />
+    );
+  },
+);
 
 export const MapView = ({
   orientation,
@@ -201,12 +205,6 @@ export const MapView = ({
           minZoom={8}
           target={position}
         />
-        <GizmoHelper alignment="bottom-right" margin={[60, 60]}>
-          <GizmoViewport
-            axisColors={["#be123c", "#047857", "#0284c7"]}
-            labelColor="white"
-          />
-        </GizmoHelper>
         <OrthographicCamera
           makeDefault
           position={[0, 32, 0]}
