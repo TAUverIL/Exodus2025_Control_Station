@@ -5,6 +5,7 @@ import { Layout, Layouts } from "react-grid-layout";
 import { last, pickBy } from "lodash";
 import { Waypoint } from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
 import { Vector3 } from "three";
+import { v4 as uuidv4 } from "uuid";
 
 interface SSensorsDataStore {
   sensorsData: {
@@ -103,35 +104,100 @@ export const useRoverStatus = create<SRoverStatusStore>((set) => ({
     })),
 }));
 
+export interface ExtendedWaypoint extends Waypoint {
+  id: string;
+  name: string;
+}
+
 interface SWaypointStore {
-  waypoint: Waypoint;
-  setWaypoint: (position: Vector3) => void;
-  hover: Waypoint["position"] | null;
-  setHover: (position: Waypoint["position"] | null) => void;
+  waypoints: ExtendedWaypoint[];
+  activeWaypointId: string | null;
+  newWaypoint: {
+    name: string;
+    color: string;
+  } | null;
+  hover: Vector3 | null;
   canSetWaypoint: boolean;
+
+  // Waypoint management
+  addWaypoint: (position: Vector3) => void;
+  updateWaypoint: (id: string, updates: Partial<ExtendedWaypoint>) => void;
+  deleteWaypoint: (id: string) => void;
+  setActiveWaypointId: (id: string | null) => void;
+  setNewWaypoint: (waypoint: { name: string; color: string } | null) => void;
+
+  // Hover state
+  setHover: (position: Vector3 | null) => void;
+
+  // Waypoint placement mode
   enableSetWaypoint: () => void;
   disableSetWaypoint: () => void;
 }
 
 export const useWaypoints = create<SWaypointStore>((set) => ({
-  waypoint: {
-    color: "#be123c",
-    position: new Vector3(5, 5, 15),
+  waypoints: [
+    {
+      id: uuidv4(),
+      name: "Destination",
+      color: "#be123c",
+      position: new Vector3(5, 5, 15),
+    },
+  ],
+  activeWaypointId: null,
+  newWaypoint: null,
+  hover: null,
+  canSetWaypoint: false,
+
+  addWaypoint: (position: Vector3) => {
+    set((state) => {
+      if (!state.newWaypoint) return state;
+
+      const newWaypoint: ExtendedWaypoint = {
+        id: uuidv4(),
+        name: state.newWaypoint.name,
+        color: state.newWaypoint.color,
+        position,
+      };
+
+      return {
+        ...state,
+        waypoints: [...state.waypoints, newWaypoint],
+        newWaypoint: null,
+        canSetWaypoint: false,
+      };
+    });
   },
-  setWaypoint: (position: Vector3) => {
+
+  updateWaypoint: (id, updates) => {
     set((state) => ({
       ...state,
-      waypoint: {
-        ...state.waypoint,
-        position: position,
-      },
+      waypoints: state.waypoints.map((waypoint) =>
+        waypoint.id === id ? { ...waypoint, ...updates } : waypoint,
+      ),
     }));
   },
-  canSetWaypoint: false,
+
+  deleteWaypoint: (id) => {
+    set((state) => ({
+      ...state,
+      waypoints: state.waypoints.filter((waypoint) => waypoint.id !== id),
+      activeWaypointId:
+        state.activeWaypointId === id ? null : state.activeWaypointId,
+    }));
+  },
+
+  setActiveWaypointId: (id) => {
+    set({ activeWaypointId: id });
+  },
+
+  setNewWaypoint: (waypoint) => {
+    set({ newWaypoint: waypoint });
+  },
+
+  setHover: (hover) => set({ hover }),
+
   enableSetWaypoint: () => set({ canSetWaypoint: true }),
   disableSetWaypoint: () => set({ canSetWaypoint: false }),
-  hover: null,
-  setHover: (hover) => set({ hover }),
 }));
 
 interface SRelayBoardStore {

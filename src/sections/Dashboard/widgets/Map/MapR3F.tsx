@@ -1,17 +1,19 @@
-import { useFrame, useThree, Vector3 } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Triplet } from "@react-three/cannon";
-import { memo, RefObject, Suspense, useEffect, useRef, useState } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Billboard,
   CameraControls,
   Grid,
   OrbitControls,
   OrthographicCamera,
   PerspectiveCamera,
+  Text,
   useEnvironment,
   View,
 } from "@react-three/drei";
 import * as THREE from "three";
-import { CubeTexture, Object3D, Texture } from "three";
+import { CubeTexture, Object3D, Texture, Vector3 } from "three";
 import { Ground } from "@/sections/Dashboard/widgets/Map/Ground.tsx";
 import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
@@ -19,7 +21,8 @@ import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { RoverModel } from "@/sections/Dashboard/widgets/Map/RoverModel.tsx";
 import { useSpring } from "@react-spring/three";
-import { useWaypoints } from "@/lib/store.ts";
+import { ExtendedWaypoint, useWaypoints } from "@/lib/store.ts";
+import { getContrastingColor } from "@uiw/color-convert";
 
 type Orientation = {
   pitch: number;
@@ -36,49 +39,71 @@ export type Waypoint = {
 
 const Pin = memo(
   ({
+    id,
     position: { x, y, z },
     color,
+    name,
     pinRef,
-  }: Waypoint & { pinRef: RefObject<Object3D | null> }) => {
+  }: ExtendedWaypoint & { pinRef: (instance: Object3D | null) => void }) => {
+    const internalRef = useRef<Object3D | null>(null);
     const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
     const enableSetWaypoint = useWaypoints((state) => state.enableSetWaypoint);
+    const activeWaypointId = useWaypoints((state) => state.activeWaypointId);
+    const setActiveWaypointId = useWaypoints(
+      (state) => state.setActiveWaypointId,
+    );
     const [hovered, setHovered] = useState(false);
     const [isPushedDown, setIsPushedDown] = useState(false);
+    const isActive = activeWaypointId === id;
+
+    const portal = useRef<HTMLElement>(null);
+    useEffect(() => {
+      const portalElement = document.getElementById("root");
+      if (portalElement) {
+        portal.current = portalElement;
+      }
+    }, []);
 
     useEffect(() => {
       setIsPushedDown(false);
     }, [canSetWaypoint]);
 
-    const { springX, springY, springZ, springLift, springPushDown } = useSpring(
-      {
-        springX: x,
-        springY: y,
-        springZ: z,
-        springLift: canSetWaypoint ? 5 : 0,
-        springPushDown: isPushedDown ? -0.5 : 0,
-        config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
-      },
-    );
+    // Set up ref forwarding
+    useEffect(() => {
+      if (internalRef.current) {
+        pinRef(internalRef.current);
+      }
+
+      return () => pinRef(null);
+    }, [pinRef]);
+
+    const { springY, springLift, springPushDown } = useSpring({
+      springY: y,
+      springLift: canSetWaypoint && isActive ? 5 : 0,
+      springPushDown: isPushedDown ? -0.5 : 0,
+      config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
+    });
 
     useFrame(() => {
-      if (pinRef.current) {
+      if (internalRef.current) {
         const pos = new THREE.Vector3(
-          springX.get(),
+          x,
           springY.get() + springLift.get() + springPushDown.get(),
-          springZ.get(),
+          z,
         );
-        pinRef.current.position.copy(pos);
+        internalRef.current.position.copy(pos);
       }
     });
 
     return (
       <group
-        ref={pinRef}
+        ref={internalRef}
         castShadow={true}
         receiveShadow={true}
         onClick={(e) => {
           e.stopPropagation();
           enableSetWaypoint();
+          setActiveWaypointId(id);
         }}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => {
@@ -87,6 +112,9 @@ const Pin = memo(
         }}
         onPointerDown={() => {
           setIsPushedDown(true);
+        }}
+        onPointerUp={() => {
+          setIsPushedDown(false);
         }}
       >
         <mesh castShadow={true} receiveShadow={true}>
@@ -99,7 +127,7 @@ const Pin = memo(
             color="#fff"
             reflectivity={1}
             transparent={true}
-            opacity={hovered ? 0.8 : canSetWaypoint ? 0.6 : 1}
+            opacity={hovered ? 0.8 : isActive && canSetWaypoint ? 0.6 : 1}
           />
         </mesh>
         <mesh
@@ -110,7 +138,7 @@ const Pin = memo(
         >
           <meshPhysicalMaterial
             transparent={true}
-            opacity={hovered ? 0.8 : canSetWaypoint ? 0.6 : 1}
+            opacity={hovered ? 0.8 : isActive && canSetWaypoint ? 0.6 : 1}
             reflectivity={1}
             metalness={1}
             roughness={0}
@@ -122,7 +150,7 @@ const Pin = memo(
           <sphereGeometry />
           <meshPhysicalMaterial
             transparent={true}
-            opacity={hovered ? 0.8 : canSetWaypoint ? 0.6 : 1}
+            opacity={hovered ? 0.8 : isActive && canSetWaypoint ? 0.6 : 1}
             reflectivity={0.8}
             metalness={0.8}
             roughness={0.2}
@@ -130,12 +158,134 @@ const Pin = memo(
             color={color ?? "#be123c"}
           />
         </mesh>
+
+        <Billboard
+          position={[0, 6, 0]}
+          follow={true}
+          lockX={false}
+          lockY={false}
+          lockZ={false}
+        >
+          <Text
+            color={color ?? "#be123c"}
+            fillOpacity={isActive && canSetWaypoint ? 0.6 : 1}
+            font={"/fonts/SpaceGrotesk-Bold.ttf"}
+            outlineColor={getContrastingColor(color ?? "#be123c")}
+            outlineWidth={0.08}
+            outlineOpacity={isActive && canSetWaypoint ? 0.4 : 0.8}
+          >
+            {name}
+          </Text>
+        </Billboard>
       </group>
     );
   },
 );
 
-const SUN_POSITION: Vector3 = [-14, 20, -10];
+// Temporary Pin for hover state
+const HoverPin = memo(
+  ({
+    position,
+    pinRef,
+  }: {
+    position: THREE.Vector3;
+    pinRef: (instance: Object3D | null) => void;
+  }) => {
+    const internalRef = useRef<Object3D | null>(null);
+    const { x, y, z } = position;
+
+    useEffect(() => {
+      if (internalRef.current) {
+        pinRef(internalRef.current);
+      }
+
+      return () => {
+        pinRef(null);
+      };
+    }, [pinRef]);
+
+    useFrame(() => {
+      if (internalRef.current) {
+        internalRef.current.position.set(x, y + 5, z);
+      }
+    });
+
+    const activeWaypointId = useWaypoints((state) => state.activeWaypointId);
+    const waypoints = useWaypoints((state) => state.waypoints);
+    const activeWaypoint = useMemo(
+      () => waypoints.find((wp) => wp.id === activeWaypointId),
+      [activeWaypointId, waypoints],
+    );
+
+    return (
+      <group ref={internalRef} castShadow={true} receiveShadow={true}>
+        <mesh castShadow={true} receiveShadow={true}>
+          <cylinderGeometry args={[0.15, 0.15, 8]} />
+          <meshPhysicalMaterial
+            metalness={1}
+            roughness={0}
+            clearcoat={1}
+            clearcoatRoughness={0}
+            color="#fff"
+            reflectivity={1}
+            transparent={true}
+          />
+        </mesh>
+        <mesh
+          castShadow={true}
+          receiveShadow={true}
+          rotation={[Math.PI, 0, 0]}
+          position={[0, -4.5, 0]}
+        >
+          <meshPhysicalMaterial
+            transparent={true}
+            reflectivity={1}
+            metalness={1}
+            roughness={0}
+            color={"#fff"}
+          />
+          <coneGeometry args={[0.15, 1, 8]} />
+        </mesh>
+        <mesh castShadow={true} receiveShadow={true} position={[0, 4, 0]}>
+          <sphereGeometry />
+          <meshPhysicalMaterial
+            transparent={true}
+            reflectivity={0.8}
+            metalness={0.8}
+            roughness={0.2}
+            clearcoat={2}
+            color={
+              activeWaypoint?.color ??
+              useWaypoints.getState().newWaypoint?.color ??
+              "#be123c"
+            }
+          />
+        </mesh>
+        <Billboard
+          position={[0, 6, 0]}
+          follow={true}
+          lockX={false}
+          lockY={false}
+          lockZ={false}
+        >
+          <Text
+            color={activeWaypoint?.color}
+            font={"/fonts/SpaceGrotesk-Bold.ttf"}
+            outlineColor={getContrastingColor(
+              activeWaypoint?.color ?? "#be123c",
+            )}
+            outlineWidth={0.08}
+            outlineOpacity={0.8}
+          >
+            {activeWaypoint?.name}
+          </Text>
+        </Billboard>
+      </group>
+    );
+  },
+);
+
+const SUN_POSITION = new Vector3(-14, 20, -10);
 
 const Lights = memo(
   ({ withBackground = true }: { withBackground: boolean }) => {
@@ -185,8 +335,24 @@ export const MapView = ({
   const groundRef = useRef<GLTFReferenceType | null>(null);
   const roverRef = useRef<THREE.Object3D | null>(null);
   const simulateMarsLight = useDarkMode().isDarkMode;
-  const pinRef = useRef<THREE.Object3D | null>(null);
-  const { canSetWaypoint, waypoint, hover } = useWaypoints();
+  const hoverPinRef = useRef<THREE.Object3D | null>(null);
+  const pinRefs = useRef<Map<string, Object3D | null>>(new Map());
+
+  const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
+  const waypoints = useWaypoints((state) => state.waypoints);
+  const hover = useWaypoints((state) => state.hover);
+
+  const handlePinRef = (id: string) => (ref: Object3D | null) => {
+    if (ref) {
+      pinRefs.current.set(id, ref);
+    } else {
+      pinRefs.current.delete(id);
+    }
+  };
+
+  const handleHoverPinRef = (ref: Object3D | null) => {
+    hoverPinRef.current = ref;
+  };
 
   return (
     <View
@@ -211,6 +377,7 @@ export const MapView = ({
           zoom={10}
           args={[]}
         />
+
         <Suspense fallback={<Loader />}>
           <RoverModel
             groundRef={groundRef}
@@ -223,13 +390,7 @@ export const MapView = ({
         <Suspense fallback={<Loader />}>
           <Ground groundRef={groundRef} enableClick={canSetWaypoint} />
         </Suspense>
-        <Suspense fallback={<Loader />}>
-          <Pin
-            pinRef={pinRef}
-            position={hover ?? waypoint.position}
-            color={waypoint.color}
-          />
-        </Suspense>
+
         <Grid
           infiniteGrid
           sectionColor={simulateMarsLight ? "#666" : "#555"}
@@ -237,6 +398,19 @@ export const MapView = ({
           cellSize={4}
           fadeDistance={1200}
         />
+        <Suspense fallback={<Loader />}>
+          {waypoints.map((waypoint) => (
+            <Pin
+              key={waypoint.id}
+              {...waypoint}
+              pinRef={handlePinRef(waypoint.id)}
+            />
+          ))}
+
+          {canSetWaypoint && hover && (
+            <HoverPin position={hover} pinRef={handleHoverPinRef} />
+          )}
+        </Suspense>
       </Suspense>
     </View>
   );
@@ -251,8 +425,16 @@ export const OrientationView = ({
 }) => {
   const groundRef = useRef<GLTFReferenceType | null>(null);
   const roverRef = useRef<THREE.Object3D | null>(null);
-  const waypoint = useWaypoints((state) => state.waypoint);
-  const pinRef = useRef<THREE.Object3D | null>(null);
+  const pinRefs = useRef<Map<string, Object3D | null>>(new Map());
+  const waypoints = useWaypoints((state) => state.waypoints);
+
+  const handlePinRef = (id: string) => (ref: Object3D | null) => {
+    if (ref) {
+      pinRefs.current.set(id, ref);
+    } else {
+      pinRefs.current.delete(id);
+    }
+  };
 
   return (
     <View
@@ -289,7 +471,13 @@ export const OrientationView = ({
           <Ground enableClick={false} groundRef={groundRef} />
         </Suspense>
         <Suspense fallback={<Loader />}>
-          <Pin pinRef={pinRef} {...waypoint} />
+          {waypoints.map((waypoint) => (
+            <Pin
+              key={waypoint.id}
+              {...waypoint}
+              pinRef={handlePinRef(waypoint.id)}
+            />
+          ))}
         </Suspense>
       </Suspense>
     </View>

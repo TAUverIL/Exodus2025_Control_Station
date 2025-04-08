@@ -37,11 +37,34 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
     const intersects = intersect(e, groundRef);
     if (intersects.length > 0 && e.delta < 2) {
       const point = intersects[0].point;
-      useWaypoints.getState().setWaypoint(point);
-      useWaypoints.getState().disableSetWaypoint();
-      useWaypoints.getState().setHover(null);
-      toast.success("Waypoint set", {
-        description: `Waypoint set at ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+      const waypointStore = useWaypoints.getState();
+
+      const activeWaypoint = waypointStore.activeWaypointId;
+
+      // Add the new waypoint at the clicked position
+      if (activeWaypoint) {
+        waypointStore.updateWaypoint(activeWaypoint, {
+          position: point,
+        });
+        waypointStore.disableSetWaypoint();
+        waypointStore.setHover(null);
+        waypointStore.setActiveWaypointId(null);
+        toast.success(
+          `Waypoint "${waypointStore.waypoints.find((wp) => wp.id === activeWaypoint)?.name || "Unknown"}" moved`,
+          {
+            description: `Position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+          },
+        );
+        return;
+      }
+
+      waypointStore.addWaypoint(point);
+      waypointStore.disableSetWaypoint();
+      waypointStore.setHover(null);
+
+      const newWaypoint = waypointStore.newWaypoint;
+      toast.success(`Waypoint "${newWaypoint?.name || "Unknown"}" set`, {
+        description: `Position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
       });
     }
   };

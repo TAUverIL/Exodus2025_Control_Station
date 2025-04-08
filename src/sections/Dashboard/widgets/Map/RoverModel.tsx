@@ -7,7 +7,6 @@ import { Triplet } from "@react-three/cannon";
 import { useSpring } from "@react-spring/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Gltf } from "@react-three/drei";
-import { useWaypoints } from "@/lib/store.ts";
 
 interface RoverProps {
   pitch: number;
@@ -61,8 +60,6 @@ export const RoverModel = memo(
 
     const [roverMapPosition, setRoverMapPosition] = useState(position);
 
-    const waypoint = useWaypoints.getState().waypoint.position;
-
     const { springPitch, springYaw, springRoll, springX, springY, springZ } =
       useSpring({
         springPitch: pitch,
@@ -92,7 +89,7 @@ export const RoverModel = memo(
       } else {
         setRoverMapPosition(position);
       }
-    }, [groundRef, position, waypoint, raycaster]);
+    }, [groundRef, position, raycaster]);
 
     useFrame(() => {
       if (boxRef.current) {
