@@ -5,6 +5,7 @@ import {
   Billboard,
   CameraControls,
   Grid,
+  Line,
   OrbitControls,
   OrthographicCamera,
   PerspectiveCamera,
@@ -21,8 +22,15 @@ import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { RoverModel } from "@/sections/Dashboard/widgets/Map/RoverModel.tsx";
 import { useSpring } from "@react-spring/three";
-import { ExtendedWaypoint, useWaypoints } from "@/lib/store.ts";
+import {
+  ExtendedWaypoint,
+  Path,
+  TPathSegment,
+  useWaypoints,
+} from "@/lib/store.ts";
 import { getContrastingColor } from "@uiw/color-convert";
+import { toast } from "sonner";
+import { ThreeEvent } from "@react-three/fiber/dist/declarations/src/core/events";
 
 type Orientation = {
   pitch: number;
@@ -52,9 +60,24 @@ const Pin = memo(
     const setActiveWaypointId = useWaypoints(
       (state) => state.setActiveWaypointId,
     );
+    const pathCreationMode = useWaypoints((state) => state.pathCreationMode);
+    const pathWaypointSelection = useWaypoints(
+      (state) => state.pathWaypointSelection,
+    );
+    const setPathStartWaypoint = useWaypoints(
+      (state) => state.setPathStartWaypoint,
+    );
+    const setPathEndWaypoint = useWaypoints(
+      (state) => state.setPathEndWaypoint,
+    );
+    const addPathSegment = useWaypoints((state) => state.addPathSegment);
+    const activePath = useWaypoints((state) => state.activePath);
+
     const [hovered, setHovered] = useState(false);
     const [isPushedDown, setIsPushedDown] = useState(false);
     const isActive = activeWaypointId === id;
+    const isPathStart = pathWaypointSelection.startWaypointId === id;
+    const isInPathMode = pathCreationMode && activePath !== null;
 
     const portal = useRef<HTMLElement>(null);
     useEffect(() => {
@@ -77,9 +100,43 @@ const Pin = memo(
       return () => pinRef(null);
     }, [pinRef]);
 
+    // Handle pin click behavior - different for path mode vs waypoint mode
+    const handlePinClick = (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+
+      if (pathCreationMode && activePath) {
+        // We're in path creation mode
+        if (pathWaypointSelection.startWaypointId === null) {
+          // First pin in the path - start the path
+          setPathStartWaypoint(id);
+          // Also set as the current endpoint
+          setPathEndWaypoint(id);
+        } else if (pathWaypointSelection.endWaypointId === id) {
+          // Clicked the current endpoint again - this completes the path
+          useWaypoints.getState().disablePathCreation();
+          toast.success(`Path "${activePath.name}" created successfully`);
+        } else {
+          // Continue the path - add a segment from last waypoint to this one
+          const lastWaypointId = pathWaypointSelection.endWaypointId;
+          // Add segment and update the current endpoint
+          if (lastWaypointId) {
+            addPathSegment(lastWaypointId, id);
+            setPathEndWaypoint(id);
+          }
+        }
+      } else {
+        // Normal waypoint mode
+        enableSetWaypoint();
+        setActiveWaypointId(id);
+      }
+    };
+
     const { springY, springLift, springPushDown } = useSpring({
       springY: y,
-      springLift: canSetWaypoint && isActive ? 5 : 0,
+      springLift:
+        (canSetWaypoint && isActive) || (pathCreationMode && isPathStart)
+          ? 5
+          : 0,
       springPushDown: isPushedDown ? -0.5 : 0,
       config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
     });
@@ -95,16 +152,35 @@ const Pin = memo(
       }
     });
 
+    // Determine pin visual state
+    const isHighlighted = isPathStart || (isInPathMode && hovered);
+    const pinColor = color ?? "#be123c";
+    const highlightColor = activePath?.color || pinColor;
+
+    // Get all paths that include this waypoint
+    const paths = useWaypoints((state) => state.paths);
+    const waypointPaths = useMemo(() => {
+      // Find all paths that include this waypoint as either start or end of a segment
+      return paths.flatMap((path) => {
+        const segments = path.segments.filter(
+          (segment) =>
+            segment.startWaypointId === id || segment.endWaypointId === id,
+        );
+
+        if (segments.length === 0) return [];
+
+        // Return path info with segment indices
+        const indices = segments.map((_, index) => index + 1);
+        return [{ path, indices }];
+      });
+    }, [paths, id]);
+
     return (
       <group
         ref={internalRef}
         castShadow={true}
         receiveShadow={true}
-        onClick={(e) => {
-          e.stopPropagation();
-          enableSetWaypoint();
-          setActiveWaypointId(id);
-        }}
+        onClick={handlePinClick}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => {
           setHovered(false);
@@ -127,7 +203,13 @@ const Pin = memo(
             color="#fff"
             reflectivity={1}
             transparent={true}
-            opacity={hovered ? 0.8 : isActive && canSetWaypoint ? 0.6 : 1}
+            opacity={
+              hovered
+                ? 0.8
+                : (isActive && canSetWaypoint) || isHighlighted
+                  ? 0.6
+                  : 1
+            }
           />
         </mesh>
         <mesh
@@ -138,7 +220,13 @@ const Pin = memo(
         >
           <meshPhysicalMaterial
             transparent={true}
-            opacity={hovered ? 0.8 : isActive && canSetWaypoint ? 0.6 : 1}
+            opacity={
+              hovered
+                ? 0.8
+                : (isActive && canSetWaypoint) || isHighlighted
+                  ? 0.6
+                  : 1
+            }
             reflectivity={1}
             metalness={1}
             roughness={0}
@@ -150,12 +238,18 @@ const Pin = memo(
           <sphereGeometry />
           <meshPhysicalMaterial
             transparent={true}
-            opacity={hovered ? 0.8 : isActive && canSetWaypoint ? 0.6 : 1}
+            opacity={
+              hovered
+                ? 0.8
+                : (isActive && canSetWaypoint) || isHighlighted
+                  ? 0.6
+                  : 1
+            }
             reflectivity={0.8}
             metalness={0.8}
             roughness={0.2}
             clearcoat={2}
-            color={color ?? "#be123c"}
+            color={isHighlighted ? highlightColor : pinColor}
           />
         </mesh>
 
@@ -167,14 +261,28 @@ const Pin = memo(
           lockZ={false}
         >
           <Text
-            color={color ?? "#be123c"}
-            fillOpacity={isActive && canSetWaypoint ? 0.6 : 1}
+            color={isHighlighted ? highlightColor : pinColor}
+            fillOpacity={
+              (isActive && canSetWaypoint) || isHighlighted ? 0.6 : 1
+            }
             font={"/fonts/SpaceGrotesk-Bold.ttf"}
-            outlineColor={getContrastingColor(color ?? "#be123c")}
+            outlineColor={getContrastingColor(
+              isHighlighted ? highlightColor : pinColor,
+            )}
             outlineWidth={0.08}
-            outlineOpacity={isActive && canSetWaypoint ? 0.4 : 0.8}
+            outlineOpacity={
+              (isActive && canSetWaypoint) || isHighlighted ? 0.4 : 0.8
+            }
           >
             {name}
+            {waypointPaths.length > 0 &&
+              "\n" +
+                waypointPaths
+                  .map(
+                    ({ path, indices }) =>
+                      `(${path.name} ${indices.join(",")})`,
+                  )
+                  .join(" ")}
           </Text>
         </Billboard>
       </group>
@@ -285,6 +393,104 @@ const HoverPin = memo(
   },
 );
 
+// Path Segment component
+const PathSegment = memo(
+  ({
+    segment,
+    waypoints,
+  }: {
+    segment: TPathSegment;
+    waypoints: ExtendedWaypoint[];
+  }) => {
+    const startWaypoint = waypoints.find(
+      (w) => w.id === segment.startWaypointId,
+    );
+    const endWaypoint = waypoints.find((w) => w.id === segment.endWaypointId);
+
+    if (!startWaypoint || !endWaypoint) return null;
+
+    // Create lifted positions for the points (elevated above ground)
+    const startPoint = new THREE.Vector3().copy(startWaypoint.position);
+    const endPoint = new THREE.Vector3().copy(endWaypoint.position);
+
+    // Lift the points to match the pin spheres (at y + 4)
+    startPoint.y += 4;
+    endPoint.y += 4;
+
+    // Create midpoint for arcing the path
+    const midPoint = new THREE.Vector3().lerpVectors(startPoint, endPoint, 0.5);
+    const dist = startPoint.distanceTo(endPoint);
+    midPoint.y += dist * 0.2; // Arc height based on distance
+
+    // Create curve with control points for arc
+    const curve = new THREE.QuadraticBezierCurve3(
+      startPoint,
+      midPoint,
+      endPoint,
+    );
+
+    // Generate points along the curve
+    const points = curve.getPoints(10);
+
+    // Create arrow point (for direction indication)
+    const dirVector = new THREE.Vector3()
+      .subVectors(endPoint, midPoint)
+      .normalize();
+    const arrowBase = new THREE.Vector3().lerpVectors(midPoint, endPoint, 0.7);
+
+    // Points for small arrow
+    const arrowLength = 1;
+    const arrowWidth = 0.5;
+
+    // Create perpendicular vector for arrow wings
+    const up = new THREE.Vector3(0, 1, 0);
+    const perpVector = new THREE.Vector3()
+      .crossVectors(dirVector, up)
+      .normalize()
+      .multiplyScalar(arrowWidth);
+
+    // Points for arrow shape
+    const arrowTip = new THREE.Vector3()
+      .copy(arrowBase)
+      .add(dirVector.clone().multiplyScalar(arrowLength));
+    const arrowLeft = new THREE.Vector3().copy(arrowBase).add(perpVector);
+    const arrowRight = new THREE.Vector3().copy(arrowBase).sub(perpVector);
+
+    const color = segment.color || "#4287f5";
+
+    return (
+      <group>
+        {/* Main line */}
+        <Line points={points} color={color} lineWidth={2} dashed={false} />
+
+        {/* Arrow to indicate direction */}
+        <Line
+          points={[arrowTip, arrowLeft, arrowBase, arrowRight, arrowTip]}
+          color={color}
+          lineWidth={2}
+        />
+      </group>
+    );
+  },
+);
+
+// Path component to render all segments in a path
+const PathVisualization = memo(
+  ({ path, waypoints }: { path: Path; waypoints: ExtendedWaypoint[] }) => {
+    return (
+      <group>
+        {path.segments.map((segment) => (
+          <PathSegment
+            key={segment.id}
+            segment={segment}
+            waypoints={waypoints}
+          />
+        ))}
+      </group>
+    );
+  },
+);
+
 const SUN_POSITION = new Vector3(-14, 20, -10);
 
 const Lights = memo(
@@ -347,6 +553,11 @@ export const MapView = ({
   const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
   const waypoints = useWaypoints((state) => state.waypoints);
   const hover = useWaypoints((state) => state.hover);
+  const paths = useWaypoints((state) => state.paths);
+  const pathCreationMode = useWaypoints((state) => state.pathCreationMode);
+  const pathWaypointSelection = useWaypoints(
+    (state) => state.pathWaypointSelection,
+  );
 
   const handlePinRef = (id: string) => (ref: Object3D | null) => {
     if (ref) {
@@ -359,6 +570,53 @@ export const MapView = ({
   const handleHoverPinRef = (ref: Object3D | null) => {
     hoverPinRef.current = ref;
   };
+
+  // If in path creation mode with an endpoint selected, show a temporary path line to hover position
+  const tempPathLine = useMemo(() => {
+    if (!pathCreationMode || !pathWaypointSelection.endWaypointId || !hover) {
+      return null;
+    }
+
+    const endWaypoint = waypoints.find(
+      (w) => w.id === pathWaypointSelection.endWaypointId,
+    );
+    if (!endWaypoint) return null;
+
+    // Create temporary path points similar to the PathSegment component
+    const startPoint = new THREE.Vector3().copy(endWaypoint.position);
+    startPoint.y += 4; // Match the pin sphere height
+
+    const endPoint = new THREE.Vector3().copy(hover);
+    endPoint.y += 4;
+
+    const midPoint = new THREE.Vector3().lerpVectors(startPoint, endPoint, 0.5);
+    const dist = startPoint.distanceTo(endPoint);
+    midPoint.y += dist * 0.2;
+
+    const curve = new THREE.QuadraticBezierCurve3(
+      startPoint,
+      midPoint,
+      endPoint,
+    );
+    const points = curve.getPoints(10);
+
+    // Get the active path color
+    const activePath = useWaypoints.getState().activePath;
+    const pathColor = activePath?.color || "#4287f5";
+
+    return (
+      <Line
+        points={points}
+        color={pathColor}
+        lineWidth={2}
+        dashed={true}
+        dashSize={1}
+        dashScale={1}
+        opacity={0.5}
+        transparent={true}
+      />
+    );
+  }, [pathCreationMode, pathWaypointSelection.endWaypointId, hover, waypoints]);
 
   return (
     <View
@@ -394,7 +652,10 @@ export const MapView = ({
           />
         </Suspense>
         <Suspense fallback={<Loader />}>
-          <Ground groundRef={groundRef} enableClick={canSetWaypoint} />
+          <Ground
+            groundRef={groundRef}
+            enableClick={canSetWaypoint || pathCreationMode}
+          />
         </Suspense>
 
         <Grid
@@ -405,6 +666,19 @@ export const MapView = ({
           fadeDistance={1200}
         />
         <Suspense fallback={<Loader />}>
+          {/* Render all path visualizations */}
+          {paths.map((path) => (
+            <PathVisualization
+              key={path.id}
+              path={path}
+              waypoints={waypoints}
+            />
+          ))}
+
+          {/* Temporary path line when creating a new path */}
+          {tempPathLine}
+
+          {/* All waypoint pins */}
           {waypoints.map((waypoint) => (
             <Pin
               key={waypoint.id}
@@ -413,6 +687,7 @@ export const MapView = ({
             />
           ))}
 
+          {/* Hover pin for waypoint creation */}
           {canSetWaypoint && hover && (
             <HoverPin position={hover} pinRef={handleHoverPinRef} />
           )}
@@ -433,6 +708,7 @@ export const OrientationView = ({
   const roverRef = useRef<THREE.Object3D | null>(null);
   const pinRefs = useRef<Map<string, Object3D | null>>(new Map());
   const waypoints = useWaypoints((state) => state.waypoints);
+  const paths = useWaypoints((state) => state.paths);
 
   const handlePinRef = (id: string) => (ref: Object3D | null) => {
     if (ref) {
@@ -477,6 +753,15 @@ export const OrientationView = ({
           <Ground enableClick={false} groundRef={groundRef} />
         </Suspense>
         <Suspense fallback={<Loader />}>
+          {/* Render all path visualizations */}
+          {paths.map((path) => (
+            <PathVisualization
+              key={path.id}
+              path={path}
+              waypoints={waypoints}
+            />
+          ))}
+
           {waypoints.map((waypoint) => (
             <Pin
               key={waypoint.id}
