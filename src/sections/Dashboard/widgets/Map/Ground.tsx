@@ -39,20 +39,33 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
       const point = intersects[0].point;
       const waypointStore = useWaypoints.getState();
 
-      const activeWaypoint = waypointStore.activeWaypointId;
+      const activeWaypointId = waypointStore.activeWaypointId;
 
       // Add the new waypoint at the clicked position
-      if (activeWaypoint) {
-        waypointStore.updateWaypoint(activeWaypoint, {
+      if (activeWaypointId) {
+        const activeWaypoint = waypointStore.waypoints.find(
+          (wp) => wp.id === activeWaypointId,
+        );
+        waypointStore.updateWaypoint(activeWaypointId, {
           position: point,
         });
         waypointStore.disableSetWaypoint();
         waypointStore.setHover(null);
         waypointStore.setActiveWaypointId(null);
         toast.success(
-          `Waypoint "${waypointStore.waypoints.find((wp) => wp.id === activeWaypoint)?.name || "Unknown"}" moved`,
+          () => (
+            <>
+              <span>
+                Waypoint{" "}
+                <span style={{ color: activeWaypoint?.color }}>
+                  "{activeWaypoint?.name || "Unknown"}"
+                </span>{" "}
+                moved
+              </span>
+            </>
+          ),
           {
-            description: `Position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+            description: `New position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
           },
         );
         return;
@@ -63,9 +76,22 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
       waypointStore.setHover(null);
 
       const newWaypoint = waypointStore.newWaypoint;
-      toast.success(`Waypoint "${newWaypoint?.name || "Unknown"}" set`, {
-        description: `Position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
-      });
+      toast.success(
+        () => (
+          <>
+            <span>
+              Waypoint{" "}
+              <span style={{ color: newWaypoint?.color }}>
+                "{newWaypoint?.name || "Unknown"}"
+              </span>{" "}
+              set
+            </span>
+          </>
+        ),
+        {
+          description: `Position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+        },
+      );
     }
   };
 
