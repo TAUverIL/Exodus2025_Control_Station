@@ -4,8 +4,7 @@ import Dashboard from "@/sections/Dashboard";
 import { Toaster } from "@/components/ui/sonner";
 import { StarsBackground } from "@/components/ui/stars-background.tsx";
 import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
-import { Canvas } from "@react-three/fiber";
-import { AdaptiveEvents, Preload, View } from "@react-three/drei";
+import { GlobalCanvas } from "@/components/3D/GlobalCanvas.tsx";
 
 function App() {
   const { isDarkMode } = useDarkMode();
@@ -28,22 +27,7 @@ function App() {
       <Dashboard />
       <Footer />
       <Toaster offset={{ bottom: 40, right: 8 }} />
-      <Canvas
-        shadows
-        style={{
-          position: "fixed",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          overflow: "hidden",
-        }}
-        eventSource={document.getElementById("root")!}
-      >
-        <View.Port />
-        <Preload all />
-        <AdaptiveEvents />
-      </Canvas>
+      <GlobalCanvas />
     </main>
   );
 }
