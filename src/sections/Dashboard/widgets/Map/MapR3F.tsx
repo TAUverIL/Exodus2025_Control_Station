@@ -320,6 +320,12 @@ const Lights = memo(
         intensity={1}
         castShadow={true}
         position={SUN_POSITION}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-top={50}
+        shadow-camera-bottom={-50}
+        shadow-camera-left={-50}
+        shadow-camera-right={50}
       />
     );
   },

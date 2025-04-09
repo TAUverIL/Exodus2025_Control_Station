@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { StarsBackground } from "@/components/ui/stars-background.tsx";
 import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 import { Canvas } from "@react-three/fiber";
-import { Preload, View } from "@react-three/drei";
+import { AdaptiveEvents, Preload, View } from "@react-three/drei";
 
 function App() {
   const { isDarkMode } = useDarkMode();
@@ -27,7 +27,7 @@ function App() {
       <Header />
       <Dashboard />
       <Footer />
-      <Toaster offset={8} />
+      <Toaster offset={{ bottom: 40, right: 8 }} />
       <Canvas
         shadows
         style={{
@@ -42,6 +42,7 @@ function App() {
       >
         <View.Port />
         <Preload all />
+        <AdaptiveEvents />
       </Canvas>
     </main>
   );
