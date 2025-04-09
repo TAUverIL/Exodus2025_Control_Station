@@ -17,6 +17,13 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const raycaster = useMemo(() => new Raycaster(), []);
   const planeRef = useRef<Mesh>(null);
 
+  const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
+  const pathCreationMode = useWaypoints((state) => state.pathCreationMode);
+  const pathStartWaypointId = useWaypoints(
+    (state) => state.pathWaypointSelection.startWaypointId,
+  );
+  const setHover = useWaypoints((state) => state.setHover);
+
   const intersect = (
     e: ThreeEvent<PointerEvent>,
     ref: RefObject<GLTFReferenceType | Mesh>,
@@ -33,25 +40,33 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
     return [];
   };
 
+  const activeWaypointId = useWaypoints((state) => state.activeWaypointId);
+  const waypoints = useWaypoints((state) => state.waypoints);
+  const updateWaypoint = useWaypoints((state) => state.updateWaypoint);
+  const disableSetWaypoint = useWaypoints((state) => state.disableSetWaypoint);
+  const setActiveWaypointId = useWaypoints(
+    (state) => state.setActiveWaypointId,
+  );
+  const addWaypoint = useWaypoints((state) => state.addWaypoint);
+  const newWaypoint = useWaypoints((state) => state.newWaypoint);
+
   const handleClick = (e: ThreeEvent<PointerEvent>) => {
     const intersects = intersect(e, groundRef);
     if (intersects.length > 0 && e.delta < 2) {
       const point = intersects[0].point;
-      const waypointStore = useWaypoints.getState();
 
-      const activeWaypointId = waypointStore.activeWaypointId;
+      if (pathCreationMode) return;
 
-      // Add the new waypoint at the clicked position
       if (activeWaypointId) {
-        const activeWaypoint = waypointStore.waypoints.find(
+        const activeWaypoint = waypoints.find(
           (wp) => wp.id === activeWaypointId,
         );
-        waypointStore.updateWaypoint(activeWaypointId, {
+        updateWaypoint(activeWaypointId, {
           position: point,
         });
-        waypointStore.disableSetWaypoint();
-        waypointStore.setHover(null);
-        waypointStore.setActiveWaypointId(null);
+        disableSetWaypoint();
+        setHover(null);
+        setActiveWaypointId(null);
         toast.success(
           () => (
             <>
@@ -71,11 +86,10 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
         return;
       }
 
-      waypointStore.addWaypoint(point);
-      waypointStore.disableSetWaypoint();
-      waypointStore.setHover(null);
+      addWaypoint(point);
+      disableSetWaypoint();
+      setHover(null);
 
-      const newWaypoint = waypointStore.newWaypoint;
       toast.success(
         () => (
           <>
@@ -98,7 +112,9 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const handleHover = (e: ThreeEvent<PointerEvent>) => {
     const intersects = intersect(e, planeRef);
     if (intersects.length > 0) {
-      useWaypoints.getState().setHover(intersects[0].point);
+      if (canSetWaypoint || (pathCreationMode && pathStartWaypointId)) {
+        setHover(intersects[0].point);
+      }
     }
   };
 

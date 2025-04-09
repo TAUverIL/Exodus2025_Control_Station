@@ -1,4 +1,5 @@
 import { STATUS } from "@/lib/constants.ts";
+import { Triplet } from "@react-three/cannon";
 
 export type Status = keyof typeof STATUS;
 
@@ -12,3 +13,11 @@ export type PanelLayouts = {
     sizing: Sizing;
   };
 };
+
+export type Orientation = {
+  pitch: number;
+  yaw: number;
+  roll: number;
+};
+
+export type Position = Triplet;

@@ -7,7 +7,7 @@ import CurrentPlot from "@/sections/Dashboard/widgets/CurrentPlot.tsx";
 import CamerasFeed from "@/sections/Dashboard/widgets/CamerasFeed/CamerasFeed.tsx";
 import MissionProgress from "@/sections/Dashboard/widgets/MissionProgress";
 import Map from "@/sections/Dashboard/widgets/Map";
-import Orientation from "@/sections/Dashboard/widgets/Orientation.tsx";
+import Orientation from "@/sections/Dashboard/widgets/Orientation";
 import { useComponentSize } from "react-use-size";
 import { usePanelsLayout } from "@/lib/store.ts";
 import { useReadLocalStorage } from "usehooks-ts";
