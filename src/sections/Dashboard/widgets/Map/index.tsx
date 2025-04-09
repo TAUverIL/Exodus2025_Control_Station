@@ -16,12 +16,15 @@ import {
   MapPinPlus,
   Route,
   Save,
+  Spline,
   Trash2,
+  Undo,
+  Waypoints,
 } from "lucide-react";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
 import { cn } from "@/lib/utils.ts";
-import { memo, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button.tsx";
 import {
@@ -43,12 +46,6 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs.tsx";
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu.tsx";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -58,6 +55,7 @@ import {
   ColorPicker,
   type ColorPickerValue,
 } from "@/components/ui/color-picker";
+import { isEqual } from "lodash";
 
 const DEFAULT_COLOR: ColorPickerValue = {
   hex: "#BE123C",
@@ -66,9 +64,9 @@ const DEFAULT_COLOR: ColorPickerValue = {
 };
 
 const DEFAULT_PATH_COLOR: ColorPickerValue = {
-  hex: "#4287f5",
-  rgb: { r: 66, g: 135, b: 245, a: 1 },
-  hsl: { h: 0.6, s: 0.9, l: 0.61, a: 1 },
+  hex: "#0a58c9",
+  rgb: { r: 10, g: 88, b: 201, a: 1 },
+  hsl: { h: 0.84, s: 0.91, l: 0.41, a: 1 },
 };
 
 const CreateWaypointDialog = () => {
@@ -85,12 +83,13 @@ const CreateWaypointDialog = () => {
     toast.success("Ready to place waypoint", {
       description: "Click on the map to place the waypoint",
     });
+    setName("New Waypoint");
+    setColor(DEFAULT_COLOR);
   };
 
   const handleDialogChange = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      // Reset form when dialog is closed
       setName("New Waypoint");
       setColor(DEFAULT_COLOR);
     }
@@ -176,12 +175,10 @@ const CreateWaypointDialog = () => {
   );
 };
 
-// Create Path Dialog
 const CreatePathDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("New Path");
   const [color, setColor] = useState<ColorPickerValue>(DEFAULT_PATH_COLOR);
-  const setNewPath = useWaypoints((state) => state.setNewPath);
   const addPath = useWaypoints((state) => state.addPath);
   const setActivePath = useWaypoints((state) => state.setActivePath);
   const enablePathCreation = useWaypoints((state) => state.enablePathCreation);
@@ -194,7 +191,6 @@ const CreatePathDialog = () => {
       return;
     }
 
-    // Create a new path
     const newPath: Omit<Path, "id"> = {
       name,
       color: color.hex,
@@ -203,7 +199,6 @@ const CreatePathDialog = () => {
 
     const pathId = addPath(newPath);
 
-    // Set as active path
     setActivePath({
       id: pathId,
       name,
@@ -211,19 +206,19 @@ const CreatePathDialog = () => {
       segments: [],
     });
 
-    // Enable path creation mode
     enablePathCreation();
 
     setIsOpen(false);
     toast.success("Ready to create path", {
       description: "Click on waypoints to connect them with path segments",
     });
+    setName("New Path");
+    setColor(DEFAULT_PATH_COLOR);
   };
 
   const handleDialogChange = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      // Reset form when dialog is closed
       setName("New Path");
       setColor(DEFAULT_PATH_COLOR);
     }
@@ -236,12 +231,13 @@ const CreatePathDialog = () => {
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
               <Button
+                disabled={waypoints.length < 2}
                 className="group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
                 variant="secondary"
               >
                 <div className="flex flex-row items-center gap-2">
                   <span>Add Path</span>
-                  <Route className="size-3.5 transition-all group-hover:text-blue-500" />
+                  <Spline className="size-3.5 transition-all group-hover:text-blue-500" />
                 </div>
               </Button>
             </DialogTrigger>
@@ -315,7 +311,6 @@ const CreatePathDialog = () => {
   );
 };
 
-// Path Manager dialog
 const PathManagerDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const paths = useWaypoints((state) => state.paths);
@@ -359,7 +354,6 @@ const PathManagerDialog = () => {
   };
 
   const handleSave = () => {
-    // First update all paths that weren't deleted
     editedPaths.forEach((path) => {
       updatePath(path.id, {
         name: path.name,
@@ -367,15 +361,11 @@ const PathManagerDialog = () => {
       });
     });
 
-    // Then delete segments that were marked for deletion
     deletedSegmentIds.forEach(({ pathId, segmentId }) => {
       deletePathSegment(pathId, segmentId);
     });
 
-    // Then delete paths that were marked for deletion
-    deletedPathIds.forEach((id) => {
-      deletePath(id);
-    });
+    deletedPathIds.forEach(deletePath);
 
     setIsOpen(false);
     toast.success("Paths updated successfully");
@@ -384,11 +374,9 @@ const PathManagerDialog = () => {
   const handleMarkPathForDeletion = (id: string, index: number) => {
     setDeletedPathIds([...deletedPathIds, id]);
 
-    // Update local state to remove from UI
     const updatedPaths = editedPaths.filter((p) => p.id !== id);
     setEditedPaths(updatedPaths);
 
-    // Adjust active tab if needed
     if (updatedPaths.length === 0) {
       setActiveTab("0");
     } else if (parseInt(activeTab) === index) {
@@ -405,7 +393,6 @@ const PathManagerDialog = () => {
   ) => {
     setDeletedSegmentIds([...deletedSegmentIds, { pathId, segmentId }]);
 
-    // Update local state to remove segment from UI
     const updatedPaths = [...editedPaths];
     updatedPaths[pathIndex] = {
       ...updatedPaths[pathIndex],
@@ -416,7 +403,6 @@ const PathManagerDialog = () => {
     setEditedPaths(updatedPaths);
   };
 
-  // Utility to get waypoint names by ID for easier readability
   const getWaypointName = (id: string): string => {
     const waypoint = waypoints.find((w) => w.id === id);
     return waypoint ? waypoint.name : "Unknown waypoint";
@@ -429,12 +415,13 @@ const PathManagerDialog = () => {
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
               <Button
+                disabled={paths.length == 0}
                 className="group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
                 variant="secondary"
               >
                 <div className="flex flex-row items-center gap-2">
-                  <span>Manage Paths</span>
-                  <LucideList className="size-3.5 transition-all group-hover:text-blue-500" />
+                  <span>Paths</span>
+                  <Waypoints className="size-3.5 transition-all group-hover:text-blue-500" />
                 </div>
               </Button>
             </DialogTrigger>
@@ -456,33 +443,28 @@ const PathManagerDialog = () => {
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="border-border text-foreground mb-2 h-auto w-full flex-wrap justify-start gap-2 rounded-none border-b bg-transparent px-0 py-1">
                 {editedPaths.map((path, index) => (
-                  <ContextMenu key={path.id}>
-                    <ContextMenuTrigger>
-                      <TabsTrigger
-                        className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative cursor-pointer after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-                        value={index.toString()}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="size-3 rounded-full border"
-                            style={{ backgroundColor: path.color }}
-                          />
-                          {path.name}
-                        </div>
-                      </TabsTrigger>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent>
-                      <ContextMenuItem
-                        className="flex flex-row gap-2"
-                        onClick={() =>
-                          handleMarkPathForDeletion(path.id, index)
+                  <TabsTrigger
+                    className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative flex cursor-pointer flex-row items-center gap-2 after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                    value={index.toString()}
+                  >
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="size-3 rounded-full border"
+                        style={{ backgroundColor: path.color }}
+                      />
+                      {path.name}
+                    </div>
+                    <div
+                      onClick={() => handleMarkPathForDeletion(path.id, index)}
+                    >
+                      <Trash2
+                        className={
+                          "text-rose-500 opacity-70 transition-all hover:opacity-100 active:scale-95"
                         }
-                      >
-                        <Trash2 className="text-rose-500" size={16} />
-                        Delete Path
-                      </ContextMenuItem>
-                    </ContextMenuContent>
-                  </ContextMenu>
+                        size={14}
+                      />
+                    </div>
+                  </TabsTrigger>
                 ))}
               </TabsList>
 
@@ -550,17 +532,23 @@ const PathManagerDialog = () => {
                       <div className="col-span-3">
                         {path.segments.length > 0 ? (
                           <div className="space-y-2">
-                            {path.segments.map((segment) => (
+                            {path.segments.map((segment, index) => (
                               <div
                                 key={segment.id}
                                 className="flex items-center justify-between rounded border p-2"
                               >
+                                <span
+                                  className={
+                                    "font-mono text-sm opacity-50 select-none"
+                                  }
+                                >
+                                  #{index + 1}
+                                </span>
                                 <div className="flex items-center gap-2">
                                   <div
                                     className="h-2 w-2 rounded-full"
                                     style={{
-                                      backgroundColor:
-                                        segment.color || path.color,
+                                      backgroundColor: path.color,
                                     }}
                                   />
                                   <span>
@@ -608,6 +596,18 @@ const PathManagerDialog = () => {
         </div>
 
         <DialogFooter>
+          <Button
+            disabled={isEqual(paths, editedPaths)}
+            onClick={() => {
+              setEditedPaths(paths);
+              setDeletedPathIds([]);
+              setDeletedSegmentIds([]);
+            }}
+            className="flex items-center gap-2"
+          >
+            <Undo size={16} />
+            Undo Changes
+          </Button>
           <Button onClick={handleSave} className="flex items-center gap-2">
             <Save size={16} />
             Save Changes
@@ -632,7 +632,7 @@ const WaypointManagerDialog = () => {
   useEffect(() => {
     if (isOpen) {
       setEditedWaypoints([...waypoints]);
-      setDeletedWaypointIds([]); // Reset deleted waypoints when opening dialog
+      setDeletedWaypointIds([]);
       if (waypoints.length > 0) {
         setActiveTab("0");
       }
@@ -657,7 +657,6 @@ const WaypointManagerDialog = () => {
   };
 
   const handleSave = () => {
-    // First update all waypoints that weren't deleted
     editedWaypoints.forEach((waypoint) => {
       updateWaypoint(waypoint.id, {
         name: waypoint.name,
@@ -665,24 +664,18 @@ const WaypointManagerDialog = () => {
       });
     });
 
-    // Then delete waypoints that were marked for deletion
-    deletedWaypointIds.forEach((id) => {
-      deleteWaypoint(id);
-    });
+    deletedWaypointIds.forEach(deleteWaypoint);
 
     setIsOpen(false);
     toast.success("Waypoints updated successfully");
   };
 
   const handleMarkWaypointForDeletion = (id: string, index: number) => {
-    // Instead of immediately deleting, just mark it for deletion
     setDeletedWaypointIds([...deletedWaypointIds, id]);
 
-    // Update local state to remove from UI
     const updatedWaypoints = editedWaypoints.filter((w) => w.id !== id);
     setEditedWaypoints(updatedWaypoints);
 
-    // Adjust active tab if needed
     if (updatedWaypoints.length === 0) {
       setActiveTab("0");
     } else if (parseInt(activeTab) === index) {
@@ -699,11 +692,12 @@ const WaypointManagerDialog = () => {
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
               <Button
+                disabled={waypoints.length == 0}
                 className="group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
                 variant="secondary"
               >
                 <div className="flex flex-row items-center gap-2">
-                  <span>Manage</span>
+                  <span>Waypoints</span>
                   <LucideList className="size-3.5 transition-all group-hover:text-blue-500" />
                 </div>
               </Button>
@@ -726,33 +720,30 @@ const WaypointManagerDialog = () => {
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="border-border text-foreground mb-2 h-auto w-full flex-wrap justify-start gap-2 rounded-none border-b bg-transparent px-0 py-1">
                 {editedWaypoints.map((waypoint, index) => (
-                  <ContextMenu key={waypoint.id}>
-                    <ContextMenuTrigger>
-                      <TabsTrigger
-                        className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative cursor-pointer after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-                        value={index.toString()}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="size-3 rounded-full border"
-                            style={{ backgroundColor: waypoint.color }}
-                          />
-                          {waypoint.name}
-                        </div>
-                      </TabsTrigger>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent>
-                      <ContextMenuItem
-                        className="flex flex-row gap-2"
-                        onClick={() =>
-                          handleMarkWaypointForDeletion(waypoint.id, index)
+                  <TabsTrigger
+                    className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative flex cursor-pointer flex-row items-center gap-2 after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                    value={index.toString()}
+                  >
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="size-3 rounded-full border"
+                        style={{ backgroundColor: waypoint.color }}
+                      />
+                      {waypoint.name}
+                    </div>
+                    <div
+                      onClick={() =>
+                        handleMarkWaypointForDeletion(waypoint.id, index)
+                      }
+                    >
+                      <Trash2
+                        className={
+                          "text-rose-500 opacity-70 transition-all hover:opacity-100 active:scale-95"
                         }
-                      >
-                        <Trash2 className="text-rose-500" size={16} />
-                        Delete Waypoint
-                      </ContextMenuItem>
-                    </ContextMenuContent>
-                  </ContextMenu>
+                        size={14}
+                      />
+                    </div>
+                  </TabsTrigger>
                 ))}
               </TabsList>
 
@@ -836,6 +827,18 @@ const WaypointManagerDialog = () => {
         </div>
 
         <DialogFooter>
+          <Button
+            disabled={isEqual(waypoints, editedWaypoints)}
+            type="button"
+            onClick={() => {
+              setEditedWaypoints(waypoints);
+              setDeletedWaypointIds([]);
+            }}
+            className="flex items-center gap-2"
+          >
+            <Undo size={16} />
+            Undo Changes
+          </Button>
           <Button onClick={handleSave} className="flex items-center gap-2">
             <Save size={16} />
             Save Changes
@@ -866,8 +869,7 @@ const MapHeader = memo(() => {
     (state) => state.setPathStartWaypoint,
   );
 
-  // Handle cancel button for both waypoint and path creation
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     if (canSetWaypoint) {
       disableSetWaypoint();
       setActiveWaypointId(null);
@@ -877,7 +879,16 @@ const MapHeader = memo(() => {
       setActivePath(null);
       setPathStartWaypoint(null);
     }
-  };
+  }, [
+    canSetWaypoint,
+    disablePathCreation,
+    disableSetWaypoint,
+    pathCreationMode,
+    setActivePath,
+    setActiveWaypointId,
+    setHover,
+    setPathStartWaypoint,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -897,6 +908,7 @@ const MapHeader = memo(() => {
     disablePathCreation,
     setActivePath,
     setPathStartWaypoint,
+    handleCancel,
   ]);
 
   return (
@@ -948,23 +960,17 @@ const MapHeader = memo(() => {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 1, opacity: 0.5 }}
             >
-              <span>Select destination waypoint</span>
+              <span>Select destination...</span>
               <Route className="size-3.5" />
             </motion.div>
           </Button>
         )}
 
-        {/* Add new waypoint dialog */}
-        <CreateWaypointDialog />
-
-        {/* Add new path dialog */}
-        <CreatePathDialog />
-
-        {/* Waypoint manager dialog */}
-        <WaypointManagerDialog />
-
-        {/* Path manager dialog */}
         <PathManagerDialog />
+        <CreatePathDialog />
+        <div className={"px-1 text-xs opacity-20 select-none"}> | </div>
+        <WaypointManagerDialog />
+        <CreateWaypointDialog />
       </section>
     </AnimatePresence>
   );

@@ -93,10 +93,7 @@ const Pin = memo(
 
     // Set up ref forwarding
     useEffect(() => {
-      if (internalRef.current) {
-        pinRef(internalRef.current);
-      }
-
+      if (internalRef.current) pinRef(internalRef.current);
       return () => pinRef(null);
     }, [pinRef]);
 
@@ -105,27 +102,20 @@ const Pin = memo(
       e.stopPropagation();
 
       if (pathCreationMode && activePath) {
-        // We're in path creation mode
         if (pathWaypointSelection.startWaypointId === null) {
-          // First pin in the path - start the path
           setPathStartWaypoint(id);
-          // Also set as the current endpoint
           setPathEndWaypoint(id);
         } else if (pathWaypointSelection.endWaypointId === id) {
-          // Clicked the current endpoint again - this completes the path
           useWaypoints.getState().disablePathCreation();
           toast.success(`Path "${activePath.name}" created successfully`);
         } else {
-          // Continue the path - add a segment from last waypoint to this one
           const lastWaypointId = pathWaypointSelection.endWaypointId;
-          // Add segment and update the current endpoint
           if (lastWaypointId) {
             addPathSegment(lastWaypointId, id);
             setPathEndWaypoint(id);
           }
         }
       } else {
-        // Normal waypoint mode
         enableSetWaypoint();
         setActiveWaypointId(id);
       }
@@ -133,10 +123,7 @@ const Pin = memo(
 
     const { springY, springLift, springPushDown } = useSpring({
       springY: y,
-      springLift:
-        (canSetWaypoint && isActive) || (pathCreationMode && isPathStart)
-          ? 5
-          : 0,
+      springLift: canSetWaypoint && isActive ? 5 : 0,
       springPushDown: isPushedDown ? -0.5 : 0,
       config: { mass: 1, tension: 1000, friction: 40, bounce: 0 },
     });
@@ -152,15 +139,12 @@ const Pin = memo(
       }
     });
 
-    // Determine pin visual state
     const isHighlighted = isPathStart || (isInPathMode && hovered);
     const pinColor = color ?? "#be123c";
     const highlightColor = activePath?.color || pinColor;
 
-    // Get all paths that include this waypoint
     const paths = useWaypoints((state) => state.paths);
     const waypointPaths = useMemo(() => {
-      // Find all paths that include this waypoint as either start or end of a segment
       return paths.flatMap((path) => {
         const segments = path.segments.filter(
           (segment) =>
@@ -169,30 +153,13 @@ const Pin = memo(
 
         if (segments.length === 0) return [];
 
-        // Return path info with segment indices
         const indices = segments.map((_, index) => index + 1);
         return [{ path, indices }];
       });
     }, [paths, id]);
 
     return (
-      <group
-        ref={internalRef}
-        castShadow={true}
-        receiveShadow={true}
-        onClick={handlePinClick}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => {
-          setHovered(false);
-          setIsPushedDown(false);
-        }}
-        onPointerDown={() => {
-          setIsPushedDown(true);
-        }}
-        onPointerUp={() => {
-          setIsPushedDown(false);
-        }}
-      >
+      <group ref={internalRef} castShadow={true} receiveShadow={true}>
         <mesh castShadow={true} receiveShadow={true}>
           <cylinderGeometry args={[0.15, 0.15, 8]} />
           <meshPhysicalMaterial
@@ -234,7 +201,23 @@ const Pin = memo(
           />
           <coneGeometry args={[0.15, 1, 8]} />
         </mesh>
-        <mesh castShadow={true} receiveShadow={true} position={[0, 4, 0]}>
+        <mesh
+          castShadow={true}
+          receiveShadow={true}
+          position={[0, 4, 0]}
+          onClick={handlePinClick}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => {
+            setHovered(false);
+            setIsPushedDown(false);
+          }}
+          onPointerDown={() => {
+            setIsPushedDown(true);
+          }}
+          onPointerUp={() => {
+            setIsPushedDown(false);
+          }}
+        >
           <sphereGeometry />
           <meshPhysicalMaterial
             transparent={true}
@@ -265,6 +248,7 @@ const Pin = memo(
             fillOpacity={
               (isActive && canSetWaypoint) || isHighlighted ? 0.6 : 1
             }
+            textAlign={"center"}
             font={"/fonts/SpaceGrotesk-Bold.ttf"}
             outlineColor={getContrastingColor(
               isHighlighted ? highlightColor : pinColor,
@@ -275,14 +259,30 @@ const Pin = memo(
             }
           >
             {name}
-            {waypointPaths.length > 0 &&
-              "\n" +
-                waypointPaths
-                  .map(
-                    ({ path, indices }) =>
-                      `(${path.name} ${indices.join(",")})`,
-                  )
-                  .join(" ")}
+            {waypointPaths.map(({ path }, pathNum) => {
+              const pathName = path.name;
+              const pathColor = path.color;
+              const indexInPath = path.segments.findIndex(
+                (s) => s.startWaypointId == id,
+              );
+              const index =
+                (indexInPath > -1 ? indexInPath : path.segments.length) + 1;
+
+              return (
+                <Text
+                  position={[0, 1.2 * (pathNum + 1), 0]}
+                  key={path.id}
+                  color={pathColor}
+                  fontSize={0.8}
+                  font={"/fonts/SpaceGrotesk-Bold.ttf"}
+                  outlineColor={getContrastingColor(pathColor)}
+                  outlineWidth={0.05}
+                  outlineOpacity={0.8}
+                >
+                  {`(${pathName} #${index})`}
+                </Text>
+              );
+            })}
           </Text>
         </Billboard>
       </group>
@@ -398,9 +398,11 @@ const PathSegment = memo(
   ({
     segment,
     waypoints,
+    pathIndex = 0,
   }: {
     segment: TPathSegment;
     waypoints: ExtendedWaypoint[];
+    pathIndex?: number;
   }) => {
     const startWaypoint = waypoints.find(
       (w) => w.id === segment.startWaypointId,
@@ -420,7 +422,13 @@ const PathSegment = memo(
     // Create midpoint for arcing the path
     const midPoint = new THREE.Vector3().lerpVectors(startPoint, endPoint, 0.5);
     const dist = startPoint.distanceTo(endPoint);
-    midPoint.y += dist * 0.2; // Arc height based on distance
+
+    // Adjust height based on segment position
+    const baseHeightMultiplier = 0.2;
+    const heightIncrement = 0.1;
+    const heightMultiplier = baseHeightMultiplier + pathIndex * heightIncrement;
+
+    midPoint.y += dist * heightMultiplier;
 
     // Create curve with control points for arc
     const curve = new THREE.QuadraticBezierCurve3(
@@ -430,7 +438,7 @@ const PathSegment = memo(
     );
 
     // Generate points along the curve
-    const points = curve.getPoints(10);
+    const points = curve.getPoints(20);
 
     // Create arrow point (for direction indication)
     const dirVector = new THREE.Vector3()
@@ -456,14 +464,12 @@ const PathSegment = memo(
     const arrowLeft = new THREE.Vector3().copy(arrowBase).add(perpVector);
     const arrowRight = new THREE.Vector3().copy(arrowBase).sub(perpVector);
 
-    const color = segment.color || "#4287f5";
+    const color = segment.color;
 
     return (
-      <group>
-        {/* Main line */}
+      <group castShadow={true}>
         <Line points={points} color={color} lineWidth={2} dashed={false} />
 
-        {/* Arrow to indicate direction */}
         <Line
           points={[arrowTip, arrowLeft, arrowBase, arrowRight, arrowTip]}
           color={color}
@@ -474,9 +480,16 @@ const PathSegment = memo(
   },
 );
 
-// Path component to render all segments in a path
 const PathVisualization = memo(
-  ({ path, waypoints }: { path: Path; waypoints: ExtendedWaypoint[] }) => {
+  ({
+    path,
+    waypoints,
+    pathIndex = 0,
+  }: {
+    path: Path;
+    waypoints: ExtendedWaypoint[];
+    pathIndex?: number;
+  }) => {
     return (
       <group>
         {path.segments.map((segment) => (
@@ -484,13 +497,13 @@ const PathVisualization = memo(
             key={segment.id}
             segment={segment}
             waypoints={waypoints}
+            pathIndex={pathIndex}
           />
         ))}
       </group>
     );
   },
 );
-
 const SUN_POSITION = new Vector3(-14, 20, -10);
 
 const Lights = memo(
@@ -587,7 +600,7 @@ export const MapView = ({
     startPoint.y += 4; // Match the pin sphere height
 
     const endPoint = new THREE.Vector3().copy(hover);
-    endPoint.y += 4;
+    // endPoint.y += 4;
 
     const midPoint = new THREE.Vector3().lerpVectors(startPoint, endPoint, 0.5);
     const dist = startPoint.distanceTo(endPoint);
@@ -667,13 +680,16 @@ export const MapView = ({
         />
         <Suspense fallback={<Loader />}>
           {/* Render all path visualizations */}
-          {paths.map((path) => (
-            <PathVisualization
-              key={path.id}
-              path={path}
-              waypoints={waypoints}
-            />
-          ))}
+          <group>
+            {paths.map((path, pathIndex) => (
+              <PathVisualization
+                key={path.id}
+                path={path}
+                waypoints={waypoints}
+                pathIndex={pathIndex}
+              />
+            ))}
+          </group>
 
           {/* Temporary path line when creating a new path */}
           {tempPathLine}

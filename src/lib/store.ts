@@ -179,14 +179,7 @@ interface SWaypointStore {
 }
 
 export const useWaypoints = create<SWaypointStore>((set) => ({
-  waypoints: [
-    {
-      id: uuidv4(),
-      name: "Destination",
-      color: "#be123c",
-      position: new Vector3(5, 5, 15),
-    },
-  ],
+  waypoints: [],
   activeWaypointId: null,
   newWaypoint: null,
   hover: null,
@@ -372,9 +365,10 @@ export const useWaypoints = create<SWaypointStore>((set) => ({
             ? { ...path, segments: [...path.segments, newSegment] }
             : path,
         ),
+        // We only update the endWaypointId but keep the startWaypointId
         pathWaypointSelection: {
-          startWaypointId: null,
-          endWaypointId: null,
+          ...state.pathWaypointSelection,
+          endWaypointId: endId,
         },
       };
     });

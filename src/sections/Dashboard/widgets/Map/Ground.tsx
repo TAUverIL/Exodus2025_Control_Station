@@ -17,7 +17,6 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const raycaster = useMemo(() => new Raycaster(), []);
   const planeRef = useRef<Mesh>(null);
 
-  // Get the needed state via hooks to prevent infinite rerenders
   const canSetWaypoint = useWaypoints((state) => state.canSetWaypoint);
   const pathCreationMode = useWaypoints((state) => state.pathCreationMode);
   const pathStartWaypointId = useWaypoints(
@@ -56,15 +55,8 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
     if (intersects.length > 0 && e.delta < 2) {
       const point = intersects[0].point;
 
-      // Check if we're in path creation mode first
-      if (pathCreationMode) {
-        // Path creation requires clicking on waypoints, so ground clicks do nothing
-        return;
-      }
+      if (pathCreationMode) return;
 
-      // We need active waypoint ID and all related methods
-
-      // Add the new waypoint at the clicked position
       if (activeWaypointId) {
         const activeWaypoint = waypoints.find(
           (wp) => wp.id === activeWaypointId,
@@ -120,8 +112,6 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const handleHover = (e: ThreeEvent<PointerEvent>) => {
     const intersects = intersect(e, planeRef);
     if (intersects.length > 0) {
-      // In waypoint creation mode, we need hover info; in path mode, it's only needed
-      // if we have a starting waypoint selected so we can show the temporary line
       if (canSetWaypoint || (pathCreationMode && pathStartWaypointId)) {
         setHover(intersects[0].point);
       }
