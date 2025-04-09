@@ -3,7 +3,6 @@ import { Triplet } from "@react-three/cannon";
 import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Billboard,
-  CameraControls,
   Grid,
   Line,
   OrbitControls,
@@ -741,7 +740,6 @@ export const OrientationView = ({
     >
       <Suspense fallback={<Loader />}>
         <Lights withBackground={true} />
-        <CameraControls />
         <OrbitControls
           makeDefault
           minPolarAngle={Math.PI / 9}
