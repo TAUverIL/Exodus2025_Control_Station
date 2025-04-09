@@ -3,7 +3,7 @@ import { Triplet } from "@react-three/cannon";
 import { DEFAULT_LAYOUT } from "@/lib/constants.ts";
 import { Layout, Layouts } from "react-grid-layout";
 import { last, pickBy } from "lodash";
-import { Waypoint } from "@/sections/Dashboard/widgets/Map/MapR3F.tsx";
+import * as THREE from "three";
 import { Vector3 } from "three";
 import { v4 as uuidv4 } from "uuid";
 
@@ -104,7 +104,12 @@ export const useRoverStatus = create<SRoverStatusStore>((set) => ({
     })),
 }));
 
-export interface ExtendedWaypoint extends Waypoint {
+export type TWaypoint = {
+  color?: string;
+  position: THREE.Vector3;
+};
+
+export interface ExtendedWaypoint extends TWaypoint {
   id: string;
   name: string;
 }
