@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils.ts";
+import { brighten, cn } from "@/lib/utils.ts";
 import { ClassNameValue } from "tailwind-merge";
 
 interface StatusDotProps {
@@ -27,7 +27,7 @@ function BooleanStatusDot({
       <div
         style={{
           backgroundColor: status ? colorOn : colorOff,
-          borderColor: status ? "#CC" + colorOn.slice(0) : undefined,
+          borderColor: status ? brighten(colorOn, 40) : undefined,
         }}
         className={cn(
           "relative inline-flex size-2.5 rounded-full border transition-all",

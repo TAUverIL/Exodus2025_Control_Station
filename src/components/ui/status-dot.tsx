@@ -15,6 +15,7 @@ function StatusDot({ status }: StatusDotProps) {
             [STATUS.ONLINE]: "animate-ping bg-emerald-400",
             [STATUS.OFFLINE]: "bg-neutral-400",
             [STATUS.ERROR]: "bg-rose-400",
+            [STATUS.LIVE]: "animate-ping bg-rose-400",
           }[status],
         )}
       ></div>
@@ -25,6 +26,7 @@ function StatusDot({ status }: StatusDotProps) {
             online: "border border-emerald-200/80 bg-emerald-500",
             offline: "bg-neutral-500",
             error: "bg-rose-500",
+            live: "border border-rose-200/80 bg-rose-500",
           }[status],
         )}
       ></div>

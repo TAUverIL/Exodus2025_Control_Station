@@ -29,7 +29,7 @@ const DashboardCard = memo(
         <motion.div
           layout={"position"}
           className={cn(
-            "flex h-full max-h-full w-full flex-col items-start justify-start gap-2 overflow-hidden rounded-lg border border-neutral-300/80 bg-gradient-to-t from-white/80 to-white p-2 opacity-90 transition-all hover:opacity-100 dark:border-neutral-700/80 dark:from-neutral-900/80 dark:to-neutral-900",
+            "flex h-full max-h-full w-full flex-col items-start justify-start gap-2 overflow-hidden rounded-lg border border-neutral-300/80 bg-gradient-to-t from-white/80 to-white p-2 transition-all dark:border-neutral-700/80 dark:from-neutral-900/80 dark:to-neutral-900",
             isEditable && "border-dashed",
             className,
           )}

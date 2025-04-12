@@ -4,6 +4,7 @@ export enum STATUS {
   ONLINE = "online",
   ERROR = "error",
   OFFLINE = "offline",
+  LIVE = "live",
 }
 
 export const statusMessages = {

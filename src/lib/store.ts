@@ -448,6 +448,8 @@ interface SCameraFeedStore {
     url?: string;
   }[];
   setCameraStatus: (index: number, status: boolean) => void;
+  openCameraIndex: string | null;
+  setOpenCameraIndex: (index: string | null) => void;
 }
 
 export const useCameraFeed = create<SCameraFeedStore>((set) => ({
@@ -488,6 +490,11 @@ export const useCameraFeed = create<SCameraFeedStore>((set) => ({
         return camera;
       });
       return { cameras };
+    }),
+  openCameraIndex: null,
+  setOpenCameraIndex: (id) =>
+    set({
+      openCameraIndex: id,
     }),
 }));
 
