@@ -1,7 +1,7 @@
 import StatusIndicator from "@/components/ui/status-indicator.tsx";
 import { STATUS } from "@/lib/constants.ts";
 import Time from "@/components/ui/time.tsx";
-import { usePanelsLayout, useRoverStatus } from "@/lib/store.ts";
+import { usePanelsLayout, useRoverStatus } from "@/lib/store";
 import { useLocalStorage } from "@/lib/hooks/useLocalStorage.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";

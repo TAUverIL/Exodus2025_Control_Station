@@ -9,7 +9,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Trash } from "lucide-react";
-import { usePanelsLayout } from "@/lib/store.ts";
+import { usePanelsLayout } from "@/lib/store";
 
 const DashboardCard = memo(
   ({

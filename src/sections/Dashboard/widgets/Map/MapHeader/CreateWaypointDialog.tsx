@@ -1,4 +1,4 @@
-import { useWaypoints } from "@/lib/store.ts";
+import { useWaypoints } from "@/lib/store";
 import { ChevronDownIcon, LucideMapPinCheck, MapPinPlus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button.tsx";

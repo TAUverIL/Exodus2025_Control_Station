@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
-import { ExtendedWaypoint, Path, TPathSegment } from "@/lib/store.ts";
+import { ExtendedWaypoint, Path, TPathSegment } from "@/lib/store";
 
 // Path Segment component
 export const PathSegment = memo(

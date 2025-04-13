@@ -1,4 +1,4 @@
-import { useMissionProgress } from "@/lib/store.ts";
+import { useMissionProgress } from "@/lib/store";
 import { LucideArrowLeft, LucideArrowRight } from "lucide-react";
 import { Dispatch, SetStateAction } from "react";
 import { AnimatePresence, motion } from "motion/react";

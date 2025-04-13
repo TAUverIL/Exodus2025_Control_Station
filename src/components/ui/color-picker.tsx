@@ -333,6 +333,7 @@ function ObjectColorInput({
         });
     }
   }
+
   return (
     <div className="-mt-px flex">
       <div className="relative min-w-0 flex-1 focus-within:z-10">

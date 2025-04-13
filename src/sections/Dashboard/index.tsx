@@ -9,7 +9,7 @@ import MissionProgress from "@/sections/Dashboard/widgets/MissionProgress";
 import Map from "@/sections/Dashboard/widgets/Map";
 import Orientation from "@/sections/Dashboard/widgets/Orientation";
 import { useComponentSize } from "react-use-size";
-import { usePanelsLayout } from "@/lib/store.ts";
+import { usePanelsLayout } from "@/lib/store";
 import { useReadLocalStorage } from "usehooks-ts";
 import { cn } from "@/lib/utils.ts";
 import "react-grid-layout/css/styles.css";

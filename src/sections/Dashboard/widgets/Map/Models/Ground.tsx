@@ -2,7 +2,7 @@ import { memo, RefObject, useMemo, useRef } from "react";
 import { Mesh, Raycaster, Vector2 } from "three";
 import { useThree } from "@react-three/fiber";
 import { Gltf } from "@react-three/drei";
-import { useWaypoints } from "@/lib/store.ts";
+import { useWaypoints } from "@/lib/store";
 //@ts-expect-error: Cannot find module 'three/examples/jsm/loaders/GLTFLoader' for some reason
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { ThreeEvent } from "@react-three/fiber/dist/declarations/src/core/events";
@@ -12,6 +12,7 @@ interface GroundProps {
   groundRef: RefObject<GLTFReferenceType | null>;
   enableClick?: boolean;
 }
+
 export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const { camera, size } = useThree();
   const raycaster = useMemo(() => new Raycaster(), []);

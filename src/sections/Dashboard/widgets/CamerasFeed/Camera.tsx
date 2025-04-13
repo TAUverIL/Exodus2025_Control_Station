@@ -1,4 +1,4 @@
-import { useCameraFeed } from "@/lib/store.ts";
+import { useCameraFeed } from "@/lib/store";
 import { Switch } from "@/components/ui/switch.tsx";
 import { cn } from "@/lib/utils.ts";
 import ReactPlayer from "react-player";

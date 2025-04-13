@@ -1,6 +1,6 @@
 // import { PanelLayouts } from "@/lib/types.ts";
 // import { Dispatch, SetStateAction } from "react";
-// import { usePanels, usePanelSizing } from "@/lib/store.ts";
+// import { usePanels, usePanelSizing } from "@/lib/store";
 //
 // // export const upsertLayout = (
 // //   layoutName: string,

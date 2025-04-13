@@ -9,7 +9,7 @@
 // import { ErrorBoundary } from "react-error-boundary";
 // import Fallback from "@/components/Fallback.tsx";
 // // import { usePanelSize } from "@/lib/hooks/usePanelSize.ts";
-// // import { usePanelSizing } from "@/lib/store.ts";
+// // import { usePanelSizing } from "@/lib/store";
 //
 // interface SplitPanelProps {
 //   panelId: string;

@@ -4,7 +4,7 @@ import { Billboard, Text } from "@react-three/drei";
 import * as THREE from "three";
 import { Object3D } from "three";
 import { useSpring } from "@react-spring/three";
-import { ExtendedWaypoint, useWaypoints } from "@/lib/store.ts";
+import { ExtendedWaypoint, useWaypoints } from "@/lib/store";
 import { getContrastingColor } from "@uiw/color-convert";
 import { toast } from "sonner";
 import { ThreeEvent } from "@react-three/fiber/dist/declarations/src/core/events";

@@ -1,4 +1,4 @@
-import { Path, useWaypoints } from "@/lib/store.ts";
+import { Path, useWaypoints } from "@/lib/store";
 import { ChevronDownIcon, Save, Trash2, Undo, Waypoints } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button.tsx";

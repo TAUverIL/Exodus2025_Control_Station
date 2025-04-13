@@ -32,7 +32,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs.tsx";
-import { SubTask, Task, useMissionProgress } from "@/lib/store.ts";
+import { SubTask, Task, useMissionProgress } from "@/lib/store";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";
 import {

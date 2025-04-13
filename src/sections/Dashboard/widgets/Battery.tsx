@@ -6,7 +6,7 @@ import {
   LucideBatteryMedium,
   LucideBatteryWarning,
 } from "lucide-react";
-import { useRoverStatus } from "@/lib/store.ts";
+import { useRoverStatus } from "@/lib/store";
 import { cn } from "@/lib/utils.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 

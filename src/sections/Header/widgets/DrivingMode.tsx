@@ -1,4 +1,4 @@
-import { useRoverStatus } from "@/lib/store.ts";
+import { useRoverStatus } from "@/lib/store";
 import { Button } from "@/components/ui/button.tsx";
 import { LucideBot, LucideGamepad, LucideLoaderCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";

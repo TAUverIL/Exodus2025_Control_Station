@@ -1,5 +1,5 @@
 import { MapView } from "@/sections/Dashboard/widgets/Map/MapView.tsx";
-import { useSensorsData } from "@/lib/store.ts";
+import { useSensorsData } from "@/lib/store";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideMap } from "lucide-react";
 import { ErrorBoundary } from "react-error-boundary";

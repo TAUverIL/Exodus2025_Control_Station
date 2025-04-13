@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { motion } from "motion/react";
 import { LucideSettings2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch.tsx";
-import { useRelayBoard } from "@/lib/store.ts";
+import { useRelayBoard } from "@/lib/store";
 import BooleanStatusDot from "@/components/ui/BooleanStatusDot.tsx";
 
 const RelayBoard = () => {
