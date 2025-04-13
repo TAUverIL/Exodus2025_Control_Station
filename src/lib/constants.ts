@@ -7,10 +7,11 @@ export enum STATUS {
   LIVE = "live",
 }
 
-export const statusMessages = {
+export const statusMessages: Record<STATUS, string> = {
   [STATUS.ONLINE]: "All Systems Operational",
   [STATUS.ERROR]: "An Error Occurred",
   [STATUS.OFFLINE]: "Rover is Offline",
+  [STATUS.LIVE]: "Live Feed",
 };
 
 export const DEFAULT_LAYOUT: Layout[] = [

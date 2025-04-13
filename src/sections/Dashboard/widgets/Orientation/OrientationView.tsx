@@ -7,7 +7,7 @@ import { Loader } from "@/sections/Dashboard/widgets/Map/Loader.tsx";
 //@ts-expect-error: Cannot find module 'three/examples/jsm/loaders/GLTFLoader' for some reason
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { RoverModel } from "@/sections/Dashboard/widgets/Map/Models/RoverModel.tsx";
-import { useWaypoints } from "@/lib/store.ts";
+import { useWaypoints } from "@/lib/store";
 import { Pin } from "@/sections/Dashboard/widgets/Map/Waypoints/Pin.tsx";
 import { PathVisualization } from "@/sections/Dashboard/widgets/Map/Waypoints/Path.tsx";
 import { Lights } from "@/components/3D/Lights.tsx";

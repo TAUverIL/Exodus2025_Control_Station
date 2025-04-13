@@ -1,16 +1,67 @@
-import { useSensorsData } from "@/lib/store.ts";
+import { useState } from "react";
+import { useSensorsData } from "@/lib/store";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
-import { LucideGaugeCircle, LucideInfo, LucideThermometer } from "lucide-react";
+import { Icon } from "@/components/ui/icon-picker.tsx";
+import { LucideInfo, Search, X } from "lucide-react";
+import EditSensorsDialog from "./SensorsInformation/EditSensorsDialog";
+import { isObject } from "lodash";
+import { Input } from "@/components/ui/input";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils.ts";
+
+const renderSensorValue = (value: any, unit?: string) => {
+  if (isObject(value)) {
+    // Handle objects like accelerometer with x, y, z
+    return (
+      <div className="flex flex-row gap-1 text-xs">
+        {Object.entries(value).map(([key, val]) => (
+          <span key={key}>
+            {key.toUpperCase()}:{" "}
+            {typeof val === "number" ? val.toFixed(2) : val}
+          </span>
+        ))}
+      </div>
+    );
+  } else if (typeof value === "number") {
+    // Handle simple numeric values
+    return (
+      <span className="text-xs">
+        {value.toFixed(2)}
+        {unit || ""}
+      </span>
+    );
+  } else {
+    // Handle string or other types
+    return (
+      <span className="text-xs">
+        {value}
+        {unit || ""}
+      </span>
+    );
+  }
+};
 
 const SensorsInformation = () => {
-  const temperature = useSensorsData((state) => state.sensorsData.temperature);
-  const accelerometer = useSensorsData(
-    (state) => state.sensorsData.accelerometer,
-  );
+  const sensors = useSensorsData((state) => state.sensors) || [];
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredSensors = searchQuery
+    ? sensors.filter((sensor) =>
+        sensor.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+    : sensors;
 
   return (
     <DashboardCard
       name={"sensors-info"}
+      className={"group"}
       header={
         <header
           className={
@@ -21,37 +72,107 @@ const SensorsInformation = () => {
             <LucideInfo size={16} className={"text-purple-500"} />
             <h1>Sensors Data</h1>
           </section>
+          <div
+            className={cn(
+              "flex items-center gap-2 opacity-0 transition-all group-hover:opacity-100",
+              searchOpen && "opacity-100",
+            )}
+          >
+            <AnimatePresence initial={false} mode="wait">
+              {searchOpen ? (
+                <motion.div
+                  key="search-input"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: "auto", opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex items-center"
+                >
+                  <Input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-6 w-32 rounded-none border-0 border-b px-1 text-xs shadow-none transition placeholder:text-neutral-500 focus-visible:border-neutral-400 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-0 dark:focus-visible:border-neutral-600"
+                    autoFocus
+                  />
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <X
+                          onClick={() => {
+                            setSearchQuery("");
+                            setSearchOpen(false);
+                          }}
+                          size={16}
+                          className="text-muted-foreground ml-1"
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">
+                        Close search
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="search-button"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Search
+                          onClick={() => setSearchOpen(true)}
+                          size={18}
+                          className="hover:text-primary cursor-pointer text-neutral-500 transition-all active:scale-90"
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">
+                        Search sensors
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <EditSensorsDialog />
+          </div>
         </header>
       }
     >
       <div className={"flex w-full flex-col gap-2"}>
-        <section
-          className={
-            "flex w-full flex-row flex-wrap items-center justify-between gap-2"
-          }
-        >
-          <h2 className={"flex flex-row items-center gap-2 text-sm"}>
-            <LucideGaugeCircle size={14} />
-            Accelerometer
-          </h2>
-          <div className={"flex flex-row gap-1 text-xs"}>
-            <span>X: {accelerometer.x.toFixed(2)}</span>
-            <span>Y: {accelerometer.y.toFixed(2)}</span>
-            <span>Z: {accelerometer.z.toFixed(2)}</span>
+        {filteredSensors && filteredSensors.length > 0 ? (
+          filteredSensors.map((sensor) => (
+            <section
+              key={sensor.id}
+              className={
+                "flex w-full flex-row flex-wrap items-center justify-between gap-2"
+              }
+            >
+              <h2
+                className={"ml-[1px] flex flex-row items-center gap-2 text-sm"}
+              >
+                {sensor.icon && <Icon name={sensor.icon} size={14} />}
+                {sensor.name}
+              </h2>
+              <div className={"flex flex-col gap-1 font-mono"}>
+                {renderSensorValue(sensor.value, sensor.unit)}
+              </div>
+            </section>
+          ))
+        ) : (
+          <div className="py-4 text-center text-neutral-500 select-none">
+            {searchQuery ? (
+              <p>No sensors match your search</p>
+            ) : (
+              <p>No sensors configured</p>
+            )}
           </div>
-        </section>
-
-        <section
-          className={"flex w-full flex-row items-center justify-between gap-2"}
-        >
-          <h2 className={"flex flex-row items-center gap-2 text-sm"}>
-            <LucideThermometer size={14} />
-            Temperature
-          </h2>
-          <div className={"flex flex-col gap-1"}>
-            <span className={"text-xs"}>{temperature.toFixed(2)}°C</span>
-          </div>
-        </section>
+        )}
       </div>
     </DashboardCard>
   );

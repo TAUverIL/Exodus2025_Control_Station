@@ -4,7 +4,7 @@ import {
   LucideRotate3d,
   LucideRotateCw,
 } from "lucide-react";
-import { useSensorsData } from "@/lib/store.ts";
+import { useSensorsData } from "@/lib/store";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { cn } from "@/lib/utils.ts";
 import { OrientationView } from "@/sections/Dashboard/widgets/Orientation/OrientationView.tsx";

@@ -1,5 +1,5 @@
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
-import { useMissionProgress } from "@/lib/store.ts";
+import { useMissionProgress } from "@/lib/store";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import MissionProgressHeader from "@/sections/Dashboard/widgets/MissionProgress/MissionProgressHeader.tsx";

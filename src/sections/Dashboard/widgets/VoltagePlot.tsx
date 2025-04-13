@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { LucidePause, LucidePlay, LucideZap } from "lucide-react";
 import Plot from "@/components/ui/plot.tsx";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
-import { useSensorsData } from "@/lib/store.ts";
+import { useSensorsData } from "@/lib/store";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import Fallback from "@/components/Fallback.tsx";

@@ -7,7 +7,7 @@ import {
 import { LucideCheck, LucideLoader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress.tsx";
 import { motion } from "motion/react";
-import { type Task } from "@/lib/store.ts";
+import { type Task } from "@/lib/store";
 
 const TaskProgress = ({
   title,

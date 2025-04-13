@@ -1,5 +1,5 @@
 import Camera from "@/sections/Dashboard/widgets/CamerasFeed/Camera.tsx";
-import { useCameraFeed } from "@/lib/store.ts";
+import { useCameraFeed } from "@/lib/store";
 import { AnimatePresence, LayoutGroup } from "motion/react";
 import { LucideVideo } from "lucide-react";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";

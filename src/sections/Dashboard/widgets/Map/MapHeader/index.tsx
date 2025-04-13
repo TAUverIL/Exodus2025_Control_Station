@@ -1,4 +1,4 @@
-import { useWaypoints } from "@/lib/store.ts";
+import { useWaypoints } from "@/lib/store";
 import { MapPinned, Route } from "lucide-react";
 import { memo, useCallback, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -127,7 +127,7 @@ export const MapHeader = memo(() => {
 
         <PathManagerDialog />
         <CreatePathDialog />
-        <div className={"px-1 text-xs opacity-20 select-none"}> | </div>
+        <div className={"px-1 text-xs opacity-20 select-none"}> |</div>
         <WaypointManagerDialog />
         <CreateWaypointDialog />
       </section>

@@ -1,4 +1,4 @@
-import { Path, useWaypoints } from "@/lib/store.ts";
+import { Path, useWaypoints } from "@/lib/store";
 import { ChevronDownIcon, GitBranchPlus, Spline } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
