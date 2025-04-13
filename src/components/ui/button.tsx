@@ -15,6 +15,7 @@ const buttonVariants = cva(
           "shadow-[inset_0_-2px_0px_0px_#ddd,inset_0px_1px_0px_0px_white,0_3px_0px_0_#22222205] active:shadow-[inset_0px_3px_1px_0px_#aaa]",
           "dark:shadow-[inset_0_-2px_0px_0px_black,inset_0px_1px_0px_0px_#444] dark:active:shadow-[inset_0px_3px_1px_0px_#111]",
           "active:[&>div]:pt-1 active:[&>div]:-mt-0.5",
+          "disabled:shadow-[inset_0_1px_1px_0px_#ccc,inset_0px_-1px_0px_0px_white] disabled:border-y-0 disabled:border-x-white disabled:from-neutral-200 disabled:to-neutral-200",
         ),
         destructive: cn(
           "text-primary-foreground border border-rose-800/50 bg-gradient-to-t from-rose-600 to-rose-500 shadow-sm transition-colors hover:from-rose-700 hover:to-rose-600 active:to-rose-700 dark:text-white transition-all",

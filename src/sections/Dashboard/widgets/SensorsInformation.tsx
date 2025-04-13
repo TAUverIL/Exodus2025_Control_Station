@@ -13,6 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils.ts";
 
 const renderSensorValue = (value: any, unit?: string) => {
   if (isObject(value)) {
@@ -60,6 +61,7 @@ const SensorsInformation = () => {
   return (
     <DashboardCard
       name={"sensors-info"}
+      className={"group"}
       header={
         <header
           className={
@@ -70,7 +72,12 @@ const SensorsInformation = () => {
             <LucideInfo size={16} className={"text-purple-500"} />
             <h1>Sensors Data</h1>
           </section>
-          <div className="flex items-center gap-2">
+          <div
+            className={cn(
+              "flex items-center gap-2 opacity-0 transition-all group-hover:opacity-100",
+              searchOpen && "opacity-100",
+            )}
+          >
             <AnimatePresence initial={false} mode="wait">
               {searchOpen ? (
                 <motion.div
@@ -86,7 +93,7 @@ const SensorsInformation = () => {
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-6 w-32 text-xs"
+                    className="h-6 w-32 rounded-none border-0 border-b px-1 text-xs shadow-none transition placeholder:text-neutral-500 focus-visible:border-neutral-400 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-0 dark:focus-visible:border-neutral-600"
                     autoFocus
                   />
                   <TooltipProvider>
@@ -120,7 +127,7 @@ const SensorsInformation = () => {
                       <TooltipTrigger asChild>
                         <Search
                           onClick={() => setSearchOpen(true)}
-                          size={16}
+                          size={18}
                           className="hover:text-primary cursor-pointer text-neutral-500 transition-all active:scale-90"
                         />
                       </TooltipTrigger>
@@ -146,11 +153,13 @@ const SensorsInformation = () => {
                 "flex w-full flex-row flex-wrap items-center justify-between gap-2"
               }
             >
-              <h2 className={"flex flex-row items-center gap-2 text-sm"}>
+              <h2
+                className={"ml-[1px] flex flex-row items-center gap-2 text-sm"}
+              >
                 {sensor.icon && <Icon name={sensor.icon} size={14} />}
                 {sensor.name}
               </h2>
-              <div className={"flex flex-col gap-1"}>
+              <div className={"flex flex-col gap-1 font-mono"}>
                 {renderSensorValue(sensor.value, sensor.unit)}
               </div>
             </section>

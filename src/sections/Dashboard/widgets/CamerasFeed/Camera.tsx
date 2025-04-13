@@ -2,7 +2,7 @@ import { useCameraFeed } from "@/lib/store";
 import { Switch } from "@/components/ui/switch.tsx";
 import { cn } from "@/lib/utils.ts";
 import ReactPlayer from "react-player";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { FullscreenIcon, LoaderCircle, Unplug, VideoOff } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import {
@@ -27,8 +27,12 @@ interface CameraProps {
 }
 
 const Camera = ({ index, status, label, bitrate = 0, url }: CameraProps) => {
-  const { setCameraStatus, openCameraIndex, setOpenCameraIndex } =
-    useCameraFeed();
+  const {
+    setCameraStatus,
+    openCameraIndex,
+    setOpenCameraIndex,
+    setCameraBuffering,
+  } = useCameraFeed();
   const cameras = useCameraFeed((state) => state.cameras);
   const playerRef = useRef<ReactPlayer>(null);
   const [isRetrying, setIsRetrying] = useState(false);
@@ -44,7 +48,7 @@ const Camera = ({ index, status, label, bitrate = 0, url }: CameraProps) => {
   const displayedBitrate = status ? bitrate : 0;
 
   const NoSignalContent = () => (
-    <section className="flex flex-col items-center justify-center">
+    <section className="flex h-full flex-col items-center justify-center">
       <div className="flex flex-row items-center gap-3 font-mono select-none dark:text-white">
         <VideoOff className="inline text-rose-500" size={18} />
         NO SIGNAL
@@ -78,6 +82,11 @@ const Camera = ({ index, status, label, bitrate = 0, url }: CameraProps) => {
   const handleDialogChange = (open: boolean) => {
     setOpenCameraIndex(open ? label : null);
   };
+
+  const currentCamera = useMemo(
+    () => cameras.find((c) => c.label === openCameraIndex),
+    [cameras, openCameraIndex],
+  );
 
   return (
     <div className="flex w-full flex-col gap-2 @min-sm/cameras:w-full @min-3xl/cameras:max-w-[calc(50%-8px)] @min-6xl/cameras:max-w-[calc(33%-8px)]">
@@ -114,13 +123,13 @@ const Camera = ({ index, status, label, bitrate = 0, url }: CameraProps) => {
               <DialogTrigger asChild>
                 <FullscreenIcon className="absolute right-2 bottom-2 z-50 size-0 cursor-pointer rounded-sm border-black/10 p-1.5 text-white opacity-0 transition-all group-hover:size-8 group-hover:border group-hover:bg-black/30 group-hover:opacity-100 group-hover:shadow group-hover:backdrop-blur-md hover:scale-105 active:scale-95" />
               </DialogTrigger>
-              <DialogContent className="max-w-3/4 min-w-3/4 rounded-lg rounded-tl-none border-0 bg-black/30 p-0 transition-all dark:bg-white/20 [&>button]:hidden">
+              <DialogContent className="min-h-fit max-w-3/4 min-w-3/4 rounded-lg rounded-tl-none border-0 bg-black/30 p-0 transition-all dark:bg-white/20 [&>button]:hidden">
                 <Tabs
                   value={openCameraIndex ?? ""}
                   onValueChange={setOpenCameraIndex}
                 >
                   <div className="relative">
-                    <TabsList className="absolute -top-8 max-w-full gap-1 overflow-x-auto bg-transparent p-0">
+                    <TabsList className="absolute -top-8 max-w-full gap-1 overflow-x-auto rounded-none bg-transparent p-0">
                       {cameras
                         .filter((c) => c.status)
                         .map((c) => (
@@ -137,7 +146,7 @@ const Camera = ({ index, status, label, bitrate = 0, url }: CameraProps) => {
                               status={c.label === openCameraIndex}
                               colorOn="#e11d48"
                             />
-                            <h1 className="text-shadow rounded-b-none text-base select-none">
+                            <h1 className="text-shadow text-base select-none">
                               {c.label}
                             </h1>
                           </TabsTrigger>
@@ -147,22 +156,20 @@ const Camera = ({ index, status, label, bitrate = 0, url }: CameraProps) => {
                       className="mt-0 aspect-video rounded-lg transition-all"
                       value={openCameraIndex ?? ""}
                     >
-                      {openCameraIndex !== null &&
-                      cameras.find((c) => c.label === openCameraIndex)?.url ? (
-                        <section className="overflow-hidden rounded-lg rounded-tl-none p-2 backdrop-blur-md">
-                          <div className="h-full overflow-hidden rounded-md border border-black/20">
+                      {openCameraIndex !== null && currentCamera?.url ? (
+                        <section className="h-full overflow-hidden rounded-lg rounded-tl-none p-2 backdrop-blur-md">
+                          <div className="h-full overflow-hidden rounded-sm border border-black/20 bg-black">
                             <ReactPlayer
-                              playing={
-                                cameras.find((c) => c.label === openCameraIndex)
-                                  ?.status
+                              playing={currentCamera?.status}
+                              onBuffer={() => setCameraBuffering(index, true)}
+                              onBufferEnd={() =>
+                                setCameraBuffering(index, false)
                               }
+                              stopOnUnmount
                               volume={0}
-                              height="10%"
+                              height="100%"
                               width="100%"
-                              url={
-                                cameras.find((c) => c.label === openCameraIndex)
-                                  ?.url
-                              }
+                              url={currentCamera?.url}
                             />
                           </div>
                         </section>

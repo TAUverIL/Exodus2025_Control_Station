@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { LucideIcon, LucideProps } from "lucide-react";
-import { DynamicIcon, IconName } from "lucide-react/dynamic";
+import { DynamicIcon, IconName, iconNames } from "lucide-react/dynamic";
 import {
   Tooltip,
   TooltipContent,
@@ -331,7 +331,9 @@ const IconPicker = React.forwardRef<
 
     const renderVirtualContent = useCallback(() => {
       if (filteredIcons.length === 0) {
-        return <div className="text-center text-gray-500">No icon found</div>;
+        return (
+          <div className="text-center text-neutral-500">No icon found</div>
+        );
       }
 
       return (
@@ -416,7 +418,11 @@ const IconPicker = React.forwardRef<
     }, [isPopoverVisible, virtualizer]);
 
     return (
-      <Popover open={open ?? isOpen} onOpenChange={handleOpenChange}>
+      <Popover
+        modal={true}
+        open={open ?? isOpen}
+        onOpenChange={handleOpenChange}
+      >
         <PopoverTrigger ref={ref} asChild {...props}>
           {children || (
             <Button variant="outline">
@@ -464,6 +470,9 @@ interface IconProps extends Omit<LucideProps, "ref"> {
 
 const Icon = React.forwardRef<React.ComponentRef<LucideIcon>, IconProps>(
   ({ name, ...props }, ref) => {
+    if (!iconNames.includes(name)) {
+      return null;
+    }
     return <DynamicIcon name={name} {...props} ref={ref} />;
   },
 );

@@ -26,7 +26,14 @@ import {
 } from "@/components/ui/tabs.tsx";
 import { SensorConfig, useSensorsData } from "@/lib/store";
 import { toast } from "sonner";
-import { LucidePencil, Plus, Save, Trash2, Undo } from "lucide-react";
+import {
+  LucideAsterisk,
+  LucidePencil,
+  Plus,
+  Save,
+  Trash2,
+  Undo,
+} from "lucide-react";
 import { isEqual } from "lodash";
 
 const EditSensorsDialog = () => {
@@ -209,9 +216,13 @@ const EditSensorsDialog = () => {
                     <div className="flex items-center gap-4">
                       <Label
                         htmlFor={`sensor-name-${index}`}
-                        className="w-1/4 text-right"
+                        className="flex w-1/4 flex-row gap-0 text-right"
                       >
                         Name
+                        <LucideAsterisk
+                          size={10}
+                          className={"mb-2 h-2 text-rose-500"}
+                        />
                       </Label>
                       <Input
                         id={`sensor-name-${index}`}
@@ -226,9 +237,13 @@ const EditSensorsDialog = () => {
                     <div className="flex items-center gap-4">
                       <Label
                         htmlFor={`sensor-topic-${index}`}
-                        className="w-1/4 text-right"
+                        className="flex w-1/4 flex-row gap-0 text-right"
                       >
                         ROS Topic
+                        <LucideAsterisk
+                          size={10}
+                          className={"mb-2 h-2 text-rose-500"}
+                        />
                       </Label>
                       <Input
                         id={`sensor-topic-${index}`}
@@ -267,7 +282,7 @@ const EditSensorsDialog = () => {
                           onValueChange={(icon) =>
                             handleSensorChange(index, "icon", icon)
                           }
-                          triggerPlaceholder="Select an icon"
+                          triggerPlaceholder="Select sensor icon..."
                         />
                       </div>
                     </div>
@@ -278,7 +293,7 @@ const EditSensorsDialog = () => {
           ) : (
             <div className="rounded-lg border py-8 text-center text-pretty text-neutral-500 select-none">
               <p>No sensors configured.</p>
-              <p>Click the "+" button to add your first sensor.</p>
+              <p>Click the "+" button to add the first sensor.</p>
 
               <div className="mt-4 flex justify-center">
                 <Button
@@ -320,6 +335,7 @@ const EditSensorsDialog = () => {
               <TooltipTrigger asChild>
                 <div>
                   <Button
+                    variant={"default"}
                     onClick={handleSave}
                     className="flex items-center gap-2"
                     disabled={!canSave()}
@@ -330,18 +346,18 @@ const EditSensorsDialog = () => {
                 </div>
               </TooltipTrigger>
               {!canSave() && (
-                <TooltipContent className="flex flex-col gap-1">
+                <TooltipContent className="flex flex-col gap-1 pr-2 pl-1">
                   {(() => {
                     const invalid = findInvalidSensors();
                     if (invalid) {
                       return (
-                        <ul className="list-inside list-disc">
+                        <ul className="flex list-inside list-disc flex-col gap-1">
                           {invalid.map((sensor) => (
                             <li
                               className="flex min-w-fit flex-row items-center gap-1"
                               key={sensor.id}
                             >
-                              <span className="flex flex-row items-center gap-1 rounded bg-neutral-800 px-1 font-mono dark:bg-neutral-200">
+                              <span className="flex flex-row items-center gap-1 rounded bg-neutral-700 px-1 font-mono dark:bg-neutral-200">
                                 {sensor.icon && (
                                   <Icon name={sensor.icon} size={12} />
                                 )}{" "}

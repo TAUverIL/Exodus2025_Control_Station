@@ -6,8 +6,10 @@ interface SCameraFeedStore {
     label: string;
     bitrate: number;
     url?: string;
+    buffering?: boolean;
   }[];
   setCameraStatus: (index: number, status: boolean) => void;
+  setCameraBuffering: (index: number, buffering: boolean) => void;
   openCameraIndex: string | null;
   setOpenCameraIndex: (index: string | null) => void;
 }
@@ -56,4 +58,10 @@ export const useCameraFeed = create<SCameraFeedStore>((set) => ({
     set({
       openCameraIndex: id,
     }),
+  setCameraBuffering: (index, buffering) =>
+    set((state) => ({
+      cameras: state.cameras.map((camera, i) =>
+        i === index ? { ...camera, buffering } : camera,
+      ),
+    })),
 }));
