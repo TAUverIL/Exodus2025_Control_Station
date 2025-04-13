@@ -6,14 +6,15 @@ import {
   LucideBatteryMedium,
   LucideBatteryWarning,
 } from "lucide-react";
-import { useRoverStatus } from "@/lib/store";
 import { cn } from "@/lib/utils.ts";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
+import { useRover } from "@/lib/hooks/useRover.ts";
 
 const Battery = () => {
-  const {
-    roverStatus: { batteryLevel, isCharging },
-  } = useRoverStatus();
+  const { status } = useRover();
+
+  const isCharging = status?.is_charging ?? false;
+  const batteryLevel = status?.battery_level ?? 0;
 
   return (
     <DashboardCard

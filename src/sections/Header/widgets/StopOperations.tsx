@@ -3,29 +3,32 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { ButtonHoldAndRelease } from "@/components/ui/hold-and-release-button.tsx";
+import { useRoverStatus } from "@/lib/store";
+import { rover } from "@/lib/services/rover";
 
-const StopOperationsButton = () => {
+const StopOperations = () => {
   const [isShuttingDown, setIsShuttingDown] = useState(false);
   const [successful, setSuccessful] = useState(false);
+  const { isConnected } = useRoverStatus();
 
   const attemptShutdown = () => {
     setIsShuttingDown(true);
 
-    const promise = () =>
-      new Promise((resolve) =>
-        setTimeout(() => {
-          setIsShuttingDown(false);
-          setSuccessful(true);
-          resolve({ name: "Shutdown" });
-        }, 1000),
-      );
+    if (isConnected) {
+      // Send emergency stop command via ROS
+      rover.emergencyStop();
 
-    toast.promise(promise, {
-      loading: "Shutting down...",
-      success: "Successfully shut down the rover!",
-      error: "Failed to shut down the rover!",
-      duration: 2000,
-    });
+      // Disconnect from ROS server after emergency stop
+      rover.disconnect();
+
+      // Update UI state
+      setTimeout(() => {
+        setIsShuttingDown(false);
+        setSuccessful(true);
+      }, 1000);
+
+      toast.warning("Emergency stop activated! Disconnected from server.");
+    }
   };
 
   useEffect(() => {
@@ -41,7 +44,7 @@ const StopOperationsButton = () => {
       <AnimatePresence mode={"popLayout"}>
         <ButtonHoldAndRelease
           className={"overflow-hidden"}
-          disabled={isShuttingDown || successful}
+          disabled={isShuttingDown || successful || !isConnected}
           handler={attemptShutdown}
           holdDuration={1000}
         >
@@ -79,4 +82,4 @@ const StopOperationsButton = () => {
   );
 };
 
-export default StopOperationsButton;
+export default StopOperations;

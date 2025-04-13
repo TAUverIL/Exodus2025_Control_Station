@@ -125,15 +125,17 @@ export const MapView = ({
           args={[]}
         />
 
-        <Suspense fallback={<Loader />}>
-          <RoverModel
-            groundRef={groundRef}
-            roverRef={roverRef}
-            position={position}
-            mapView={true}
-            {...orientation}
-          />
-        </Suspense>
+        {position && (
+          <Suspense fallback={<Loader />}>
+            <RoverModel
+              groundRef={groundRef}
+              roverRef={roverRef}
+              position={position}
+              mapView={true}
+              {...orientation}
+            />
+          </Suspense>
+        )}
         <Suspense fallback={<Loader />}>
           <Ground
             groundRef={groundRef}

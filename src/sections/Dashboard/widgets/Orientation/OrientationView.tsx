@@ -55,15 +55,17 @@ export const OrientationView = ({
           position={[0, 10, -10]}
           fov={90}
         />
-        <Suspense fallback={<Loader />}>
-          <RoverModel
-            groundRef={groundRef}
-            roverRef={roverRef}
-            position={position}
-            mapView={false}
-            {...orientation}
-          />
-        </Suspense>
+        {position && (
+          <Suspense fallback={<Loader />}>
+            <RoverModel
+              groundRef={groundRef}
+              roverRef={roverRef}
+              position={position}
+              mapView={false}
+              {...orientation}
+            />
+          </Suspense>
+        )}
         <Suspense fallback={<Loader />}>
           <Ground enableClick={false} groundRef={groundRef} />
         </Suspense>

@@ -7,10 +7,11 @@ import Fallback from "@/components/Fallback.tsx";
 import { cn } from "@/lib/utils.ts";
 import { memo } from "react";
 import { MapHeader } from "@/sections/Dashboard/widgets/Map/MapHeader";
+import { useSensors } from "@/lib/hooks/useSensors.ts";
 
 const Map = memo(() => {
+  const { orientation } = useSensors();
   const gps = useSensorsData((state) => state.sensorsData.gps);
-  const orientation = useSensorsData((state) => state.sensorsData.orientation);
 
   return (
     <DashboardCard

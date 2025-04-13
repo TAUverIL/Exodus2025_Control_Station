@@ -35,6 +35,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog.tsx";
+import { useROSConnection } from "@/lib/hooks/useROSConnection";
 
 const Layout = memo(
   ({
@@ -149,6 +150,8 @@ const Footer = memo(() => {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
+  const { connectionStatus } = useROSConnection();
+
   const [newLayoutName, setNewLayoutName] = useState("");
 
   const [activeLayout, setActiveLayout] = useLocalStorage(
@@ -184,6 +187,9 @@ const Footer = memo(() => {
     setNewLayoutName("");
   };
 
+  const status =
+    connectionStatus === "connected" ? STATUS.ONLINE : STATUS.OFFLINE;
+
   return (
     <footer
       className={
@@ -191,7 +197,7 @@ const Footer = memo(() => {
       }
     >
       <section className={"flex grow flex-row items-center gap-2 truncate"}>
-        <StatusIndicator status={STATUS.ONLINE} />
+        <StatusIndicator status={status} />
         <span className={"text-xs text-zinc-500 select-none"}>|</span>
         <span
           className={

@@ -3,11 +3,12 @@ import { STATUS } from "@/lib/constants.ts";
 
 interface StatusDotProps {
   status: STATUS;
+  className?: string;
 }
 
-function StatusDot({ status }: StatusDotProps) {
+function StatusDot({ status, className }: StatusDotProps) {
   return (
-    <div className="relative flex size-2.5">
+    <div className={cn("relative flex size-2.5", className)}>
       <div
         className={cn(
           "absolute inline-flex h-full w-full rounded-full opacity-75",

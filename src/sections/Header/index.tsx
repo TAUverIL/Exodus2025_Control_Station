@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils.ts";
 import TestConnectionButton from "@/sections/Header/widgets/TestConnection.tsx";
-import StopOperations from "@/sections/Header/widgets/StopOperations.tsx";
+import StopOperations from "@/sections/Header/widgets/StopOperations";
 import { LucideRadioTower } from "lucide-react";
 import { AnimatePresence, LayoutGroup } from "motion/react";
 import ArmControls from "@/sections/Header/widgets/ArmControls.tsx";
