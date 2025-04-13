@@ -20,7 +20,6 @@ A comprehensive control interface for the TAUver Mars rover project, providing r
 - **State Management**: Zustand for global state
 - **Styling**: TailwindCSS 4.x
 - **Charting**: @nivo/line for data visualization
-- **Physics**: @react-three/cannon for physics simulation
 - **ROS Communication**: roslib for connecting to ROS
 - **Build Tool**: Vite
 
