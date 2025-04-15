@@ -43,14 +43,6 @@ export const Pin = memo(
     const isPathStart = pathWaypointSelection.startWaypointId === id;
     const isInPathMode = pathCreationMode && activePath !== null;
 
-    const portal = useRef<HTMLElement>(null);
-    useEffect(() => {
-      const portalElement = document.getElementById("root");
-      if (portalElement) {
-        portal.current = portalElement;
-      }
-    }, []);
-
     useEffect(() => {
       setIsPushedDown(false);
     }, [canSetWaypoint]);
