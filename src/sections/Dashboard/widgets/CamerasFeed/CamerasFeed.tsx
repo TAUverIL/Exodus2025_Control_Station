@@ -43,7 +43,7 @@ const CamerasFeed = memo(() => {
         <AnimatePresence mode={"popLayout"}>
           <div
             className={
-              "flex max-h-full w-full flex-row flex-wrap items-stretch gap-2 overflow-y-auto rounded"
+              "no-scrollbar flex max-h-full w-full flex-row flex-wrap items-stretch gap-2 overflow-y-auto rounded"
             }
           >
             {cameras.map((c, i) => (

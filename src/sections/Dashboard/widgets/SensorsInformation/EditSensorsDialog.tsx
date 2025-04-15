@@ -34,7 +34,7 @@ import {
   Trash2,
   Undo,
 } from "lucide-react";
-import { isEqual } from "lodash";
+import { isEqual, omit } from "lodash";
 
 const EditSensorsDialog = () => {
   const { sensors, setSensors } = useSensorsData();
@@ -314,7 +314,10 @@ const EditSensorsDialog = () => {
               <TooltipTrigger asChild>
                 <div>
                   <Button
-                    disabled={isEqual(sensors, editedSensors)}
+                    disabled={isEqual(
+                      omit(sensors, "value"),
+                      omit(editedSensors, "value"),
+                    )}
                     type="button"
                     onClick={handleReset}
                     className="flex items-center gap-2"

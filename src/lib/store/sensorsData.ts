@@ -68,22 +68,46 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
     current: 0,
     voltage: 0,
   },
-  // Initialize with default sensors based on the legacy structure
+  // Initialize with default sensors based on ROS topics
   sensors: [
     {
       id: "temperature",
       name: "Temperature",
-      topic: "/sensors/temperature",
-      value: 14.34,
+      topic: "/rover/sensors/temperature",
+      value: 20,
       unit: "°C",
       icon: "thermometer",
     },
     {
       id: "accelerometer",
       name: "Accelerometer",
-      topic: "/sensors/accelerometer",
-      value: { x: 0.12, y: 1.41, z: 0.04 },
+      topic: "/rover/sensors/accelerometer",
+      value: { x: 0.0, y: 0.0, z: 9.8 },
       icon: "gauge-circle",
+    },
+    {
+      id: "humidity",
+      name: "Humidity",
+      topic: "/rover/sensors/humidity",
+      value: 25,
+      unit: "%",
+      icon: "droplets",
+    },
+    {
+      id: "pressure",
+      name: "Pressure",
+      topic: "/rover/sensors/pressure",
+      value: 975,
+      unit: "hPa",
+      icon: "cloud",
+    },
+    {
+      id: "co2",
+      name: "CO₂",
+      topic: "/rover/sensors/gas",
+      value: 450,
+      unit: "ppm",
+      icon: "wind",
     },
   ],
 

@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { memo, useEffect, useState } from "react";
 import moment from "moment";
 import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 import { useComponentSize } from "react-use-size";
@@ -6,16 +6,34 @@ import { max } from "lodash";
 import { ResponsiveLine } from "@nivo/line";
 
 interface PlotProps {
-  data: { x: Date; y: number | null }[];
+  currentValue: number | null;
   borderColor?: string;
   backgroundColor?: string;
   unit: string;
+  maxPoints?: number;
+  refreshInterval?: number;
 }
 
 const Plot: React.FC<PlotProps> = memo(
-  ({ data, backgroundColor, borderColor, unit }) => {
+  ({ currentValue, backgroundColor, borderColor, unit, maxPoints = 10 }) => {
     const { isDarkMode } = useDarkMode();
     const { ref: sizeRef, width, height } = useComponentSize();
+
+    const [data, setData] = useState<{ x: Date; y: number | null }[]>([]);
+
+    useEffect(() => {
+      if (currentValue === null) return;
+
+      const now = new Date();
+      const newData = {
+        x: now,
+        y: currentValue,
+      };
+
+      setData((prev) => {
+        return [...prev.slice(prev.length >= maxPoints ? 1 : 0), newData];
+      });
+    }, [currentValue, maxPoints]);
 
     const transformedData = [
       {

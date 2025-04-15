@@ -35,6 +35,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog.tsx";
+import { useROSConnection } from "@/lib/hooks/useROSConnection";
+import { NotificationCenter } from "@/components/ui/notification-center.tsx";
 
 const Layout = memo(
   ({
@@ -149,6 +151,8 @@ const Footer = memo(() => {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
+  const { connectionStatus } = useROSConnection();
+
   const [newLayoutName, setNewLayoutName] = useState("");
 
   const [activeLayout, setActiveLayout] = useLocalStorage(
@@ -184,6 +188,12 @@ const Footer = memo(() => {
     setNewLayoutName("");
   };
 
+  const status = {
+    connected: STATUS.ONLINE,
+    disconnected: STATUS.OFFLINE,
+    error: STATUS.ERROR,
+  }[connectionStatus];
+
   return (
     <footer
       className={
@@ -191,15 +201,17 @@ const Footer = memo(() => {
       }
     >
       <section className={"flex grow flex-row items-center gap-2 truncate"}>
-        <StatusIndicator status={STATUS.ONLINE} />
-        <span className={"text-xs text-zinc-500 select-none"}>|</span>
+        <NotificationCenter />
+        <span className={"text-xs text-neutral-500 select-none"}>|</span>
+        <StatusIndicator status={status} />
+        <span className={"text-xs text-neutral-500 select-none"}>|</span>
         <span
           className={
-            "truncate text-sm text-zinc-600 select-none dark:text-zinc-400"
+            "truncate text-sm text-neutral-600 select-none dark:text-neutral-400"
           }
         >
           Drive Mode:{" "}
-          <span className={"text-zinc-800 dark:text-zinc-200"}>
+          <span className={"text-neutral-800 dark:text-neutral-200"}>
             {driveMode.toLocaleUpperCase()}
           </span>
         </span>
@@ -263,7 +275,7 @@ const Footer = memo(() => {
             </PopoverContent>
           </Popover>
         </section>
-        <span className={"mr-2 text-xs text-zinc-500 select-none"}>|</span>
+        <span className={"mr-2 text-xs text-neutral-500 select-none"}>|</span>
         <Time />
       </section>
     </footer>

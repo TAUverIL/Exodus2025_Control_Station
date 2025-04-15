@@ -2,15 +2,6 @@ import { useWaypoints } from "@/lib/store";
 import { ChevronDownIcon, LucideMapPinCheck, MapPinPlus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { toast } from "sonner";
@@ -24,6 +15,11 @@ import {
   ColorPicker,
   type ColorPickerValue,
 } from "@/components/ui/color-picker.tsx";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover.tsx";
 
 const DEFAULT_COLOR: ColorPickerValue = {
   hex: "#BE123C",
@@ -58,11 +54,11 @@ export const CreateWaypointDialog = () => {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleDialogChange}>
+    <Popover open={isOpen} onOpenChange={handleDialogChange}>
       <TooltipProvider>
         <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
-            <DialogTrigger asChild>
+            <PopoverTrigger asChild>
               <Button
                 className="group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
                 variant="secondary"
@@ -72,21 +68,20 @@ export const CreateWaypointDialog = () => {
                   <MapPinPlus className="size-3.5 transition-all group-hover:text-rose-500" />
                 </div>
               </Button>
-            </DialogTrigger>
+            </PopoverTrigger>
           </TooltipTrigger>
           <TooltipContent side="bottom">Add a new waypoint</TooltipContent>
         </Tooltip>
       </TooltipProvider>
 
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Add Waypoint</DialogTitle>
-          <DialogDescription>
-            Create a new waypoint to place on the map
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="grid gap-4 py-4">
+      <PopoverContent
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            handleCreate();
+          }
+        }}
+      >
+        <div className="grid gap-4 pb-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
               Name
@@ -111,7 +106,7 @@ export const CreateWaypointDialog = () => {
               >
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 font-mono"
+                  className="flex h-8 w-full items-center gap-2 font-mono"
                 >
                   <div
                     className={"h-3 w-3 rounded-full border"}
@@ -124,15 +119,13 @@ export const CreateWaypointDialog = () => {
           </div>
         </div>
 
-        <DialogFooter>
-          <Button type="button" onClick={handleCreate}>
-            <div className={"flex flex-row items-center gap-2"}>
-              <LucideMapPinCheck />
-              Create Waypoint
-            </div>
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <Button className={"w-full"} type="button" onClick={handleCreate}>
+          <div className={"flex flex-row items-center gap-2"}>
+            <LucideMapPinCheck />
+            Create Waypoint
+          </div>
+        </Button>
+      </PopoverContent>
+    </Popover>
   );
 };
