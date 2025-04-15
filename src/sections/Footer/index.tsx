@@ -151,7 +151,7 @@ const Footer = memo(() => {
     roverStatus: { driveMode },
   } = useRoverStatus();
 
-  const { connectionStatus } = useROSConnection();
+  const { connectionStatus, connectionHealth } = useROSConnection();
 
   const [newLayoutName, setNewLayoutName] = useState("");
 
@@ -203,7 +203,7 @@ const Footer = memo(() => {
       <section className={"flex grow flex-row items-center gap-2 truncate"}>
         <NotificationCenter />
         <span className={"text-xs text-neutral-500 select-none"}>|</span>
-        <StatusIndicator status={status} />
+        <StatusIndicator status={status} connectionHealth={connectionHealth} />
         <span className={"text-xs text-neutral-500 select-none"}>|</span>
         <span
           className={

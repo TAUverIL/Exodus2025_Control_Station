@@ -140,6 +140,20 @@ export interface RoverStatusMessage {
   disk_usage: number;
 }
 
+export interface ConnectionHealthMessage {
+  header: {
+    seq: number;
+    stamp: {
+      secs: number;
+      nsecs: number;
+    };
+    frame_id: string;
+  };
+  connection_strength: number; // Percentage (0-100)
+  packet_loss: number; // Percentage (0-100)
+  latency: number; // milliseconds
+}
+
 export interface ArmJointCommandMessage {
   joint_name: string;
   position: number;
@@ -194,7 +208,8 @@ export type AnyMessage = {
     | BoolMessage
     | RoverStatusMessage
     | ArmJointCommandMessage
-    | ArmGripperCommandMessage;
+    | ArmGripperCommandMessage
+    | ConnectionHealthMessage;
 };
 
 // Message type strings (used when creating topic subscribers/publishers)
@@ -211,6 +226,7 @@ export const ROS_MESSAGE_TYPES = {
   ROVER_STATUS: "tauver_msgs/RoverStatus",
   ARM_JOINT_COMMAND: "tauver_msgs/ArmJointCommand",
   ARM_GRIPPER_COMMAND: "tauver_msgs/ArmGripperCommand",
+  CONNECTION_HEALTH: "tauver_msgs/ConnectionHealth",
 };
 
 // ROS service type strings
@@ -228,6 +244,7 @@ export enum ROS_TOPICS {
   BATTERY_STATE = "/rover/battery",
   LASER_SCAN = "/rover/scan",
   POSE = "/rover/pose",
+  CONNECTION_HEALTH = "/rover/connection_health",
 
   // Sensor topics
   TEMPERATURE = "/rover/sensors/temperature",

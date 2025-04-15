@@ -24,6 +24,11 @@ export class MockROSServer {
   // Track the drive mode state
   private driveMode: string = "manual"; // 'manual' or 'autonomous'
 
+  // Track connection health metrics
+  private connectionStrength: number = 100; // percentage value
+  private packetLoss: number = 0; // percentage value
+  private latency: number = 20; // ms
+
   constructor(port: number = 9090) {
     this.port = port;
     this.wss = new WebSocketServer({ port });
@@ -211,7 +216,50 @@ export class MockROSServer {
     }
   }
 
+  private simulateConnectionQuality() {
+    // Simulates variable connection quality
+    // Randomizes connection metrics to provide realistic simulation
+
+    // Randomly vary connection strength (60-100%)
+    this.connectionStrength = Math.max(
+      60,
+      100 - Math.floor(Math.random() * 40),
+    );
+
+    // Packet loss correlates inversely with connection strength (0-30%)
+    this.packetLoss = Math.min(
+      30,
+      Math.max(
+        0,
+        Math.floor((100 - this.connectionStrength) * 0.7 + Math.random() * 5),
+      ),
+    );
+
+    // Latency inversely correlates with connection strength (20-300ms)
+    this.latency = Math.floor(
+      20 + (100 - this.connectionStrength) * 3 + Math.random() * 30,
+    );
+  }
+
   private startMockPublishers() {
+    // Simulate connection quality variations every 2-5 seconds
+    setInterval(
+      () => this.simulateConnectionQuality(),
+      2000 + Math.random() * 3000,
+    );
+
+    // Send connection health data
+    this.createMockPublisher(
+      ROS_TOPICS.CONNECTION_HEALTH,
+      () => ({
+        header: this.createHeader(),
+        connection_strength: this.connectionStrength,
+        packet_loss: this.packetLoss,
+        latency: this.latency,
+      }),
+      500,
+    );
+
     // Send fake rover status data periodically
     this.createMockPublisher(ROS_TOPICS.ROVER_STATUS, () => ({
       battery_level: 82,
