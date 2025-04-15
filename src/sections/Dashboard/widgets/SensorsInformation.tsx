@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils.ts";
 import Plot from "@/components/ui/plot.tsx";
 import { IconName } from "lucide-react/dynamic";
+import { useDarkMode } from "@/lib/hooks/useDarkMode.ts";
 
 const renderSensorValue = (value: object | number | string, unit?: string) => {
   if (isObject(value)) {
@@ -65,6 +66,7 @@ const Sensor = ({
   isConnected: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const { isDarkMode } = useDarkMode();
 
   return (
     <section
@@ -98,10 +100,10 @@ const Sensor = ({
         <div className={cn("h-32 max-h-32 w-full", !isOpen && "hidden")}>
           <Plot
             key={sensor.id}
-            backgroundColor={"#00000050"}
             unit={sensor.unit ?? ""}
             currentValue={sensor.value}
-            borderColor={"#00000080"}
+            backgroundColor={!isDarkMode ? "#00000050" : "#ffffff50"}
+            borderColor={!isDarkMode ? "#00000080" : "#ffffff80"}
           />
         </div>
       )}
