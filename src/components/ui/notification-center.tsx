@@ -15,6 +15,7 @@ import {
   Bell,
   Info,
   MessageSquareOff,
+  User,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,8 @@ export function NotificationCenter() {
         return <AlertTriangle className="size-4 text-amber-500" />;
       case "critical":
         return <AlertCircle className="size-4 text-rose-500" />;
+      case "user":
+        return <User className="size-4 text-neutral-500" />;
     }
   };
 
@@ -63,6 +66,8 @@ export function NotificationCenter() {
         return "dark:text-amber-500 text-amber-700 bg-amber-50 dark:bg-amber-950/30 border-amber-500/20 dark:text-amber-100";
       case "critical":
         return "dark:text-rose-500 text-rose-700 bg-rose-50 dark:bg-rose-950/30 border-rose-500/20 dark:text-rose-100";
+      case "user":
+        return "dark:text-neutral-500 text-neutral-700 bg-neutral-50 dark:bg-neutral-950/30 border-neutral-500/20 dark:text-neutral-100";
     }
   };
 
@@ -95,6 +100,26 @@ export function NotificationCenter() {
           <div className="flex items-center space-x-2 text-sm *:w-full">
             <div
               className={cn(
+                "flex items-center space-x-1 rounded-sm border border-neutral-500/30 bg-transparent px-4 py-2 transition hover:bg-neutral-500/5 active:bg-neutral-500/20",
+                filters.user &&
+                  "bg-neutral-500/10 hover:bg-neutral-500/10 active:bg-neutral-500/30",
+              )}
+            >
+              <Checkbox
+                hidden
+                id="filter-user"
+                checked={filters.user}
+                onCheckedChange={() => toggleFilter("user")}
+              />
+              <label
+                htmlFor="filter-user"
+                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 text-sm select-none"
+              >
+                <User className="size-3.5 text-neutral-500" /> User
+              </label>
+            </div>
+            <div
+              className={cn(
                 "flex items-center space-x-1 rounded-sm border border-blue-500/30 bg-transparent px-4 py-2 transition hover:bg-blue-500/5 active:bg-blue-500/20",
                 filters.info &&
                   "bg-blue-500/10 hover:bg-blue-500/10 active:bg-blue-500/30",
@@ -110,7 +135,7 @@ export function NotificationCenter() {
                 htmlFor="filter-info"
                 className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 text-sm select-none"
               >
-                <Info className="size-3.5 text-blue-500" /> Information
+                <Info className="size-3.5 text-blue-500" /> Info
               </label>
             </div>
 
@@ -158,7 +183,7 @@ export function NotificationCenter() {
           </div>
         </SheetHeader>
 
-        <div className="h-[calc(100vh-180px)] w-full overflow-y-auto px-4 [&>div]:!block">
+        <div className="no-scrollbar h-[calc(100vh-180px)] w-full overflow-y-auto px-4">
           {filteredNotifications.length === 0 ? (
             <div className="text-muted-foreground flex h-32 items-center justify-center text-center">
               No notifications to display
@@ -189,8 +214,8 @@ export function NotificationCenter() {
                       <span className="text-xs font-medium uppercase">
                         {notification.type}
                       </span>
-                      <span className="text-muted-foreground text-xs">
-                        {format(notification.timestamp, "HH:mm:ss.ms")}
+                      <span className="text-muted-foreground font-mono text-xs">
+                        at {format(notification.timestamp, "HH:mm:ss.SSS")}
                       </span>
                     </div>
 

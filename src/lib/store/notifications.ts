@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { v4 as uuidv4 } from "uuid";
 
-export type NotificationType = "info" | "warning" | "critical";
+export type NotificationType = "user" | "info" | "warning" | "critical";
 
 export interface Notification {
   id: string;
@@ -17,6 +17,7 @@ interface NotificationsStore {
     info: boolean;
     warning: boolean;
     critical: boolean;
+    user: boolean;
   };
   unreadCount: number;
 
@@ -37,6 +38,7 @@ export const useNotifications = create<NotificationsStore>((set) => ({
     info: true,
     warning: true,
     critical: true,
+    user: true,
   },
   unreadCount: 0,
 

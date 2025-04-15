@@ -61,7 +61,7 @@ export const CreatePathDialog = () => {
     enablePathCreation();
 
     setIsOpen(false);
-    toast.success("Ready to create path", {
+    toast.info("Ready to create path", {
       description: "Click on waypoints to connect them with path segments",
     });
     setName("New Path");

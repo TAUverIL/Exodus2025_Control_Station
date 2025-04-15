@@ -145,7 +145,11 @@ const SensorsInformation = () => {
         </header>
       }
     >
-      <div className={"flex h-full w-full flex-col gap-2 overflow-scroll"}>
+      <div
+        className={
+          "no-scrollbar flex h-full w-full flex-col gap-2 overflow-y-auto"
+        }
+      >
         {filteredSensors && filteredSensors.length > 0 ? (
           filteredSensors.map((sensor) => (
             <section

@@ -2,7 +2,7 @@ import { memo, RefObject, useMemo, useRef } from "react";
 import { Mesh, Raycaster, Vector2 } from "three";
 import { useThree } from "@react-three/fiber";
 import { Gltf } from "@react-three/drei";
-import { useWaypoints } from "@/lib/store";
+import { useNotifications, useWaypoints } from "@/lib/store";
 //@ts-expect-error: Cannot find module 'three/examples/jsm/loaders/GLTFLoader' for some reason
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { ThreeEvent } from "@react-three/fiber/dist/declarations/src/core/events";
@@ -68,6 +68,12 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
         disableSetWaypoint();
         setHover(null);
         setActiveWaypointId(null);
+        useNotifications
+          .getState()
+          .addNotification(
+            `Moved waypoint "${activeWaypoint?.name || "Unknown"}"`,
+            "user",
+          );
         toast.success(
           () => (
             <>
@@ -90,6 +96,13 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
       addWaypoint(point);
       disableSetWaypoint();
       setHover(null);
+
+      useNotifications
+        .getState()
+        .addNotification(
+          `Set waypoint "${newWaypoint?.name || "Unknown"}"`,
+          "user",
+        );
 
       toast.success(
         () => (

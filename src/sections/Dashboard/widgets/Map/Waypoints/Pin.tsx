@@ -4,7 +4,7 @@ import { Billboard, Text } from "@react-three/drei";
 import * as THREE from "three";
 import { Object3D } from "three";
 import { useSpring } from "@react-spring/three";
-import { ExtendedWaypoint, useWaypoints } from "@/lib/store";
+import { ExtendedWaypoint, useNotifications, useWaypoints } from "@/lib/store";
 import { getContrastingColor } from "@uiw/color-convert";
 import { toast } from "sonner";
 import { ThreeEvent } from "@react-three/fiber/dist/declarations/src/core/events";
@@ -71,6 +71,9 @@ export const Pin = memo(
           setPathEndWaypoint(id);
         } else if (pathWaypointSelection.endWaypointId === id) {
           useWaypoints.getState().disablePathCreation();
+          useNotifications
+            .getState()
+            .addNotification(`Created path "${activePath.name}"`, "user");
           toast.success(`Path "${activePath.name}" created successfully`);
         } else {
           const lastWaypointId = pathWaypointSelection.endWaypointId;
