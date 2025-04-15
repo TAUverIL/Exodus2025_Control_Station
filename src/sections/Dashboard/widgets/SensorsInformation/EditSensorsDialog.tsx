@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -136,6 +136,13 @@ const EditSensorsDialog = () => {
     }
     return null;
   };
+
+  const isUnchanged = useMemo(() => {
+    return isEqual(
+      sensors.map((s) => omit(s, "value")),
+      editedSensors.map((s) => omit(s, "value")),
+    );
+  }, [sensors, editedSensors]);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleDialogOpen}>
@@ -314,10 +321,7 @@ const EditSensorsDialog = () => {
               <TooltipTrigger asChild>
                 <div>
                   <Button
-                    disabled={isEqual(
-                      omit(sensors, "value"),
-                      omit(editedSensors, "value"),
-                    )}
+                    disabled={isUnchanged}
                     type="button"
                     onClick={handleReset}
                     className="flex items-center gap-2"
@@ -327,7 +331,7 @@ const EditSensorsDialog = () => {
                   </Button>
                 </div>
               </TooltipTrigger>
-              {isEqual(sensors, editedSensors) && (
+              {isUnchanged && (
                 <TooltipContent>No changes to undo</TooltipContent>
               )}
             </Tooltip>

@@ -1,49 +1,19 @@
 import { create } from "zustand";
 import { IconName } from "lucide-react/dynamic";
+import { ROS_TOPICS } from "@/lib/types/ros.ts";
 
 export interface SensorConfig {
   id: string;
   name: string;
   topic: string;
   icon?: IconName;
-  value: number | string | { [key: string]: number };
+  value: number | string | object;
   unit?: string;
   format?: string;
 }
 
 interface SSensorsDataStore {
-  // Legacy data structure (for backwards compatibility)
-  sensorsData: {
-    orientation: {
-      pitch: number;
-      roll: number;
-      yaw: number;
-    };
-    accelerometer: {
-      x: number;
-      y: number;
-      z: number;
-    };
-    gps: [number, number, number];
-    temperature: number;
-    current: number;
-    voltage: number;
-  };
-  // New configurable sensors
   sensors: SensorConfig[];
-
-  // Legacy setters
-  setOrientation: (data: { pitch: number; roll: number; yaw: number }) => void;
-  setVoltage: (voltage: number) => void;
-  setCurrent: (current: number) => void;
-  setGps: (gps: [number, number, number]) => void;
-  setAccelerometer: (accelerometer: {
-    x: number;
-    y: number;
-    z: number;
-  }) => void;
-
-  // New methods for configurable sensors
   addSensor: (sensor: Omit<SensorConfig, "id">) => string;
   updateSensor: (id: string, sensor: Partial<Omit<SensorConfig, "id">>) => void;
   removeSensor: (id: string) => void;
@@ -52,28 +22,11 @@ interface SSensorsDataStore {
 }
 
 export const useSensorsData = create<SSensorsDataStore>((set) => ({
-  sensorsData: {
-    orientation: {
-      pitch: 0,
-      roll: 0,
-      yaw: 0,
-    },
-    accelerometer: {
-      x: 0.12,
-      y: 1.41,
-      z: 0.04,
-    },
-    gps: [0, 1.6, 0],
-    temperature: 14.34,
-    current: 0,
-    voltage: 0,
-  },
-  // Initialize with default sensors based on ROS topics
   sensors: [
     {
       id: "temperature",
       name: "Temperature",
-      topic: "/rover/sensors/temperature",
+      topic: ROS_TOPICS.TEMPERATURE,
       value: 20,
       unit: "°C",
       icon: "thermometer",
@@ -81,14 +34,21 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
     {
       id: "accelerometer",
       name: "Accelerometer",
-      topic: "/rover/sensors/accelerometer",
+      topic: ROS_TOPICS.ACCELEROMETER,
       value: { x: 0.0, y: 0.0, z: 9.8 },
       icon: "gauge-circle",
     },
     {
+      id: "gps",
+      name: "GPS",
+      topic: ROS_TOPICS.GPS,
+      value: {},
+      icon: "map-pin",
+    },
+    {
       id: "humidity",
       name: "Humidity",
-      topic: "/rover/sensors/humidity",
+      topic: ROS_TOPICS.HUMIDITY,
       value: 25,
       unit: "%",
       icon: "droplets",
@@ -96,7 +56,7 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
     {
       id: "pressure",
       name: "Pressure",
-      topic: "/rover/sensors/pressure",
+      topic: ROS_TOPICS.PRESSURE,
       value: 975,
       unit: "hPa",
       icon: "cloud",
@@ -104,36 +64,13 @@ export const useSensorsData = create<SSensorsDataStore>((set) => ({
     {
       id: "co2",
       name: "CO₂",
-      topic: "/rover/sensors/gas",
+      topic: ROS_TOPICS.GAS,
       value: 450,
       unit: "ppm",
       icon: "wind",
     },
   ],
 
-  // Legacy setters
-  setOrientation: (data) =>
-    set((state) => ({
-      sensorsData: { ...state.sensorsData, orientation: data },
-    })),
-  setVoltage: (voltage) =>
-    set((state) => ({
-      sensorsData: { ...state.sensorsData, voltage: voltage },
-    })),
-  setCurrent: (current) =>
-    set((state) => ({
-      sensorsData: { ...state.sensorsData, current: current },
-    })),
-  setGps: (gps) =>
-    set((state) => ({
-      sensorsData: { ...state.sensorsData, gps: gps },
-    })),
-  setAccelerometer: (accelerometer) =>
-    set((state) => ({
-      sensorsData: { ...state.sensorsData, accelerometer },
-    })),
-
-  // New methods for configurable sensors
   addSensor: (sensor) => {
     const id = Date.now().toString();
     set((state) => ({

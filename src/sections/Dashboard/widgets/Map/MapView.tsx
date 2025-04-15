@@ -111,7 +111,7 @@ export const MapView = ({
         <OrbitControls
           makeDefault
           minPolarAngle={0}
-          maxPolarAngle={Math.PI / 2}
+          maxPolarAngle={Math.PI / 2.1}
           minDistance={1000}
           maxDistance={1000}
           maxZoom={50}

@@ -1,5 +1,4 @@
 import { MapView } from "@/sections/Dashboard/widgets/Map/MapView.tsx";
-import { useSensorsData } from "@/lib/store";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { LucideMap } from "lucide-react";
 import { ErrorBoundary } from "react-error-boundary";
@@ -11,7 +10,9 @@ import { useSensors } from "@/lib/hooks/useSensors.ts";
 
 const Map = memo(() => {
   const { orientation } = useSensors();
-  const gps = useSensorsData((state) => state.sensorsData.gps);
+  // const gpsSensor = useSensorsData((state) =>
+  //   state.sensors.find((s) => s.id === "gps"),
+  // );
 
   return (
     <DashboardCard
@@ -38,7 +39,7 @@ const Map = memo(() => {
             "group relative h-full w-full cursor-move overflow-hidden border",
           )}
         >
-          <MapView orientation={orientation} position={gps} />
+          <MapView orientation={orientation} position={[0, 1.5, 0]} />
         </div>
       </ErrorBoundary>
     </DashboardCard>

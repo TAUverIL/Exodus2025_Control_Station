@@ -392,7 +392,7 @@ export class MockROSServer {
       ROS_TOPICS.GPS,
       () => ({
         header: this.createHeader(),
-        latitude: 34.397 + (Math.random() - 0.5) * 0.01, // Mars Pathfinder landing site
+        latitude: 34.397 + (Math.random() - 0.5) * 0.01,
         longitude: 150.644 + (Math.random() - 0.5) * 0.01,
         altitude: -2.5 + Math.random(),
         position_covariance: new Array(9).fill(0),

@@ -12,7 +12,7 @@ import {
   AlertCircle,
   AlertOctagon,
   AlertTriangle,
-  Bell,
+  BotMessageSquare,
   Info,
   MessageSquareOff,
   User,
@@ -82,9 +82,9 @@ export function NotificationCenter() {
           }}
           className="flex cursor-pointer flex-row items-center gap-1.5"
         >
-          <Bell
+          <BotMessageSquare
             className={"transition hover:text-rose-500 active:scale-90"}
-            size={14}
+            size={16}
           />
           {unreadCount > 0 && (
             <Badge className="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 px-3 text-[10px] font-medium text-white">
@@ -96,11 +96,18 @@ export function NotificationCenter() {
 
       <SheetContent side="left" className="w-[450px] sm:max-w-md">
         <SheetHeader className="border-b pb-3">
-          <SheetTitle>Notifications</SheetTitle>
+          <SheetTitle
+            className={
+              "flex flex-row items-center gap-2 pb-2 text-xl select-none"
+            }
+          >
+            <BotMessageSquare size={22} />
+            Notifications
+          </SheetTitle>
           <div className="flex items-center space-x-2 text-sm *:w-full">
             <div
               className={cn(
-                "flex items-center space-x-1 rounded-sm border border-neutral-500/30 bg-transparent px-4 py-2 transition hover:bg-neutral-500/5 active:bg-neutral-500/20",
+                "flex items-center space-x-1 rounded-sm border border-neutral-500/30 bg-transparent transition hover:bg-neutral-500/5 active:bg-neutral-500/20",
                 filters.user &&
                   "bg-neutral-500/10 hover:bg-neutral-500/10 active:bg-neutral-500/30",
               )}
@@ -113,14 +120,14 @@ export function NotificationCenter() {
               />
               <label
                 htmlFor="filter-user"
-                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 text-sm select-none"
+                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-2 text-sm select-none"
               >
                 <User className="size-3.5 text-neutral-500" /> User
               </label>
             </div>
             <div
               className={cn(
-                "flex items-center space-x-1 rounded-sm border border-blue-500/30 bg-transparent px-4 py-2 transition hover:bg-blue-500/5 active:bg-blue-500/20",
+                "flex items-center space-x-1 rounded-sm border border-blue-500/30 bg-transparent transition hover:bg-blue-500/5 active:bg-blue-500/20",
                 filters.info &&
                   "bg-blue-500/10 hover:bg-blue-500/10 active:bg-blue-500/30",
               )}
@@ -133,7 +140,7 @@ export function NotificationCenter() {
               />
               <label
                 htmlFor="filter-info"
-                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 text-sm select-none"
+                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-2 text-sm select-none"
               >
                 <Info className="size-3.5 text-blue-500" /> Info
               </label>
@@ -141,7 +148,7 @@ export function NotificationCenter() {
 
             <div
               className={cn(
-                "flex items-center space-x-1 rounded-sm border border-amber-500/30 bg-transparent px-4 py-2 transition hover:bg-amber-500/5 active:bg-amber-500/20",
+                "flex items-center space-x-1 rounded-sm border border-amber-500/30 bg-transparent transition hover:bg-amber-500/5 active:bg-amber-500/20",
                 filters.warning &&
                   "bg-amber-500/10 hover:bg-amber-500/10 active:bg-amber-500/30",
               )}
@@ -154,7 +161,7 @@ export function NotificationCenter() {
               />
               <label
                 htmlFor="filter-warning"
-                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 text-sm select-none"
+                className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-2 text-sm select-none"
               >
                 <AlertTriangle className="size-3.5 text-amber-500" /> Warning
               </label>
@@ -162,7 +169,7 @@ export function NotificationCenter() {
 
             <div
               className={cn(
-                "flex items-center space-x-1 rounded-sm border border-rose-500/30 bg-transparent px-4 py-2 transition hover:bg-rose-500/5 active:bg-rose-500/20",
+                "flex items-center space-x-1 rounded-sm border border-rose-500/30 bg-transparent transition hover:bg-rose-500/5 active:bg-rose-500/20",
                 filters.critical &&
                   "bg-rose-500/10 hover:bg-rose-500/10 active:bg-rose-500/30",
               )}
@@ -175,7 +182,7 @@ export function NotificationCenter() {
               />
               <label
                 htmlFor="filter-critical"
-                className="flex w-full cursor-pointer items-center justify-center gap-1.5 text-sm select-none"
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 px-4 py-2 text-sm select-none"
               >
                 <AlertOctagon className="size-3.5 text-rose-500" /> Critical
               </label>
@@ -185,7 +192,7 @@ export function NotificationCenter() {
 
         <div className="no-scrollbar h-[calc(100vh-180px)] w-full overflow-y-auto px-4">
           {filteredNotifications.length === 0 ? (
-            <div className="text-muted-foreground flex h-32 items-center justify-center text-center">
+            <div className="text-muted-foreground flex h-32 items-center justify-center text-center select-none">
               No notifications to display
             </div>
           ) : (

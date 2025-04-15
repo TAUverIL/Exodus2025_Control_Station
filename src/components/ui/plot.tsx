@@ -11,7 +11,6 @@ interface PlotProps {
   backgroundColor?: string;
   unit: string;
   maxPoints?: number;
-  refreshInterval?: number;
 }
 
 const Plot: React.FC<PlotProps> = memo(

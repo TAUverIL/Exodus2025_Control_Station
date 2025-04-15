@@ -252,10 +252,14 @@ class ROSService {
         useNotifications
           .getState()
           .addNotification(
-            `Critical message on ${topicName}: ${messageStr.substring(0, 100)}${messageStr.length > 100 ? "..." : ""}`,
+            `Critical message on ${topicName}: ${messageStr}`,
             "critical",
             topicName,
           );
+        toast.error("Critical message received", {
+          description: `On "${topicName}"`,
+          richColors: true,
+        });
       }
 
       // Call the original callback

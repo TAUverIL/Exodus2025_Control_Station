@@ -4,14 +4,16 @@ import {
   LucideRotate3d,
   LucideRotateCw,
 } from "lucide-react";
-import { useSensorsData } from "@/lib/store";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { cn } from "@/lib/utils.ts";
 import { OrientationView } from "@/sections/Dashboard/widgets/Orientation/OrientationView.tsx";
+import { useSensors } from "@/lib/hooks/useSensors.ts";
 
 const Orientation = () => {
-  const gps = useSensorsData((state) => state.sensorsData.gps);
-  const orientation = useSensorsData((state) => state.sensorsData.orientation);
+  const { orientation } = useSensors();
+  // const gpsSensor = useSensorsData((state) =>
+  //   state.sensors.find((s) => s.id === "gps"),
+  // );
 
   return (
     <DashboardCard
@@ -52,7 +54,7 @@ const Orientation = () => {
           "group relative h-full w-full cursor-move overflow-hidden border",
         )}
       >
-        <OrientationView orientation={orientation} position={gps} />
+        <OrientationView orientation={orientation} position={[0, 1.5, 0]} />
       </div>
     </DashboardCard>
   );

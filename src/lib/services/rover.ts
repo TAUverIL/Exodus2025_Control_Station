@@ -257,7 +257,11 @@ class Rover {
         } else if (messageType === "sensor_msgs/MagneticField") {
           value = message.magnetic_field || { x: 0, y: 0, z: 0 };
         } else if (messageType === "sensor_msgs/NavSatFix") {
-          value = [message.latitude, message.longitude, message.altitude];
+          value = {
+            lat: message.latitude,
+            lon: message.longitude,
+            alt: message.altitude,
+          };
         } else {
           // For unknown types, try to extract some common fields
           value = message.data || message.value || message;

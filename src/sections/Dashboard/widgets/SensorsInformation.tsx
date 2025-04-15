@@ -14,16 +14,20 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils.ts";
+import Plot from "@/components/ui/plot.tsx";
+import { IconName } from "lucide-react/dynamic";
 
 const renderSensorValue = (value: object | number | string, unit?: string) => {
   if (isObject(value)) {
-    // Handle objects like accelerometer with x, y, z
     return (
-      <div className="flex flex-row gap-1 text-xs">
-        {Object.entries(value).map(([key, val]) => (
+      <div className="flex flex-row gap-2 text-xs">
+        {Object.entries(value).map(([key, val], index) => (
           <span key={key}>
-            {key.toUpperCase()}:{" "}
+            <span className={"opacity-60"}>{key.toUpperCase()}: </span>
             {typeof val === "number" ? val.toFixed(2) : val}
+            <span className={"opacity-60"}>
+              {index === Object.keys(value).length - 1 ? "" : ","}
+            </span>
           </span>
         ))}
       </div>
@@ -45,6 +49,64 @@ const renderSensorValue = (value: object | number | string, unit?: string) => {
       </span>
     );
   }
+};
+
+const Sensor = ({
+  sensor,
+  isConnected,
+}: {
+  sensor: {
+    id: string;
+    name: string;
+    value: object | number | string;
+    unit?: string;
+    icon?: IconName;
+  };
+  isConnected: boolean;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <section
+      key={sensor.id}
+      className={
+        "flex w-full flex-row flex-wrap items-center justify-between gap-2"
+      }
+    >
+      <h2
+        onClick={() => {
+          if (isConnected) setIsOpen((prev) => !prev);
+        }}
+        className={cn(
+          "ml-[1px] flex flex-row items-center gap-2 text-sm transition select-none",
+          typeof sensor.value === "number" &&
+            isConnected &&
+            "cursor-pointer hover:font-bold active:font-medium",
+        )}
+      >
+        {sensor.icon && <Icon name={sensor.icon} size={14} />}
+        {sensor.name}
+      </h2>
+      <div className={"flex flex-col gap-1 font-mono"}>
+        {isConnected ? (
+          renderSensorValue(sensor.value, sensor.unit)
+        ) : (
+          <span className="text-xs">{"N/A"}</span>
+        )}
+      </div>
+      {typeof sensor.value === "number" && (
+        <div className={cn("h-32 max-h-32 w-full", !isOpen && "hidden")}>
+          <Plot
+            key={sensor.id}
+            backgroundColor={"#00000050"}
+            unit={sensor.unit ?? ""}
+            currentValue={sensor.value}
+            borderColor={"#00000080"}
+          />
+        </div>
+      )}
+    </section>
+  );
 };
 
 const SensorsInformation = () => {
@@ -150,38 +212,25 @@ const SensorsInformation = () => {
           "no-scrollbar flex h-full w-full flex-col gap-2 overflow-y-auto"
         }
       >
-        {filteredSensors && filteredSensors.length > 0 ? (
-          filteredSensors.map((sensor) => (
-            <section
-              key={sensor.id}
-              className={
-                "flex w-full flex-row flex-wrap items-center justify-between gap-2"
-              }
-            >
-              <h2
-                className={"ml-[1px] flex flex-row items-center gap-2 text-sm"}
-              >
-                {sensor.icon && <Icon name={sensor.icon} size={14} />}
-                {sensor.name}
-              </h2>
-              <div className={"flex flex-col gap-1 font-mono"}>
-                {isConnected ? (
-                  renderSensorValue(sensor.value, sensor.unit)
-                ) : (
-                  <span className="text-xs">{"N/A"}</span>
-                )}
-              </div>
-            </section>
-          ))
-        ) : (
-          <div className="py-4 text-center text-neutral-500 select-none">
-            {searchQuery ? (
-              <p>No sensors match your search</p>
-            ) : (
-              <p>No sensors configured</p>
-            )}
-          </div>
-        )}
+        <AnimatePresence mode={"popLayout"}>
+          {filteredSensors && filteredSensors.length > 0 ? (
+            filteredSensors.map((sensor) => (
+              <Sensor
+                key={sensor.id}
+                sensor={sensor}
+                isConnected={isConnected}
+              />
+            ))
+          ) : (
+            <div className="py-4 text-center text-neutral-500 select-none">
+              {searchQuery ? (
+                <p>No sensors match your search</p>
+              ) : (
+                <p>No sensors configured</p>
+              )}
+            </div>
+          )}
+        </AnimatePresence>
       </div>
     </DashboardCard>
   );
