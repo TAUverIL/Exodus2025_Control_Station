@@ -147,6 +147,12 @@ class ROSService {
       // Replace the old topic in the map
       this.subscribers.set(topicName, newTopic);
     });
+
+    // Trigger an event that the connection has been reestablished
+    // This will allow other parts of the application to reinitialize their subscriptions
+    console.log("Emitting reconnection event");
+    const reconnectEvent = new CustomEvent("ros-reconnected");
+    window.dispatchEvent(reconnectEvent);
   }
 
   /**
@@ -220,7 +226,7 @@ class ROSService {
 
       // If there are no more callbacks, remove the topic from the map
       // @ts-expect-error: TypeScript doesn't know about the callbacks property
-      if (topic.callbacks.length === 0) {
+      if (topic.callbacks?.length === 0) {
         this.subscribers.delete(topicName);
       }
     };

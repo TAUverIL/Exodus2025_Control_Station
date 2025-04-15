@@ -229,6 +229,15 @@ export enum ROS_TOPICS {
   LASER_SCAN = "/rover/scan",
   POSE = "/rover/pose",
 
+  // Sensor topics
+  TEMPERATURE = "/rover/sensors/temperature",
+  ACCELEROMETER = "/rover/sensors/accelerometer",
+  HUMIDITY = "/rover/sensors/humidity",
+  PRESSURE = "/rover/sensors/pressure",
+  MAGNETOMETER = "/rover/sensors/magnetometer",
+  GPS = "/rover/sensors/gps",
+  GAS = "/rover/sensors/gas",
+
   // Publications (outgoing commands to rover)
   CMD_VEL = "/rover/cmd_vel",
   ARM_JOINT_COMMAND = "/rover/arm/joint_command",

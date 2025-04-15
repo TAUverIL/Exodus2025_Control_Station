@@ -32,9 +32,15 @@ export function useROSConnection() {
     rover.disconnect();
   }, []);
 
+  const reconnect = useCallback(async () => {
+    rover.disconnect();
+    await testConnection();
+  }, [testConnection]);
+
   return {
     testConnection,
     disconnect,
+    reconnect,
     isConnecting,
     connectionUrl,
     setConnectionUrl,

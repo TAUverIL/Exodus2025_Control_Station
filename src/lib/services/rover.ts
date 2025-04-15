@@ -18,6 +18,7 @@ import {
   TwistMessage,
 } from "../types/ros";
 import { toast } from "sonner";
+import { useSensorsData } from "@/lib/store";
 
 /**
  * Rover class - Singleton for interacting with the TAUver rover
@@ -65,6 +66,14 @@ class Rover {
 
       if (connected) {
         this.subscribeToTopics();
+        this.subscribeSensorsTopics();
+
+        // Listen for reconnection events
+        window.addEventListener("ros-reconnected", () => {
+          console.log("ROS reconnected, resubscribing to topics and sensors");
+          this.subscribeToTopics();
+          this.subscribeSensorsTopics();
+        });
       }
 
       return connected;
@@ -136,6 +145,131 @@ class Rover {
         this.poseCallbacks.forEach((callback) => callback(message));
       },
     );
+  }
+
+  // Map to keep track of active sensor topic subscriptions
+  private sensorSubscriptions: Map<string, () => void> = new Map();
+
+  /**
+   * Subscribe to sensor topics and update the sensor store
+   */
+  private subscribeSensorsTopics(): void {
+    // Get access to the sensor store
+    import("../store/sensorsData").then(({ useSensorsData }) => {
+      // Clear existing sensor subscriptions first to avoid duplicates
+      this.sensorSubscriptions.forEach((unsubscribe) => unsubscribe());
+      this.sensorSubscriptions.clear();
+
+      // Subscribe to changes in the sensors configuration
+      useSensorsData.subscribe((state) => {
+        this.updateSensorSubscriptions(state.sensors);
+      });
+
+      // Initial setup
+      this.updateSensorSubscriptions(useSensorsData.getState().sensors);
+    });
+  }
+
+  /**
+   * Update sensor topic subscriptions based on the current configuration
+   */
+  private updateSensorSubscriptions(sensors: any[]): void {
+    if (!sensors) return;
+
+    // Get all topics from current sensors
+    const currentTopics = new Set(sensors.map((s) => s.topic));
+
+    // Unsubscribe from topics that are no longer in the configuration
+    for (const [topic, unsubscribe] of this.sensorSubscriptions.entries()) {
+      if (!currentTopics.has(topic)) {
+        unsubscribe();
+        this.sensorSubscriptions.delete(topic);
+        console.log(`Unsubscribed from sensor topic: ${topic}`);
+      }
+    }
+
+    // Subscribe to new topics
+    for (const sensor of sensors) {
+      if (!this.sensorSubscriptions.has(sensor.topic)) {
+        this.subscribeSensorTopic(sensor);
+      }
+    }
+  }
+
+  /**
+   * Subscribe to an individual sensor topic
+   */
+  private subscribeSensorTopic(sensor: any): void {
+    // Determine the message type based on the topic path or pattern
+    let messageType = "std_msgs/Float32"; // Default
+
+    if (sensor.topic.includes("/temperature")) {
+      messageType = "std_msgs/Float32";
+    } else if (sensor.topic.includes("/accelerometer")) {
+      messageType = "geometry_msgs/Vector3";
+    } else if (sensor.topic.includes("/humidity")) {
+      messageType = "sensor_msgs/RelativeHumidity";
+    } else if (sensor.topic.includes("/pressure")) {
+      messageType = "sensor_msgs/FluidPressure";
+    } else if (sensor.topic.includes("/gas")) {
+      messageType = "tauver_msgs/GasReadings";
+    } else if (sensor.topic.includes("/radiation")) {
+      messageType = "sensor_msgs/Illuminance";
+    } else if (sensor.topic.includes("/magnetometer")) {
+      messageType = "sensor_msgs/MagneticField";
+    } else if (sensor.topic.includes("/gps")) {
+      messageType = "sensor_msgs/NavSatFix";
+    }
+
+    console.log(
+      `Subscribing to sensor topic: ${sensor.topic} with type: ${messageType}`,
+    );
+
+    // Subscribe to the topic
+    const unsubscribe = rosService.subscribe(
+      sensor.topic,
+      messageType,
+      (message: any) => {
+        const updateSensorValue = useSensorsData.getState().updateSensorValue;
+
+        // Extract the value from the message based on the topic type
+        let value: any;
+
+        if (messageType === "std_msgs/Float32") {
+          value = message.temperature || message.data;
+        } else if (messageType === "geometry_msgs/Vector3") {
+          value = { x: message.x, y: message.y, z: message.z };
+        } else if (messageType === "sensor_msgs/RelativeHumidity") {
+          value = message.relative_humidity;
+        } else if (messageType === "sensor_msgs/FluidPressure") {
+          value = message.fluid_pressure;
+        } else if (messageType === "tauver_msgs/GasReadings") {
+          // For gas, we might want different gas types
+          if (sensor.name.toLowerCase().includes("co2")) {
+            value = message.co2;
+          } else if (sensor.name.toLowerCase().includes("o2")) {
+            value = message.o2;
+          } else {
+            value = message.co2; // Default to CO2
+          }
+        } else if (messageType === "sensor_msgs/Illuminance") {
+          value = message.radiation_level || message.illuminance;
+        } else if (messageType === "sensor_msgs/MagneticField") {
+          value = message.magnetic_field || { x: 0, y: 0, z: 0 };
+        } else if (messageType === "sensor_msgs/NavSatFix") {
+          value = [message.latitude, message.longitude, message.altitude];
+        } else {
+          // For unknown types, try to extract some common fields
+          value = message.data || message.value || message;
+        }
+
+        // Update the sensor value in the store
+        updateSensorValue(sensor.id, value);
+      },
+    );
+
+    // Store the unsubscribe function
+    this.sensorSubscriptions.set(sensor.topic, unsubscribe);
   }
 
   /**
@@ -397,6 +531,11 @@ class Rover {
    * Disconnect from the rover
    */
   public disconnect(): void {
+    // Clear all sensor subscriptions
+    this.sensorSubscriptions.forEach((unsubscribe) => unsubscribe());
+    this.sensorSubscriptions.clear();
+
+    // Disconnect from ROS service
     rosService.disconnect();
   }
 }

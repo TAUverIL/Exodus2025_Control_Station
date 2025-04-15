@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSensorsData } from "@/lib/store";
+import { useRoverStatus, useSensorsData } from "@/lib/store";
 import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { Icon } from "@/components/ui/icon-picker.tsx";
 import { LucideInfo, Search, X } from "lucide-react";
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils.ts";
 
-const renderSensorValue = (value: any, unit?: string) => {
+const renderSensorValue = (value: object | number | string, unit?: string) => {
   if (isObject(value)) {
     // Handle objects like accelerometer with x, y, z
     return (
@@ -49,6 +49,7 @@ const renderSensorValue = (value: any, unit?: string) => {
 
 const SensorsInformation = () => {
   const sensors = useSensorsData((state) => state.sensors) || [];
+  const { isConnected } = useRoverStatus();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -144,7 +145,7 @@ const SensorsInformation = () => {
         </header>
       }
     >
-      <div className={"flex w-full flex-col gap-2"}>
+      <div className={"flex h-full w-full flex-col gap-2 overflow-scroll"}>
         {filteredSensors && filteredSensors.length > 0 ? (
           filteredSensors.map((sensor) => (
             <section
@@ -160,7 +161,11 @@ const SensorsInformation = () => {
                 {sensor.name}
               </h2>
               <div className={"flex flex-col gap-1 font-mono"}>
-                {renderSensorValue(sensor.value, sensor.unit)}
+                {isConnected ? (
+                  renderSensorValue(sensor.value, sensor.unit)
+                ) : (
+                  <span className="text-xs">{"N/A"}</span>
+                )}
               </div>
             </section>
           ))

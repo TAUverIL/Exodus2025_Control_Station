@@ -2,15 +2,6 @@ import { Path, useWaypoints } from "@/lib/store";
 import { ChevronDownIcon, GitBranchPlus, Spline } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { toast } from "sonner";
@@ -24,6 +15,11 @@ import {
   ColorPicker,
   type ColorPickerValue,
 } from "@/components/ui/color-picker.tsx";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover.tsx";
 
 const DEFAULT_PATH_COLOR: ColorPickerValue = {
   hex: "#0a58c9",
@@ -81,11 +77,11 @@ export const CreatePathDialog = () => {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleDialogChange}>
+    <Popover open={isOpen} onOpenChange={handleDialogChange}>
       <TooltipProvider>
         <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
-            <DialogTrigger asChild>
+            <PopoverTrigger asChild>
               <Button
                 disabled={waypoints.length < 2}
                 className="group h-6 gap-2 rounded-sm border opacity-70 transition-all hover:opacity-100 active:scale-[0.98]"
@@ -96,7 +92,7 @@ export const CreatePathDialog = () => {
                   <Spline className="size-3.5 transition-all group-hover:text-blue-500" />
                 </div>
               </Button>
-            </DialogTrigger>
+            </PopoverTrigger>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             Add a new path connecting waypoints
@@ -104,15 +100,8 @@ export const CreatePathDialog = () => {
         </Tooltip>
       </TooltipProvider>
 
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Create Path</DialogTitle>
-          <DialogDescription>
-            Create a new path to connect waypoints with directional arrows
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="grid gap-4 py-4">
+      <PopoverContent>
+        <div className="grid gap-4 pb-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
               Name
@@ -137,7 +126,7 @@ export const CreatePathDialog = () => {
               >
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 font-mono"
+                  className="flex h-8 w-full items-center gap-2 font-mono"
                 >
                   <div
                     className={"h-3 w-3 rounded-full border"}
@@ -150,19 +139,18 @@ export const CreatePathDialog = () => {
           </div>
         </div>
 
-        <DialogFooter>
-          <Button
-            type="button"
-            onClick={handleCreate}
-            disabled={waypoints.length < 2}
-          >
-            <div className={"flex flex-row items-center gap-2"}>
-              <GitBranchPlus />
-              Create Path
-            </div>
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <Button
+          className={"w-full"}
+          type="button"
+          onClick={handleCreate}
+          disabled={waypoints.length < 2}
+        >
+          <div className={"flex flex-row items-center gap-2"}>
+            <GitBranchPlus />
+            Create Path
+          </div>
+        </Button>
+      </PopoverContent>
+    </Popover>
   );
 };

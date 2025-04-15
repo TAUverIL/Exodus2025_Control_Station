@@ -313,6 +313,93 @@ export class MockROSServer {
         intensities: new Array(360).fill(100),
       };
     });
+
+    // Send fake temperature data
+    this.createMockPublisher(
+      ROS_TOPICS.TEMPERATURE,
+      () => ({
+        header: this.createHeader(),
+        temperature: 20 + Math.random() * 15, // 20-35°C
+        variance: 0.1,
+      }),
+      2000,
+    );
+
+    // Send fake accelerometer data
+    this.createMockPublisher(
+      ROS_TOPICS.ACCELEROMETER,
+      () => ({
+        header: this.createHeader(),
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: 9.8 + (Math.random() - 0.5),
+      }),
+      500,
+    );
+
+    // Send fake humidity data
+    this.createMockPublisher(
+      ROS_TOPICS.HUMIDITY,
+      () => ({
+        header: this.createHeader(),
+        relative_humidity: 20 + Math.random() * 20, // 20-40%
+        variance: 0.5,
+      }),
+      3000,
+    );
+
+    // Send fake pressure data
+    this.createMockPublisher(
+      ROS_TOPICS.PRESSURE,
+      () => ({
+        header: this.createHeader(),
+        fluid_pressure: 950 + Math.random() * 50, // 950-1000 hPa
+        variance: 1.0,
+      }),
+      3000,
+    );
+
+    // Send fake magnetometer data
+    this.createMockPublisher(
+      ROS_TOPICS.MAGNETOMETER,
+      () => ({
+        header: this.createHeader(),
+        magnetic_field: {
+          x: (Math.random() - 0.5) * 100,
+          y: (Math.random() - 0.5) * 100,
+          z: (Math.random() - 0.5) * 100,
+        },
+        magnetic_field_covariance: new Array(9).fill(0),
+      }),
+      1000,
+    );
+
+    // Send fake GPS data
+    this.createMockPublisher(
+      ROS_TOPICS.GPS,
+      () => ({
+        header: this.createHeader(),
+        latitude: 34.397 + (Math.random() - 0.5) * 0.01, // Mars Pathfinder landing site
+        longitude: 150.644 + (Math.random() - 0.5) * 0.01,
+        altitude: -2.5 + Math.random(),
+        position_covariance: new Array(9).fill(0),
+        position_covariance_type: 0,
+      }),
+      5000,
+    );
+
+    // Send fake gas sensor data
+    this.createMockPublisher(
+      ROS_TOPICS.GAS,
+      () => ({
+        header: this.createHeader(),
+        co2: 400 + Math.random() * 100, // 400-500 ppm
+        o2: 20 + Math.random(), // 20-21%
+        ch4: 1 + Math.random() * 0.5, // 1-1.5 ppm
+        h2s: 0.1 + Math.random() * 0.2, // 0.1-0.3 ppm
+      }),
+      5000,
+    );
   }
 
   private createMockPublisher(

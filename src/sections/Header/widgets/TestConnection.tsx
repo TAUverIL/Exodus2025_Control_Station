@@ -30,6 +30,7 @@ const TestConnectionButton = () => {
   const {
     testConnection,
     disconnect,
+    reconnect,
     isConnecting,
     connectionUrl,
     connectionStatus,
@@ -56,7 +57,9 @@ const TestConnectionButton = () => {
   }, [connectionStatus, setIsConnected]);
 
   const handleTestConnection = async () => {
-    await testConnection();
+    if (isConnected) {
+      await reconnect();
+    } else await testConnection();
   };
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
