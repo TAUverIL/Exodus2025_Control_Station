@@ -1,5 +1,6 @@
 import ROSLIB from "roslib";
 import { toast } from "sonner";
+import { useNotifications } from "@/lib/store";
 
 /**
  * ROS Service - Singleton service for managing ROS connections
@@ -81,6 +82,12 @@ class ROSService {
           this.reconnectTimer = null;
         }
         toast.success("Connected to ROS");
+        useNotifications
+          .getState()
+          .addNotification(
+            "Connected to ROS server at " + this.config.url,
+            "info",
+          );
         resolve(true);
       });
 
@@ -89,6 +96,12 @@ class ROSService {
         this.connectionStatus = "error";
         this.startReconnectProcess();
         toast.error("Error connecting to ROS");
+        useNotifications
+          .getState()
+          .addNotification(
+            "Error connecting to ROS server: " + error.message,
+            "critical",
+          );
         resolve(false);
       });
 
@@ -97,6 +110,9 @@ class ROSService {
         this.connectionStatus = "disconnected";
         this.startReconnectProcess();
         toast.warning("Disconnected from ROS");
+        useNotifications
+          .getState()
+          .addNotification("Disconnected from ROS server", "warning");
         resolve(false);
       });
     });
@@ -214,20 +230,57 @@ class ROSService {
     } else {
       topic = this.createTopic(topicName, messageType);
       this.subscribers.set(topicName, topic);
+
+      // Log subscription to notifications
+      useNotifications
+        .getState()
+        .addNotification(
+          `Subscribed to topic: ${topicName} (${messageType})`,
+          "info",
+          topicName,
+        );
     }
 
+    // Create a wrapper callback that logs critical messages
+    const wrappedCallback = (message: T) => {
+      // Check if message contains error or warning keywords (simple heuristic)
+      const messageStr = JSON.stringify(message);
+      if (
+        messageStr.toLowerCase().includes("error") ||
+        messageStr.toLowerCase().includes("fail")
+      ) {
+        useNotifications
+          .getState()
+          .addNotification(
+            `Critical message on ${topicName}: ${messageStr.substring(0, 100)}${messageStr.length > 100 ? "..." : ""}`,
+            "critical",
+            topicName,
+          );
+      }
+
+      // Call the original callback
+      callback(message);
+    };
+
     // @ts-expect-error: TypeScript doesn't know about the callbacks property
-    topic.subscribe(callback);
+    topic.subscribe(wrappedCallback);
 
     // Return unsubscribe function
     return () => {
       // @ts-expect-error: TypeScript doesn't know about the callbacks property
-      topic.unsubscribe(callback);
+      topic.unsubscribe(wrappedCallback);
 
-      // If there are no more callbacks, remove the topic from the map
+      // If there are no more callbacks, remove the topic from the map and log
       // @ts-expect-error: TypeScript doesn't know about the callbacks property
       if (topic.callbacks?.length === 0) {
         this.subscribers.delete(topicName);
+        useNotifications
+          .getState()
+          .addNotification(
+            `Unsubscribed from topic: ${topicName}`,
+            "info",
+            topicName,
+          );
       }
     };
   }
@@ -244,6 +297,17 @@ class ROSService {
     const rosMessage = new ROSLIB.Message(message);
 
     topic.publish(rosMessage);
+
+    // Log command messages (typically ones that control the rover)
+    if (topicName.includes("cmd") || topicName.includes("command")) {
+      useNotifications
+        .getState()
+        .addNotification(
+          `Command sent to ${topicName}: ${JSON.stringify(message).substring(0, 100)}`,
+          "info",
+          topicName,
+        );
+    }
   }
 
   /**

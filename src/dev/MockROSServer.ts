@@ -317,11 +317,24 @@ export class MockROSServer {
     // Send fake temperature data
     this.createMockPublisher(
       ROS_TOPICS.TEMPERATURE,
-      () => ({
-        header: this.createHeader(),
-        temperature: 20 + Math.random() * 15, // 20-35°C
-        variance: 0.1,
-      }),
+      () => {
+        // Occasionally generate error messages (2% chance)
+        if (Math.random() < 0.02) {
+          return {
+            header: this.createHeader(),
+            temperature: -999, // Error value
+            variance: 0.1,
+            error: "Temperature sensor reading error",
+            status: "fail",
+          };
+        }
+
+        return {
+          header: this.createHeader(),
+          temperature: 20 + Math.random() * 15, // 20-35°C
+          variance: 0.1,
+        };
+      },
       2000,
     );
 
