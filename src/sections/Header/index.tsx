@@ -45,9 +45,9 @@ const Header = memo(() => {
           <LayoutGroup>
             <StopOperations />
             <TestConnectionButton />
-            <DrivingMode />
             <ArmControls />
             <RelayBoard />
+            <DrivingMode />
           </LayoutGroup>
         </AnimatePresence>
       </section>

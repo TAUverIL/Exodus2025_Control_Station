@@ -227,6 +227,7 @@ export enum ROS_TOPICS {
   IMU = "/rover/imu",
   BATTERY_STATE = "/rover/battery",
   LASER_SCAN = "/rover/scan",
+  POSE = "/rover/pose",
 
   // Publications (outgoing commands to rover)
   CMD_VEL = "/rover/cmd_vel",

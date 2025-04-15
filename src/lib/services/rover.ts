@@ -7,10 +7,11 @@ import {
   ImuMessage,
   JointStateMessage,
   LaserScanMessage,
+  PoseMessage,
   ROS_MESSAGE_TYPES,
+  ROS_SERVICE_TYPES,
   ROS_SERVICES,
   ROS_TOPICS,
-  ROS_SERVICE_TYPES,
   RoverStatusMessage,
   SetDriveModeRequest,
   SetDriveModeResponse,
@@ -31,6 +32,7 @@ class Rover {
   private imuData: ImuMessage | null = null;
   private batteryState: BatteryStateMessage | null = null;
   private laserScan: LaserScanMessage | null = null;
+  private poseData: PoseMessage | null = null;
 
   // Callback storage for data updates
   private statusCallbacks: ((status: RoverStatusMessage) => void)[] = [];
@@ -38,6 +40,7 @@ class Rover {
   private imuCallbacks: ((imu: ImuMessage) => void)[] = [];
   private batteryCallbacks: ((battery: BatteryStateMessage) => void)[] = [];
   private laserScanCallbacks: ((scan: LaserScanMessage) => void)[] = [];
+  private poseCallbacks: ((pose: PoseMessage) => void)[] = [];
 
   private constructor() {
     // Private constructor to enforce singleton pattern
@@ -122,6 +125,15 @@ class Rover {
       (message) => {
         this.laserScan = message;
         this.laserScanCallbacks.forEach((callback) => callback(message));
+      },
+    );
+
+    rosService.subscribe<PoseMessage>(
+      ROS_TOPICS.POSE,
+      ROS_MESSAGE_TYPES.POSE,
+      (message) => {
+        this.poseData = message;
+        this.poseCallbacks.forEach((callback) => callback(message));
       },
     );
   }
@@ -365,6 +377,13 @@ class Rover {
    */
   public getLaserScan(): LaserScanMessage | null {
     return this.laserScan;
+  }
+
+  /**
+   * Get the pose data
+   */
+  public getPose(): PoseMessage | null {
+    return this.poseData;
   }
 
   /**

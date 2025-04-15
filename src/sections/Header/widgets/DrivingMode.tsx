@@ -1,7 +1,7 @@
 import { useRoverStatus } from "@/lib/store";
 import { Button } from "@/components/ui/button.tsx";
 import { LucideBot, LucideGamepad, LucideLoaderCircle } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { rover } from "@/lib/services/rover";
@@ -57,7 +57,7 @@ const DrivingMode = () => {
       <Button
         className={"overflow-hidden"}
         variant={"main"}
-        disabled={isSwitching}
+        disabled={isSwitching || !isConnected}
         onClick={handleSwitchDriveMode}
       >
         <motion.div

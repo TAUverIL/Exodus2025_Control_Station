@@ -11,10 +11,10 @@ import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { useRover } from "@/lib/hooks/useRover.ts";
 
 const Battery = () => {
-  const { status } = useRover();
+  const { status, isConnected } = useRover();
 
   const isCharging = status?.is_charging ?? false;
-  const batteryLevel = status?.battery_level ?? 0;
+  const batteryLevel = isConnected ? (status?.battery_level ?? 0) : 0;
 
   return (
     <DashboardCard
@@ -41,7 +41,9 @@ const Battery = () => {
             )}
             <h1>Battery</h1>
           </section>
-          <span className={"font-mono text-sm"}>{batteryLevel}%</span>
+          <span className={"font-mono text-sm select-none"}>
+            {isConnected ? `${batteryLevel}%` : "N/A"}
+          </span>
         </header>
       }
     >

@@ -8,7 +8,6 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { toast } from "sonner";
 import { useROSConnection } from "@/lib/hooks/useROSConnection";
 import {
   initializeRoverStatusListeners,
@@ -161,7 +160,6 @@ const TestConnectionButton = () => {
                   onClick={() => {
                     disconnect();
                     setDialogOpen(false);
-                    toast.success("Disconnected from ROS server");
                   }}
                 >
                   <LucideUnplug />
