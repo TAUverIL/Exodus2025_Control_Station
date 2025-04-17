@@ -1,0 +1,12 @@
+controller_joint_names:
+  [
+    "",
+    "Joint_Base_1",
+    "Joint_1_2",
+    "Joint_2_3",
+    "Joint_3_4",
+    "Joint_4_5",
+    "Joint_5_6",
+    "Joint_6_end_1",
+    "Joint_6_end_2",
+  ]

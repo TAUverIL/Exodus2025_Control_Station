@@ -125,7 +125,7 @@ export const RoverModel = memo(
           position={roverMapPosition}
           castShadow
           receiveShadow
-          src="/Rover.glb"
+          src="/models/rover/Rover.glb"
           ref={boxRef}
         >
           {!mapView && (

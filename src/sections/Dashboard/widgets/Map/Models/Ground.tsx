@@ -139,7 +139,7 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   return (
     <>
       <Gltf
-        src={"/MarsTerrain.glb"}
+        src={"/models/terrain/MarsTerrain.glb"}
         ref={groundRef}
         dispose={null}
         castShadow

@@ -175,6 +175,9 @@ importers:
       three:
         specifier: ^0.173.0
         version: 0.173.0
+      urdf-loader:
+        specifier: ^0.12.4
+        version: 0.12.4(three@0.173.0)
       use-long-press:
         specifier: ^3.3.0
         version: 3.3.0(react@19.1.0)
@@ -231,7 +234,7 @@ importers:
         specifier: ^9.1.7
         version: 9.1.7
       lint-staged:
-        specifier: ^15.4.3
+        specifier: ^15.5.1
         version: 15.5.1
       prettier:
         specifier: ^3.5.3
@@ -5707,6 +5710,14 @@ packages:
         integrity: sha512-5YHsflzHP4t1G+8WGPlvKbJEbAJGCgw+Em+dGR1KmBUbr1J36SJBqlHLjR7oob7sco5hWHGQVcr9B2poIVDDTQ==,
       }
 
+  urdf-loader@0.12.4:
+    resolution:
+      {
+        integrity: sha512-CmBVJmsGDQpWLN3cg9lYkgMGlpbdKqaXDhvG4XXkpADRcYMDWGxHsu0U/1FQcvMq5oke7C65WJoSG2/MyX7HrA==,
+      }
+    peerDependencies:
+      three: ">=0.152.0"
+
   uri-js@4.4.1:
     resolution:
       {
@@ -9369,6 +9380,10 @@ snapshots:
     dependencies:
       registry-auth-token: 3.3.2
       registry-url: 3.1.0
+
+  urdf-loader@0.12.4(three@0.173.0):
+    dependencies:
+      three: 0.173.0
 
   uri-js@4.4.1:
     dependencies:
