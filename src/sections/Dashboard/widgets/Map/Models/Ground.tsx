@@ -7,11 +7,14 @@ import { useNotifications, useWaypoints } from "@/lib/store";
 import { GLTFReferenceType } from "three/examples/jsm/loaders/GLTFLoader";
 import { ThreeEvent } from "@react-three/fiber/dist/declarations/src/core/events";
 import { toast } from "sonner";
+import { convertXYToGPS } from "@/lib/utils/math.ts";
 
 interface GroundProps {
   groundRef: RefObject<GLTFReferenceType | null>;
   enableClick?: boolean;
 }
+
+export const COORDINATE_PRECISION = 9;
 
 export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const { camera, size } = useThree();
@@ -54,7 +57,8 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
   const handleClick = (e: ThreeEvent<PointerEvent>) => {
     const intersects = intersect(e, groundRef);
     if (intersects.length > 0 && e.delta < 2) {
-      const point = intersects[0].point;
+      const clickedPoint = intersects[0].point;
+      const point = convertXYToGPS(clickedPoint);
 
       if (pathCreationMode) return;
 
@@ -63,7 +67,7 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
           (wp) => wp.id === activeWaypointId,
         );
         updateWaypoint(activeWaypointId, {
-          position: point,
+          position: clickedPoint,
         });
         disableSetWaypoint();
         setHover(null);
@@ -87,13 +91,13 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
             </>
           ),
           {
-            description: `New position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+            description: `New position: ${point.lat.toFixed(COORDINATE_PRECISION)}°, ${point.lng.toFixed(COORDINATE_PRECISION)}°`,
           },
         );
         return;
       }
 
-      addWaypoint(point);
+      addWaypoint(clickedPoint);
       disableSetWaypoint();
       setHover(null);
 
@@ -117,7 +121,7 @@ export const Ground = memo(({ groundRef, enableClick = true }: GroundProps) => {
           </>
         ),
         {
-          description: `Position: ${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+          description: `Position: ${point.lat.toFixed(COORDINATE_PRECISION)}°, ${point.lng.toFixed(COORDINATE_PRECISION)}°`,
         },
       );
     }

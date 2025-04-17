@@ -259,7 +259,7 @@ class Rover {
         } else if (messageType === "sensor_msgs/NavSatFix") {
           value = {
             lat: message.latitude,
-            lon: message.longitude,
+            lng: message.longitude,
             alt: message.altitude,
           };
         } else {

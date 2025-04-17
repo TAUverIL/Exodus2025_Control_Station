@@ -8,12 +8,26 @@ import DashboardCard from "@/components/ui/dashboard-card.tsx";
 import { cn } from "@/lib/utils.ts";
 import { OrientationView } from "@/sections/Dashboard/widgets/Orientation/OrientationView.tsx";
 import { useSensors } from "@/lib/hooks/useSensors.ts";
+import { useMemo } from "react";
+import { isNaN, isUndefined } from "lodash";
+import { convertGPSToXY, LatLngPoint } from "@/lib/utils/math.ts";
+import { useSensorsData } from "@/lib/store";
 
 const Orientation = () => {
   const { orientation } = useSensors();
-  // const gpsSensor = useSensorsData((state) =>
-  //   state.sensors.find((s) => s.id === "gps"),
-  // );
+  const gpsSensor = useSensorsData((state) =>
+    state.sensors.find((s) => s.id === "gps"),
+  );
+
+  const gps = useMemo(() => {
+    if (
+      isUndefined(gpsSensor?.value) ||
+      !("lat" in (gpsSensor?.value as Record<string, number>)) ||
+      isNaN((gpsSensor.value as Record<string, number>).lat)
+    ) {
+      return { x: 0, y: 0 };
+    } else return convertGPSToXY(gpsSensor?.value as LatLngPoint);
+  }, [gpsSensor?.value]);
 
   return (
     <DashboardCard
@@ -54,7 +68,10 @@ const Orientation = () => {
           "group relative h-full w-full cursor-move overflow-hidden border",
         )}
       >
-        <OrientationView orientation={orientation} position={[0, 1.5, 0]} />
+        <OrientationView
+          orientation={orientation}
+          position={[gps.x, 1.5, gps.y]}
+        />
       </div>
     </DashboardCard>
   );

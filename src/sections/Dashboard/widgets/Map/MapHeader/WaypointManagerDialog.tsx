@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/tooltip.tsx";
 import { ColorPicker } from "@/components/ui/color-picker.tsx";
 import { isEqual } from "lodash";
+import { convertXYToGPS } from "@/lib/utils/math.ts";
+import { COORDINATE_PRECISION } from "@/sections/Dashboard/widgets/Map/Models/Ground.tsx";
 
 export const WaypointManagerDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -220,9 +222,15 @@ export const WaypointManagerDialog = () => {
                     <div className="grid grid-cols-4 items-center gap-7">
                       <Label className="text-right">Position</Label>
                       <div className="col-span-3 flex gap-2 font-mono text-sm opacity-70">
-                        X: {waypoint.position.x.toFixed(2)},&nbsp; Y:{" "}
-                        {waypoint.position.y.toFixed(2)},&nbsp; Z:{" "}
-                        {waypoint.position.z.toFixed(2)}
+                        LAT:{" "}
+                        {convertXYToGPS(waypoint.position).lat.toFixed(
+                          COORDINATE_PRECISION,
+                        )}
+                        °,&nbsp; LON:{" "}
+                        {convertXYToGPS(waypoint.position).lng.toFixed(
+                          COORDINATE_PRECISION,
+                        )}
+                        °
                       </div>
                     </div>
                   </div>

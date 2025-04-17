@@ -440,8 +440,8 @@ export class MockROSServer {
       ROS_TOPICS.GPS,
       () => ({
         header: this.createHeader(),
-        latitude: 34.397 + (Math.random() - 0.5) * 0.01,
-        longitude: 150.644 + (Math.random() - 0.5) * 0.01,
+        latitude: 50.066225 + (Math.random() - 0.5) * 0.00001,
+        longitude: 19.913316 + (Math.random() - 0.5) * 0.000005,
         altitude: -2.5 + Math.random(),
         position_covariance: new Array(9).fill(0),
         position_covariance_type: 0,

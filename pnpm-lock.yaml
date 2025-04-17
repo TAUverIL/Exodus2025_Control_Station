@@ -118,6 +118,12 @@ importers:
       luxon:
         specifier: ^3.5.0
         version: 3.6.1
+      mathjs:
+        specifier: ^14.4.0
+        version: 14.4.0
+      ml-matrix:
+        specifier: ^6.12.1
+        version: 6.12.1
       moment:
         specifier: ^2.30.1
         version: 2.30.1
@@ -3092,6 +3098,12 @@ packages:
       }
     engines: { node: ">= 10" }
 
+  complex.js@2.4.2:
+    resolution:
+      {
+        integrity: sha512-qtx7HRhPGSCBtGiST4/WGHuW+zeaND/6Ld+db6PbrulIB1i2Ev/2UPiqcmpQNPSyfBKraC0EOvOKCB5dGZKt3g==,
+      }
+
   compressible@2.0.18:
     resolution:
       {
@@ -3451,6 +3463,12 @@ packages:
       supports-color:
         optional: true
 
+  decimal.js@10.5.0:
+    resolution:
+      {
+        integrity: sha512-8vDa8Qxvr/+d94hSh5P3IJwI5t8/c0KsMp+g8bNw9cY2icONa5aPfvKeieW1WlG0WQYwwhJ7mjui2xtiePQSXw==,
+      }
+
   deep-extend@0.6.0:
     resolution:
       {
@@ -3581,6 +3599,12 @@ packages:
         integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==,
       }
     engines: { node: ">=6" }
+
+  escape-latex@1.2.0:
+    resolution:
+      {
+        integrity: sha512-nV5aVWW1K0wEiUIEdZ4erkGGH8mDxGyxSeqPzRNtWP7ataw+/olFObw7hujFWlVjNsaDFw5VZ5NzVSIqRgfTiw==,
+      }
 
   escape-string-regexp@4.0.0:
     resolution:
@@ -3818,6 +3842,13 @@ packages:
       }
     engines: { node: ">=0.10.0" }
 
+  fraction.js@5.2.2:
+    resolution:
+      {
+        integrity: sha512-uXBDv5knpYmv/2gLzWQ5mBHGBRk9wcKTeWu6GLTUEQfjCxO09uM/mHDrojlL+Q1mVGIIFo149Gba7od1XPgSzQ==,
+      }
+    engines: { node: ">= 12" }
+
   framer-motion@12.6.5:
     resolution:
       {
@@ -4045,6 +4076,12 @@ packages:
       }
     engines: { node: ">=12" }
 
+  is-any-array@2.0.1:
+    resolution:
+      {
+        integrity: sha512-UtilS7hLRu++wb/WBAw9bNuP1Eg04Ivn1vERJck8zJthEvXCBEBpGR/33u/xLKWEQf95803oalHrVDptcAvFdQ==,
+      }
+
   is-docker@2.2.1:
     resolution:
       {
@@ -4170,6 +4207,12 @@ packages:
       }
     peerDependencies:
       react: ">=18.0"
+
+  javascript-natural-sort@0.7.1:
+    resolution:
+      {
+        integrity: sha512-nO6jcEfZWQXDhOiBtG2KvKyEptz7RVbpGP4vTD2hLBdmNQSsCiicO2Ioinv6UI4y9ukqnBpy+XZ9H6uLNgJTlw==,
+      }
 
   jiti@2.4.2:
     resolution:
@@ -4453,6 +4496,14 @@ packages:
       "@types/three": ">=0.134.0"
       three: ">=0.134.0"
 
+  mathjs@14.4.0:
+    resolution:
+      {
+        integrity: sha512-CpoYDhNENefjIG9wU9epr+0pBHzlaySfpWcblZdAf5qXik/j/U8eSmx/oNbmXO0F5PyfwPGVD/wK4VWsTho1SA==,
+      }
+    engines: { node: ">= 18" }
+    hasBin: true
+
   memoize-one@5.2.1:
     resolution:
       {
@@ -4581,6 +4632,30 @@ packages:
         integrity: sha512-WRoDn//mXBiJ1H40rqa3vH0toePwSsGb45iInWlTySa+Uu4k3tYUSxa2v1KqAiLtvlrSzaExqS1gtk96A9zvEA==,
       }
     engines: { node: ">=0.10.0" }
+
+  ml-array-max@1.2.4:
+    resolution:
+      {
+        integrity: sha512-BlEeg80jI0tW6WaPyGxf5Sa4sqvcyY6lbSn5Vcv44lp1I2GR6AWojfUvLnGTNsIXrZ8uqWmo8VcG1WpkI2ONMQ==,
+      }
+
+  ml-array-min@1.2.3:
+    resolution:
+      {
+        integrity: sha512-VcZ5f3VZ1iihtrGvgfh/q0XlMobG6GQ8FsNyQXD3T+IlstDv85g8kfV0xUG1QPRO/t21aukaJowDzMTc7j5V6Q==,
+      }
+
+  ml-array-rescale@1.3.7:
+    resolution:
+      {
+        integrity: sha512-48NGChTouvEo9KBctDfHC3udWnQKNKEWN0ziELvY3KG25GR5cA8K8wNVzracsqSW1QEkAXjTNx+ycgAv06/1mQ==,
+      }
+
+  ml-matrix@6.12.1:
+    resolution:
+      {
+        integrity: sha512-TJ+8eOFdp+INvzR4zAuwBQJznDUfktMtOB6g/hUcGh3rcyjxbz4Te57Pgri8Q9bhSQ7Zys4IYOGhFdnlgeB6Lw==,
+      }
 
   moment@2.30.1:
     resolution:
@@ -5233,6 +5308,12 @@ packages:
         integrity: sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA==,
       }
 
+  seedrandom@3.0.5:
+    resolution:
+      {
+        integrity: sha512-8OwmbklUNzwezjGInmZ+2clQmExQPvomqjL7LFqOYqtmuxRgQYqOD3mHaU+MvZn5FLUeVxVfQjwLZW/n/JFuqg==,
+      }
+
   semver@6.3.1:
     resolution:
       {
@@ -5502,6 +5583,12 @@ packages:
         integrity: sha512-AUwVmViIEUgBwxJJ7stnF0NkPpZxx1aZ6WiAbQ/Qq61h6I9UR4grXtZDmO8mnlaNORhHnIBlXJ1uBxILEKuVyw==,
       }
 
+  tiny-emitter@2.1.0:
+    resolution:
+      {
+        integrity: sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==,
+      }
+
   to-regex-range@5.0.1:
     resolution:
       {
@@ -5573,6 +5660,13 @@ packages:
         integrity: sha512-RAH822pAdBgcNMAfWnCBU3CFZcfZ/i1eZjwFU/dsLKumyuuP3niueg2UAukXYF0E2AAoc82ZSSf9J0WQBinzHA==,
       }
     engines: { node: ">=12.20" }
+
+  typed-function@4.2.1:
+    resolution:
+      {
+        integrity: sha512-EGjWssW7Tsk4DGfE+5yluuljS1OGYWiI1J6e8puZz9nTMM51Oug8CD5Zo4gWMsOhq5BI+1bF+rWTm4Vbj3ivRA==,
+      }
+    engines: { node: ">= 18" }
 
   typescript-eslint@8.29.1:
     resolution:
@@ -7804,6 +7898,8 @@ snapshots:
 
   commander@7.2.0: {}
 
+  complex.js@2.4.2: {}
+
   compressible@2.0.18:
     dependencies:
       mime-db: 1.54.0
@@ -8027,6 +8123,8 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
+  decimal.js@10.5.0: {}
+
   deep-extend@0.6.0: {}
 
   deep-is@0.1.4: {}
@@ -8113,6 +8211,8 @@ snapshots:
       "@esbuild/win32-x64": 0.25.2
 
   escalade@3.2.0: {}
+
+  escape-latex@1.2.0: {}
 
   escape-string-regexp@4.0.0: {}
 
@@ -8282,6 +8382,8 @@ snapshots:
 
   for-in@1.0.2: {}
 
+  fraction.js@5.2.2: {}
+
   framer-motion@12.6.5(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
     dependencies:
       motion-dom: 12.6.5
@@ -8365,6 +8467,8 @@ snapshots:
 
   internmap@2.0.3: {}
 
+  is-any-array@2.0.1: {}
+
   is-docker@2.2.1: {}
 
   is-extendable@0.1.1: {}
@@ -8415,6 +8519,8 @@ snapshots:
       react: 19.1.0
     transitivePeerDependencies:
       - "@types/react"
+
+  javascript-natural-sort@0.7.1: {}
 
   jiti@2.4.2: {}
 
@@ -8577,6 +8683,18 @@ snapshots:
       "@types/three": 0.173.0
       three: 0.173.0
 
+  mathjs@14.4.0:
+    dependencies:
+      "@babel/runtime": 7.27.0
+      complex.js: 2.4.2
+      decimal.js: 10.5.0
+      escape-latex: 1.2.0
+      fraction.js: 5.2.2
+      javascript-natural-sort: 0.7.1
+      seedrandom: 3.0.5
+      tiny-emitter: 2.1.0
+      typed-function: 4.2.1
+
   memoize-one@5.2.1: {}
 
   merge-stream@2.0.0: {}
@@ -8635,6 +8753,25 @@ snapshots:
     dependencies:
       for-in: 1.0.2
       is-extendable: 1.0.1
+
+  ml-array-max@1.2.4:
+    dependencies:
+      is-any-array: 2.0.1
+
+  ml-array-min@1.2.3:
+    dependencies:
+      is-any-array: 2.0.1
+
+  ml-array-rescale@1.3.7:
+    dependencies:
+      is-any-array: 2.0.1
+      ml-array-max: 1.2.4
+      ml-array-min: 1.2.3
+
+  ml-matrix@6.12.1:
+    dependencies:
+      is-any-array: 2.0.1
+      ml-array-rescale: 1.3.7
 
   moment@2.30.1: {}
 
@@ -8982,6 +9119,8 @@ snapshots:
 
   scheduler@0.26.0: {}
 
+  seedrandom@3.0.5: {}
+
   semver@6.3.1: {}
 
   semver@7.7.1: {}
@@ -9157,6 +9296,8 @@ snapshots:
 
   three@0.173.0: {}
 
+  tiny-emitter@2.1.0: {}
+
   to-regex-range@5.0.1:
     dependencies:
       is-number: 7.0.0
@@ -9201,6 +9342,8 @@ snapshots:
       prelude-ls: 1.2.1
 
   type-fest@2.19.0: {}
+
+  typed-function@4.2.1: {}
 
   typescript-eslint@8.29.1(eslint@9.24.0(jiti@2.4.2))(typescript@5.7.3):
     dependencies:

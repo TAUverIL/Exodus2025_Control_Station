@@ -108,6 +108,7 @@ export const MapView = ({
     >
       <Suspense fallback={<Loader />}>
         <Lights withBackground={false} />
+
         <OrbitControls
           makeDefault
           minPolarAngle={0}
@@ -116,7 +117,9 @@ export const MapView = ({
           maxDistance={1000}
           maxZoom={50}
           minZoom={8}
-          target={position}
+          enableDamping={true}
+          dampingFactor={0.5}
+          // target={position}
         />
         <OrthographicCamera
           makeDefault
